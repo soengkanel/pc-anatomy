@@ -15,6 +15,28 @@ type Row = {
 type Detail = Row & { code_content: string | null; code_language: string | null; notes: string | null; teacher_notes: string | null; time_spent_seconds: number | null };
 
 /** Scores stay hidden as "**​/40" until revealed one by one, or all at once (safe to show on a projector). */
+function Counter({ label, value, tone = "text-white", bar, active, onClick, className = "" }: {
+  label: string; value: number | string; tone?: string; bar?: number; active?: boolean; onClick?: () => void; className?: string;
+}) {
+  const body = (
+    <>
+      <div className="text-[11px] uppercase tracking-wider text-neutral-500">{label}</div>
+      <div className={`mt-0.5 text-2xl font-bold tabular-nums ${tone}`}>{value}</div>
+      {bar !== undefined && (
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full bg-violet-400 transition-all" style={{ width: `${Math.round(bar * 100)}%` }} />
+        </div>
+      )}
+    </>
+  );
+  const cls = `rounded-xl border px-3 py-2.5 text-left ${active ? "border-violet-400/60 bg-violet-500/15" : "border-white/10 bg-white/[0.03]"} ${className}`;
+  return onClick ? (
+    <button onClick={onClick} aria-pressed={active} title="Click to filter the list" className={`${cls} transition-colors hover:bg-white/[0.07]`}>{body}</button>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
 function useReveal() {
   const [all, setAll] = useState(false);
   const [ids, setIds] = useState<Set<string>>(new Set());
@@ -217,6 +239,7 @@ function ExamAttempts() {
   const [rows, setRows] = useState<Attempt[] | null>(null);
   const [exams, setExams] = useState<{ id: string; title: string }[]>([]);
   const [classes, setClasses] = useState<string[]>([]);
+  const [counts, setCounts] = useState<{ total: number; submitted: number; inProgress: number; notTaken: number } | null>(null);
   const [exam, setExam] = useState("");
   const [cls, setCls] = useState("");
   const [status, setStatus] = useState("");
@@ -238,6 +261,7 @@ function ExamAttempts() {
     setRows(j.attempts ?? []);
     setExams(j.exams ?? []);
     setClasses(j.classes ?? []);
+    setCounts(j.counts ?? null);
   }, [exam, cls, status, q, onUnauthorized]);
 
   useEffect(() => {
@@ -279,6 +303,21 @@ function ExamAttempts() {
         <RevealAllButton all={rev.all} onClick={rev.toggleAll} />
         {exam && <ResultsExport examId={exam} cls={cls || undefined} hidden={!rev.all} />}
       </div>
+      {counts && (
+        <div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <Counter label={exam ? "Total students" : "Total (students × exams)"} value={counts.total} />
+            <Counter label="Submitted" value={counts.submitted} tone="text-emerald-300" active={status === "submitted"} onClick={() => setStatus(status === "submitted" ? "" : "submitted")} />
+            <Counter label="Not taken" value={counts.notTaken} tone="text-amber-300" />
+            <Counter label="In progress" value={counts.inProgress} tone="text-sky-300" active={status === "progress"} onClick={() => setStatus(status === "progress" ? "" : "progress")} />
+            <Counter label="Progress" value={counts.total ? `${Math.round((100 * counts.submitted) / counts.total)}%` : "—"} tone="text-violet-200"
+              bar={counts.total ? counts.submitted / counts.total : 0} className="col-span-2 sm:col-span-1" />
+          </div>
+          <p className="mt-1.5 text-[11.5px] text-neutral-500">
+            Based on the {exam ? "selected quiz/exam" : "quizzes & exams"}{cls ? `, class ${cls}` : ""}{q.trim() ? `, matching “${q.trim()}”` : ""}. Dropped-out students aren&rsquo;t counted.
+          </p>
+        </div>
+      )}
       {error && <p className="text-[12.5px] text-rose-300">{error}</p>}
       {!rows ? (
         <Loader2 className="mx-auto h-6 w-6 animate-spin text-neutral-400" />
