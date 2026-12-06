@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useKickOut } from "./PortalShell";
-import { Download, Loader2, X } from "lucide-react";
+import { Download, Eye, EyeOff, Loader2, X } from "lucide-react";
 import { ExamPaperPreview, type Answered } from "./exams/ExamPaperPreview";
 import { KindPill, fmtDate } from "./exams/examUi";
+import { ResultsExport } from "./exams/ResultsExport";
 
 type Row = {
   id: string; kind: "quiz" | "homework"; status: string; chapter_title: string; course: string;
@@ -12,6 +13,41 @@ type Row = {
   student_number: string; first_name: string; last_name: string; class_section: string;
 };
 type Detail = Row & { code_content: string | null; code_language: string | null; notes: string | null; teacher_notes: string | null; time_spent_seconds: number | null };
+
+/** Scores stay hidden as "**​/40" until revealed one by one, or all at once (safe to show on a projector). */
+function useReveal() {
+  const [all, setAll] = useState(false);
+  const [ids, setIds] = useState<Set<string>>(new Set());
+  return {
+    all,
+    toggleAll: () => { setAll((v) => !v); setIds(new Set()); },
+    shown: (id: string) => all || ids.has(id),
+    toggle: (id: string) => setIds((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; }),
+  };
+}
+
+function RevealAllButton({ all, onClick }: { all: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick} title={all ? "Hide all scores" : "Show all scores"}
+      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-2 text-[12px] text-neutral-200 hover:bg-white/10">
+      {all ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {all ? "Hide scores" : "Show scores"}
+    </button>
+  );
+}
+
+function ScoreCell({ score, max, shown, onToggle }: { score: number | null; max: number | null; shown: boolean; onToggle: () => void }) {
+  return (
+    <span className="inline-flex items-center justify-end gap-1.5">
+      <span className="text-violet-200">
+        {shown ? score : <span className="tracking-widest">**</span>}<span className="text-neutral-500">/{max}</span>
+      </span>
+      <button onClick={(e) => { e.stopPropagation(); onToggle(); }} aria-label={shown ? "Hide score" : "Reveal score"} title={shown ? "Hide score" : "Reveal score"}
+        className="rounded p-1 text-neutral-500 hover:bg-white/10 hover:text-white">
+        {shown ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+      </button>
+    </span>
+  );
+}
 
 function EarlierSubmissions() {
   const onUnauthorized = useKickOut();
@@ -22,6 +58,7 @@ function EarlierSubmissions() {
   const [cls, setCls] = useState("");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const rev = useReveal();
 
   const load = useCallback(async () => {
     const p = new URLSearchParams();
@@ -56,6 +93,7 @@ function EarlierSubmissions() {
         <select className={sel} value={cls} onChange={(e) => setCls(e.target.value)}>
           <option value="">All classes</option>{classes.map((c) => <option key={c}>{c}</option>)}
         </select>
+        <RevealAllButton all={rev.all} onClick={rev.toggleAll} />
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download, not page navigation */}
         <a href="/api/teacher/export?type=submissions"
           className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-2 text-[12px] text-neutral-200 hover:bg-white/10">
@@ -81,7 +119,7 @@ function EarlierSubmissions() {
                   <td className="px-3 py-2 text-neutral-300">{r.chapter_title}<span className="ml-2 text-[11px] text-neutral-500">{r.course}</span></td>
                   <td className="px-3 py-2 text-neutral-400">{r.kind}</td>
                   <td className="px-3 py-2 text-right font-mono">
-                    {r.kind === "quiz" ? <span className="text-violet-200">{r.score}/{r.max_score}</span>
+                    {r.kind === "quiz" ? <ScoreCell score={r.score} max={r.max_score} shown={rev.shown(r.id)} onToggle={() => rev.toggle(r.id)} />
                       : r.status === "released" ? <span className="text-emerald-300">{r.teacher_score}</span>
                       : <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[11px] text-amber-300">Grade</span>}
                   </td>
@@ -186,6 +224,7 @@ function ExamAttempts() {
   const [paper, setPaper] = useState<AttemptDetail | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const rev = useReveal();
 
   const load = useCallback(async () => {
     const p = new URLSearchParams();
@@ -220,7 +259,7 @@ function ExamAttempts() {
   const answered: Answered | undefined = paper ? {
     studentName: `${paper.first_name} ${paper.last_name}`, studentId: paper.student_id, className: paper.class_section,
     answers: paper.answers ?? {}, startedAt: paper.started_at, submittedAt: paper.submitted_at, auto: paper.auto_submitted,
-    score: paper.score, maxScore: paper.max_score, attemptNo: paper.attempt_no,
+    score: rev.shown(paper.id) ? paper.score : null, maxScore: paper.max_score, attemptNo: paper.attempt_no,
   } : undefined;
 
   return (
@@ -237,6 +276,8 @@ function ExamAttempts() {
         <select className={sel} value={cls} onChange={(e) => setCls(e.target.value)}>
           <option value="">All classes</option>{classes.map((c) => <option key={c}>{c}</option>)}
         </select>
+        <RevealAllButton all={rev.all} onClick={rev.toggleAll} />
+        {exam && <ResultsExport examId={exam} cls={cls || undefined} />}
       </div>
       {error && <p className="text-[12.5px] text-rose-300">{error}</p>}
       {!rows ? (
@@ -257,7 +298,7 @@ function ExamAttempts() {
                   <td className="px-3 py-2 text-neutral-300"><KindPill kind={r.kind} /> <span className="ml-1">{r.title}</span></td>
                   <td className="px-3 py-2 text-neutral-400">#{r.attempt_no}</td>
                   <td className="px-3 py-2 text-right font-mono">
-                    {r.submitted_at ? <span className="text-violet-200">{r.score}<span className="text-neutral-500">/{r.max_score}</span></span>
+                    {r.submitted_at ? <ScoreCell score={r.score} max={r.max_score} shown={rev.shown(r.id)} onToggle={() => rev.toggle(r.id)} />
                       : <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[11px] text-amber-300">In progress</span>}
                   </td>
                   <td className="px-3 py-2 text-[12px] text-neutral-500">{fmtDate(r.submitted_at ?? r.started_at)}{r.auto_submitted ? " · auto" : ""}</td>

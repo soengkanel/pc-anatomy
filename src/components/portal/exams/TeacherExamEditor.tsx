@@ -6,10 +6,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, BookOpen, Check, Copy, Download, Eye, FileText, Loader2, Lock, Play, Plus, RotateCcw, Square, Trash2, Unlock, X,
+  ArrowLeft, BookOpen, Check, Copy, Eye, FileText, Loader2, Lock, Play, Plus, RotateCcw, Square, Trash2, Unlock, X,
 } from "lucide-react";
 import { SHIFTS, TEAMS, classCode } from "@/lib/classes";
 import { useKickOut } from "../PortalShell";
+import { ResultsExport } from "./ResultsExport";
 import { ExamPaperPreview } from "./ExamPaperPreview";
 import { Card, KindPill, StatusPill, fmtDate, fromLocalInput, inputCls, toLocalInput, type ExamStatus } from "./examUi";
 
@@ -445,10 +446,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
               {e.results_released ? "Scores released — hide" : "Release scores to students"}
             </button>
           )}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download */}
-          <a href={`/api/teacher/exams/${id}/export`} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[12px] text-neutral-200 hover:bg-white/10">
-            <Download className="h-3.5 w-3.5" /> CSV
-          </a>
+          <ResultsExport examId={id} />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Stat label="Handed in" value={`${stats.submittedStudents}/${detail.roster.length}`} />
