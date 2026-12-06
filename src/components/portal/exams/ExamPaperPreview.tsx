@@ -55,6 +55,8 @@ export type Answered = {
   revealKey?: boolean;
   /** True when the student is looking at their own paper. */
   self?: boolean;
+  /** Scores not released yet: show what was answered, with no marks or score. */
+  unmarked?: boolean;
 };
 
 export function ExamPaperPreview({
@@ -231,7 +233,7 @@ export function ExamPaperPreview({
                 <div className="flex gap-2">
                   <span className="shrink-0 font-bold">{s.labels === "khmer" ? khNum(i + 1) : i + 1}.</span>
                   <span className="flex-1">{q.q || <i className="text-neutral-400">(no question text)</i>}</span>
-                  {answered && (
+                  {answered && !answered.unmarked && (
                     <span className={`shrink-0 font-bold ${isRight(i) ? "text-green-700" : "text-red-700"}`}>
                       {isRight(i) ? `✓ +${points}` : chosenOf(i) === undefined ? "— 0" : "✗ 0"}
                     </span>
@@ -241,9 +243,9 @@ export function ExamPaperPreview({
                   {q.options.map((o, oi) => {
                     const right = s.answerKey && q.answer === oi;
                     const picked = answered && chosenOf(i) === oi;
-                    const pickedWrong = picked && !isRight(i);
+                    const pickedWrong = picked && !answered?.unmarked && !isRight(i);
                     return (
-                      <div key={oi} className={`flex gap-2 ${right ? "font-bold underline decoration-2" : ""} ${picked ? (pickedWrong ? "font-bold text-red-700" : "font-bold text-green-700") : ""}`}>
+                      <div key={oi} className={`flex gap-2 ${right ? "font-bold underline decoration-2" : ""} ${picked ? (answered?.unmarked ? "font-bold" : pickedWrong ? "font-bold text-red-700" : "font-bold text-green-700") : ""}`}>
                         {answered && <span className="shrink-0 w-3 text-center">{picked ? "●" : "○"}</span>}
                         <span className="shrink-0">{letter(oi)}.</span>
                         <span>{o || <i className="text-neutral-400">(empty)</i>}</span>
@@ -263,14 +265,21 @@ export function ExamPaperPreview({
           {answered && (
             <table className="exam-q mt-4 w-full border-collapse text-[10pt]">
               <tbody>
+                {answered.unmarked ? (
+                  <tr>
+                    <Cell k="បានឆ្លើយ / Answered" v={`${questions.length - blankN} / ${questions.length}`} />
+                    <Cell k="ពិន្ទុ / Score" v="Not released yet" />
+                  </tr>
+                ) : (
+                  <tr>
+                    <Cell k="ត្រឹមត្រូវ / Correct" v={`${correctN}`} />
+                    <Cell k="ខុស / Wrong" v={`${wrongN}`} />
+                    <Cell k="មិនបានឆ្លើយ / Blank" v={`${blankN}`} />
+                    <Cell k="ពិន្ទុ / Score" v={`${answered.score ?? "—"} / ${answered.maxScore ?? total}`} />
+                  </tr>
+                )}
                 <tr>
-                  <Cell k="ត្រឹមត្រូវ / Correct" v={`${correctN}`} />
-                  <Cell k="ខុស / Wrong" v={`${wrongN}`} />
-                  <Cell k="មិនបានឆ្លើយ / Blank" v={`${blankN}`} />
-                  <Cell k="ពិន្ទុ / Score" v={`${answered.score ?? "—"} / ${answered.maxScore ?? total}`} />
-                </tr>
-                <tr>
-                  <td colSpan={4} className="border border-black px-2 py-1 text-[9.5pt]">
+                  <td colSpan={answered.unmarked ? 2 : 4} className="border border-black px-2 py-1 text-[9.5pt]">
                     {answered.submittedAt
                       ? <>បានប្រគល់ / Handed in: <b>{fmt(answered.submittedAt)}</b>{taken !== null && <> · រយៈពេល / Time taken: <b>{taken} min</b></>}{answered.auto && <> · <b>handed in automatically (time ran out or closed)</b></>}</>
                       : <b>Not handed in yet — still in progress.</b>}

@@ -143,9 +143,11 @@ export function startBlocker(e: ExamRow, used: number, now = Date.now()): string
 export const resultsVisible = (e: Pick<ExamRow, "results_mode" | "results_released">) =>
   e.results_mode === "immediate" || e.results_released;
 
-/** May the student open their own submitted paper (marked right/wrong)? */
-export const reviewAllowed = (e: Pick<ExamRow, "results_mode" | "results_released" | "review_mode">) =>
-  e.review_mode !== "none" && resultsVisible(e);
+/**
+ * May the student open their own submitted paper? Yes whenever review is on: until scores are
+ * released they see only what they answered (no marks, no score).
+ */
+export const reviewAllowed = (e: Pick<ExamRow, "review_mode">) => e.review_mode !== "none";
 
 /**
  * May the paper also show the correct answers? Only once the exam is closed (or its closing time

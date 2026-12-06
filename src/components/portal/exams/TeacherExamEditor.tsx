@@ -299,11 +299,11 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
               <option value="immediate">Show each student their score right after they hand in</option>
             </select>
           </label>
-          <label className="block text-[12px] font-medium text-neutral-300 sm:col-span-2">When scores are visible, students can
+          <label className="block text-[12px] font-medium text-neutral-300 sm:col-span-2">After handing in, students can
             <select value={form.reviewMode} onChange={(ev) => upd("reviewMode", ev.target.value as "none" | "marked" | "answers")} className={`${inputCls} mt-1`}>
-              <option value="none">See their score only</option>
-              <option value="marked">Open their own paper, marked right or wrong (correct answers stay hidden)</option>
-              <option value="answers">Open their own paper with the correct answers (only after you close it)</option>
+              <option value="none">Not open their paper (score only, once released)</option>
+              <option value="marked">Open their own paper right away. Marks and score appear once you release scores; correct answers stay hidden</option>
+              <option value="answers">Same, and see the correct answers (only after you close it and release scores)</option>
             </select>
             <span className="mt-1 block text-[11.5px] font-normal text-neutral-500">
               Classes sit on different days, so correct answers are never shown while it&rsquo;s still open.

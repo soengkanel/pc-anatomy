@@ -5,7 +5,7 @@
 import { NextResponse } from "next/server";
 import { db, err, noDb } from "@/lib/api";
 import { studentContext } from "@/lib/auth";
-import { finalizeDue, keyRevealed, reviewAllowed, type AttemptRow, type ExamRow } from "@/lib/exams";
+import { finalizeDue, keyRevealed, resultsVisible, reviewAllowed, type AttemptRow, type ExamRow } from "@/lib/exams";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,19 +30,23 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   );
   const attempt = a.rows[0];
   if (!attempt) return err("Not found.", 404);
-  if (!reviewAllowed(exam)) return err("Your teacher hasn't opened papers for review yet.", 403);
+  if (!reviewAllowed(exam)) return err("Your teacher hasn't opened papers for review.", 403);
 
   const me = await db.query<{ student_id: string; first_name: string; last_name: string; class_section: string }>(
     "select student_id, first_name, last_name, class_section from students where id = $1",
     [s.sid],
   );
   const st = me.rows[0];
-  const reveal = keyRevealed(exam);
+  const marked = resultsVisible(exam);
+  const reveal = marked && keyRevealed(exam);
   const answers = attempt.answers ?? {};
+  // Until scores are released, nothing about right/wrong leaves the server.
   const correct: Record<string, boolean> = {};
-  exam.questions.forEach((q, i) => {
-    correct[String(i)] = answers[String(i)] === q.answer;
-  });
+  if (marked) {
+    exam.questions.forEach((q, i) => {
+      correct[String(i)] = answers[String(i)] === q.answer;
+    });
+  }
 
   return NextResponse.json({
     title: exam.title,
@@ -52,6 +56,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     instructions: exam.instructions,
     questions: exam.questions.map((q) => ({ q: q.q, options: q.options, answer: reveal ? q.answer : -1 })),
     revealKey: reveal,
+    unmarked: !marked,
     correct,
     student: { id: st?.student_id ?? "", name: `${st?.first_name ?? ""} ${st?.last_name ?? ""}`.trim(), className: st?.class_section ?? "" },
     attempt: {
@@ -60,8 +65,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       startedAt: attempt.started_at,
       submittedAt: attempt.submitted_at,
       auto: attempt.auto_submitted,
-      score: attempt.score,
-      maxScore: attempt.max_score,
+      score: marked ? attempt.score : null,
+      maxScore: marked ? attempt.max_score : null,
     },
   });
 }

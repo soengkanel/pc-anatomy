@@ -46,7 +46,7 @@ export function StudentExamRunner({ id }: { id: string }) {
   const submitting = useRef(false);
   const [paper, setPaper] = useState<null | {
     title: string; kind: "quiz" | "exam"; points: number; timeLimit: number | null; instructions: string;
-    questions: { q: string; options: string[]; answer: number }[]; revealKey: boolean; correct: Record<string, boolean>;
+    questions: { q: string; options: string[]; answer: number }[]; revealKey: boolean; unmarked: boolean; correct: Record<string, boolean>;
     student: { id: string; name: string; className: string };
     attempt: { attemptNo: number; answers: Record<string, number>; startedAt: string; submittedAt: string | null; auto: boolean; score: number | null; maxScore: number | null };
   }>(null);
@@ -292,7 +292,7 @@ export function StudentExamRunner({ id }: { id: string }) {
             studentName: paper.student.name, studentId: paper.student.id, className: paper.student.className,
             answers: paper.attempt.answers, startedAt: paper.attempt.startedAt, submittedAt: paper.attempt.submittedAt,
             auto: paper.attempt.auto, score: paper.attempt.score, maxScore: paper.attempt.maxScore,
-            attemptNo: paper.attempt.attemptNo, correct: paper.correct, revealKey: paper.revealKey, self: true,
+            attemptNo: paper.attempt.attemptNo, correct: paper.correct, revealKey: paper.revealKey, unmarked: paper.unmarked, self: true,
           } satisfies Answered}
           onClose={() => setPaper(null)}
         />
