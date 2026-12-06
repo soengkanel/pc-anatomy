@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useKickOut } from "./PortalShell";
 import { Download, Loader2, X } from "lucide-react";
+import { ExamPaperPreview, type Answered } from "./exams/ExamPaperPreview";
+import { KindPill, fmtDate } from "./exams/examUi";
 
 type Row = {
   id: string; kind: "quiz" | "homework"; status: string; chapter_title: string; course: string;
@@ -11,7 +13,7 @@ type Row = {
 };
 type Detail = Row & { code_content: string | null; code_language: string | null; notes: string | null; teacher_notes: string | null; time_spent_seconds: number | null };
 
-export function TeacherSubmissionsTab() {
+function EarlierSubmissions() {
   const onUnauthorized = useKickOut();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [classes, setClasses] = useState<string[]>([]);
@@ -155,5 +157,142 @@ function GradeDialog({ id, onClose, onSaved }: { id: string; onClose: () => void
         )}
       </div>
     </div>
+  );
+}
+
+/* ── Quizzes & exams: every attempt, opening as the student's marked paper ───────── */
+
+type Attempt = {
+  id: string; exam_id: string; attempt_no: number; started_at: string; submitted_at: string | null; auto_submitted: boolean;
+  score: number | null; max_score: number | null; title: string; kind: "quiz" | "exam";
+  student_id: string; first_name: string; last_name: string; class_section: string;
+};
+type AttemptDetail = {
+  id: string; attempt_no: number; answers: Record<string, number>; started_at: string; submitted_at: string | null;
+  auto_submitted: boolean; score: number | null; max_score: number | null; title: string; kind: "quiz" | "exam";
+  questions: { q: string; options: string[]; answer: number }[]; points_per_question: number; time_limit_minutes: number | null;
+  instructions: string; student_id: string; first_name: string; last_name: string; class_section: string;
+};
+
+function ExamAttempts() {
+  const onUnauthorized = useKickOut();
+  const [rows, setRows] = useState<Attempt[] | null>(null);
+  const [exams, setExams] = useState<{ id: string; title: string }[]>([]);
+  const [classes, setClasses] = useState<string[]>([]);
+  const [exam, setExam] = useState("");
+  const [cls, setCls] = useState("");
+  const [status, setStatus] = useState("");
+  const [q, setQ] = useState("");
+  const [paper, setPaper] = useState<AttemptDetail | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const p = new URLSearchParams();
+    if (exam) p.set("exam", exam);
+    if (cls) p.set("class", cls);
+    if (status) p.set("status", status);
+    if (q.trim()) p.set("q", q.trim());
+    const r = await fetch(`/api/teacher/exam-attempts?${p}`, { cache: "no-store" });
+    if (r.status === 401) return onUnauthorized();
+    const j = await r.json();
+    setRows(j.attempts ?? []);
+    setExams(j.exams ?? []);
+    setClasses(j.classes ?? []);
+  }, [exam, cls, status, q, onUnauthorized]);
+
+  useEffect(() => {
+    const t = setTimeout(() => void load(), 250);
+    return () => clearTimeout(t);
+  }, [load]);
+
+  const openPaper = async (a: Attempt) => {
+    setOpening(a.id);
+    setError(null);
+    const r = await fetch(`/api/teacher/exams/${a.exam_id}/attempts/${a.id}`, { cache: "no-store" });
+    setOpening(null);
+    if (r.status === 401) return onUnauthorized();
+    if (!r.ok) return setError("Could not open that paper.");
+    setPaper(await r.json());
+  };
+
+  const sel = "rounded-md border border-white/10 bg-black/40 px-3 py-2 text-[13px] text-white";
+  const answered: Answered | undefined = paper ? {
+    studentName: `${paper.first_name} ${paper.last_name}`, studentId: paper.student_id, className: paper.class_section,
+    answers: paper.answers ?? {}, startedAt: paper.started_at, submittedAt: paper.submitted_at, auto: paper.auto_submitted,
+    score: paper.score, maxScore: paper.max_score, attemptNo: paper.attempt_no,
+  } : undefined;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search student or exam…"
+          className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-violet-400/60" />
+        <select className={sel} value={exam} onChange={(e) => setExam(e.target.value)}>
+          <option value="">All quizzes &amp; exams</option>{exams.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
+        </select>
+        <select className={sel} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">Any status</option><option value="submitted">Handed in</option><option value="progress">In progress</option>
+        </select>
+        <select className={sel} value={cls} onChange={(e) => setCls(e.target.value)}>
+          <option value="">All classes</option>{classes.map((c) => <option key={c}>{c}</option>)}
+        </select>
+      </div>
+      {error && <p className="text-[12.5px] text-rose-300">{error}</p>}
+      {!rows ? (
+        <Loader2 className="mx-auto h-6 w-6 animate-spin text-neutral-400" />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-white/10">
+          <table className="w-full min-w-[680px] text-[13px]">
+            <thead className="bg-white/[0.04] text-left text-[11px] uppercase tracking-widest text-neutral-500">
+              <tr><th className="px-3 py-2.5">Student</th><th className="px-3 py-2.5">Quiz / exam</th><th className="px-3 py-2.5">Attempt</th>
+                <th className="px-3 py-2.5 text-right">Score</th><th className="px-3 py-2.5">When</th><th className="px-3 py-2.5" /></tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {rows.map((r) => (
+                <tr key={r.id} onClick={() => openPaper(r)} className="cursor-pointer bg-white/[0.015] hover:bg-white/[0.05]">
+                  <td className="px-3 py-2 text-white">{r.first_name} {r.last_name}
+                    <span className="ml-2 font-mono text-[11px] text-neutral-500">{r.student_id}</span>
+                    <span className="ml-2 font-mono text-[11px] text-neutral-500">{r.class_section}</span></td>
+                  <td className="px-3 py-2 text-neutral-300"><KindPill kind={r.kind} /> <span className="ml-1">{r.title}</span></td>
+                  <td className="px-3 py-2 text-neutral-400">#{r.attempt_no}</td>
+                  <td className="px-3 py-2 text-right font-mono">
+                    {r.submitted_at ? <span className="text-violet-200">{r.score}<span className="text-neutral-500">/{r.max_score}</span></span>
+                      : <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[11px] text-amber-300">In progress</span>}
+                  </td>
+                  <td className="px-3 py-2 text-[12px] text-neutral-500">{fmtDate(r.submitted_at ?? r.started_at)}{r.auto_submitted ? " · auto" : ""}</td>
+                  <td className="px-3 py-2 text-right text-[12px] text-violet-300">{opening === r.id ? <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin" /> : "View paper →"}</td>
+                </tr>
+              ))}
+              {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-neutral-500">No attempts yet. They appear here once students start a quiz or exam.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {paper && answered && (
+        <ExamPaperPreview
+          title={paper.title} kind={paper.kind} questions={paper.questions} points={paper.points_per_question}
+          timeLimit={paper.time_limit_minutes} instructions={paper.instructions} defaultClass={paper.class_section}
+          answered={answered} onClose={() => setPaper(null)}
+        />
+      )}
+    </>
+  );
+}
+
+export function TeacherSubmissionsTab() {
+  const [view, setView] = useState<"exams" | "earlier">("exams");
+  return (
+    <>
+      <div className="flex gap-1.5">
+        {([["exams", "Quizzes & exams"], ["earlier", "Earlier quizzes & homework"]] as const).map(([v, label]) => (
+          <button key={v} onClick={() => setView(v)}
+            className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium ${view === v ? "border-violet-400/50 bg-violet-500/20 text-white" : "border-white/10 text-neutral-400 hover:text-white"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === "exams" ? <ExamAttempts /> : <EarlierSubmissions />}
+    </>
   );
 }

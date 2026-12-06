@@ -8,6 +8,7 @@ import { ArrowLeft, Check, Clock, Loader2, Send } from "lucide-react";
 import { PortalShell } from "../PortalShell";
 import { useStudentIdentity } from "@/lib/lms-client";
 import { Card, KindPill, fmtDate } from "./examUi";
+import { ExamPaperPreview, type Answered } from "./ExamPaperPreview";
 
 type View = {
   exam: {
@@ -15,7 +16,7 @@ type View = {
     opensAt: string | null; closesAt: string | null; timeLimitMinutes: number | null; maxAttempts: number;
     questionCount: number; pointsPerQuestion: number; maxScore: number;
   };
-  attempts: { attemptNo: number; submittedAt: string; autoSubmitted: boolean; score: number | null; maxScore: number | null }[];
+  attempts: { attemptNo: number; submittedAt: string; autoSubmitted: boolean; reviewable: boolean; score: number | null; maxScore: number | null }[];
   resultsPending: boolean;
   blocker: string | null;
   serverNow: string;
@@ -43,6 +44,23 @@ export function StudentExamRunner({ id }: { id: string }) {
   const answersRef = useRef<(number | null)[]>([]);
   const dirtyRef = useRef(false);
   const submitting = useRef(false);
+  const [paper, setPaper] = useState<null | {
+    title: string; kind: "quiz" | "exam"; points: number; timeLimit: number | null; instructions: string;
+    questions: { q: string; options: string[]; answer: number }[]; revealKey: boolean; correct: Record<string, boolean>;
+    student: { id: string; name: string; className: string };
+    attempt: { attemptNo: number; answers: Record<string, number>; startedAt: string; submittedAt: string | null; auto: boolean; score: number | null; maxScore: number | null };
+  }>(null);
+  const [opening, setOpening] = useState<number | null>(null);
+
+  const openPaper = async (no: number) => {
+    setOpening(no);
+    setError(null);
+    const r = await fetch(`/api/student/exams/${id}/paper?attempt=${no}`, { cache: "no-store" });
+    const j = await r.json().catch(() => ({}));
+    setOpening(null);
+    if (!r.ok) return setError(j.error ?? "Could not open your paper.");
+    setPaper(j);
+  };
 
   const apply = useCallback((v: View) => {
     offset.current = new Date(v.serverNow).getTime() - Date.now();
@@ -241,7 +259,15 @@ export function StudentExamRunner({ id }: { id: string }) {
                 {view.attempts.map((a) => (
                   <li key={a.attemptNo} className="flex items-center justify-between py-2">
                     <span className="text-neutral-300">Attempt {a.attemptNo} <span className="text-[11.5px] text-neutral-500">· {fmtDate(a.submittedAt)}{a.autoSubmitted ? " · handed in automatically" : ""}</span></span>
-                    <span className="font-mono font-semibold text-violet-200">{a.score !== null ? `${a.score}/${a.maxScore}` : "Handed in"}</span>
+                    <span className="flex items-center gap-3">
+                      {a.reviewable && (
+                        <button onClick={() => openPaper(a.attemptNo)} disabled={opening !== null}
+                          className="rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-1 text-[12px] font-semibold text-violet-100 hover:bg-violet-500/25 disabled:opacity-50">
+                          {opening === a.attemptNo ? "Opening…" : "View my paper"}
+                        </button>
+                      )}
+                      <span className="font-mono font-semibold text-violet-200">{a.score !== null ? `${a.score}/${a.maxScore}` : "Handed in"}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -257,6 +283,19 @@ export function StudentExamRunner({ id }: { id: string }) {
           )}
           {view.blocker && <p className="text-[13px] text-neutral-400">{view.blocker}</p>}
         </>
+      )}
+      {paper && (
+        <ExamPaperPreview
+          title={paper.title} kind={paper.kind} questions={paper.questions} points={paper.points}
+          timeLimit={paper.timeLimit} instructions={paper.instructions} defaultClass={paper.student.className}
+          answered={{
+            studentName: paper.student.name, studentId: paper.student.id, className: paper.student.className,
+            answers: paper.attempt.answers, startedAt: paper.attempt.startedAt, submittedAt: paper.attempt.submittedAt,
+            auto: paper.attempt.auto, score: paper.attempt.score, maxScore: paper.attempt.maxScore,
+            attemptNo: paper.attempt.attemptNo, correct: paper.correct, revealKey: paper.revealKey, self: true,
+          } satisfies Answered}
+          onClose={() => setPaper(null)}
+        />
       )}
     </PortalShell>
   );

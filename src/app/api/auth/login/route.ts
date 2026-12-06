@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, err, noDb, readJson, str, clientIp, publicStudent, type StudentRow } from "@/lib/api";
+import { normalizePhone } from "@/lib/phone";
 import { verifyPin, setSession, throttled, noteFailure, clearFailures } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
 
   const { rows } = await db.query<StudentRow & { pin_hash: string | null }>(
     "select id, student_id, first_name, last_name, class_section, pin_hash from students where student_id = $1",
-    [studentId],
+    [normalizePhone(studentId) ?? studentId],
   );
   const row = rows[0];
   if (!row?.pin_hash || !verifyPin(pin, row.pin_hash)) {

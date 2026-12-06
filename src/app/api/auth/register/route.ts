@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db, err, noDb, readJson, str, publicStudent, type StudentRow } from "@/lib/api";
 import { hashPin, setSession } from "@/lib/auth";
 import { normalizeClass } from "@/lib/classes";
+import { PHONE_HELP, normalizePhone } from "@/lib/phone";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,15 +10,23 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   if (!db) return noDb();
   const b = await readJson(req);
-  const studentId = str(b?.studentId);
+  const rawId = str(b?.studentId);
   const firstName = str(b?.firstName);
   const lastName = str(b?.lastName);
   const classSection = normalizeClass(str(b?.classSection) ?? "");
   const pin = typeof b?.pin === "string" ? b.pin : "";
-  if (!studentId || !firstName || !lastName) return err("All fields are required.");
+  if (!rawId || !firstName || !lastName) return err("All fields are required.");
   if (!classSection) return err("Choose your team and shift, e.g. T2-S1.");
+  // The mobile number is the username. A student the teacher reset before this change
+  // (an old-style ID, PIN cleared) may still re-register with that same ID.
+  let studentId = normalizePhone(rawId);
+  if (!studentId) {
+    const legacy = await db.query("select 1 from students where student_id = $1 and pin_hash is null", [rawId]);
+    if (!legacy.rowCount) return err(PHONE_HELP);
+    studentId = rawId;
+  }
   const reserved = await db.query("select 1 from teachers where lower(username) = lower($1)", [studentId]);
-  if (reserved.rowCount) return err("That Student ID is reserved.");
+  if (reserved.rowCount) return err("That number can't be used. Contact your teacher.");
   if (!/^[A-Za-z0-9]{4,12}$/.test(pin)) {
     return err("PIN must be 4–12 letters or digits.");
   }
@@ -27,11 +36,13 @@ export async function POST(req: Request) {
     [studentId],
   );
   if (existing.rows[0]?.pin_hash) {
-    return err("This Student ID is already registered. Please sign in.", 409);
+    return err("This mobile number is already registered. Please sign in instead.", 409);
   }
 
   const pinHash = hashPin(pin);
-  const { rows } = await db.query<StudentRow>(
+  let rows: StudentRow[];
+  try {
+    ({ rows } = await db.query<StudentRow>(
     `insert into students (student_id, first_name, last_name, class_section, pin_hash, registered_at)
      values ($1,$2,$3,$4,$5, now())
      on conflict (student_id) do update
@@ -40,8 +51,13 @@ export async function POST(req: Request) {
        where students.pin_hash is null
      returning id, student_id, first_name, last_name, class_section`,
     [studentId, firstName, lastName, classSection, pinHash],
-  );
-  if (!rows[0]) return err("This Student ID is already registered. Please sign in.", 409);
+    ));
+  } catch (e) {
+    // Two people submitting the same number at once: the unique index decides.
+    if ((e as { code?: string }).code === "23505") return err("This mobile number is already registered. Please sign in instead.", 409);
+    throw e;
+  }
+  if (!rows[0]) return err("This mobile number is already registered. Please sign in instead.", 409);
 
   if (!(await setSession({ role: "student", sid: rows[0].id }))) {
     return err("Server auth is not configured.", 503);

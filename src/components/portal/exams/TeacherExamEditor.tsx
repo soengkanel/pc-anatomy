@@ -18,7 +18,7 @@ type Exam = {
   id: string; kind: "quiz" | "exam"; title: string; instructions: string; questions: Q[];
   points_per_question: number; status: ExamStatus; opens_at: string | null; closes_at: string | null;
   time_limit_minutes: number | null; max_attempts: number; shuffle: boolean;
-  results_mode: "immediate" | "manual"; results_released: boolean;
+  results_mode: "immediate" | "manual"; review_mode: "none" | "marked" | "answers"; results_released: boolean;
 };
 type Attempt = {
   id: string; attempt_no: number; started_at: string; deadline_at: string | null; submitted_at: string | null;
@@ -30,14 +30,14 @@ type Detail = { exam: Exam; classes: string[]; attempts: Attempt[]; roster: Pers
 
 type Form = {
   title: string; kind: "quiz" | "exam"; instructions: string; points: number; timeLimit: string; maxAttempts: number;
-  shuffle: boolean; resultsMode: "immediate" | "manual"; opensAt: string; closesAt: string;
+  shuffle: boolean; resultsMode: "immediate" | "manual"; reviewMode: "none" | "marked" | "answers"; opensAt: string; closesAt: string;
   classes: string[]; questions: Q[];
 };
 
 const toForm = (d: Detail): Form => ({
   title: d.exam.title, kind: d.exam.kind, instructions: d.exam.instructions, points: d.exam.points_per_question,
   timeLimit: d.exam.time_limit_minutes ? String(d.exam.time_limit_minutes) : "", maxAttempts: d.exam.max_attempts,
-  shuffle: d.exam.shuffle, resultsMode: d.exam.results_mode, opensAt: toLocalInput(d.exam.opens_at),
+  shuffle: d.exam.shuffle, resultsMode: d.exam.results_mode, reviewMode: d.exam.review_mode ?? "marked", opensAt: toLocalInput(d.exam.opens_at),
   closesAt: toLocalInput(d.exam.closes_at), classes: d.classes, questions: d.exam.questions,
 });
 
@@ -97,7 +97,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
   const payload = (f: Form, includeQuestions: boolean) => ({
     title: f.title, kind: f.kind, instructions: f.instructions, pointsPerQuestion: f.points,
     timeLimitMinutes: f.timeLimit === "" ? null : Number(f.timeLimit), maxAttempts: f.maxAttempts,
-    shuffle: f.shuffle, resultsMode: f.resultsMode, opensAt: fromLocalInput(f.opensAt),
+    shuffle: f.shuffle, resultsMode: f.resultsMode, reviewMode: f.reviewMode, opensAt: fromLocalInput(f.opensAt),
     closesAt: fromLocalInput(f.closesAt), classes: f.classes,
     ...(includeQuestions ? { questions: f.questions } : {}),
   });
@@ -298,6 +298,16 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
               <option value="manual">Hide scores until I release them</option>
               <option value="immediate">Show each student their score right after they hand in</option>
             </select>
+          </label>
+          <label className="block text-[12px] font-medium text-neutral-300 sm:col-span-2">When scores are visible, students can
+            <select value={form.reviewMode} onChange={(ev) => upd("reviewMode", ev.target.value as "none" | "marked" | "answers")} className={`${inputCls} mt-1`}>
+              <option value="none">See their score only</option>
+              <option value="marked">Open their own paper, marked right or wrong (correct answers stay hidden)</option>
+              <option value="answers">Open their own paper with the correct answers (only after you close it)</option>
+            </select>
+            <span className="mt-1 block text-[11.5px] font-normal text-neutral-500">
+              Classes sit on different days, so correct answers are never shown while it&rsquo;s still open.
+            </span>
           </label>
         </div>
         <p className="mt-3 text-[12px] text-neutral-500">

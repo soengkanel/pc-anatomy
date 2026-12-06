@@ -11,6 +11,7 @@ export async function GET() {
   const { rows } = await db.query(
     `select st.id, st.student_id, st.first_name, st.last_name, st.class_section,
             st.registered_at, (st.pin_hash is not null) as has_pin,
+            (st.photo is not null) as has_photo, extract(epoch from st.photo_updated_at)::bigint as photo_v,
             coalesce((select sum(b.s) from (select max(score) s from submissions
                         where student_id = st.id and kind='quiz' and score is not null
                         group by course_id, chapter_key) b), 0)::int as quiz_pts,

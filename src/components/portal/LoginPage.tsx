@@ -55,7 +55,7 @@ export function LoginPage({ next }: { next?: string }) {
           <p className="mt-1 text-[13px] text-neutral-400">
             {mode === "signin"
               ? "Students and teachers sign in here. We'll take you to the right place."
-              : "Register once with your Student ID and a PIN."}
+              : "Register once with your mobile number and a PIN."}
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export function LoginPage({ next }: { next?: string }) {
           {mode === "signin" ? (
             <form onSubmit={submit} className="space-y-4">
               <label className="flex flex-col gap-1 text-[12px]">
-                <span className="font-medium text-neutral-300">Student ID or teacher username</span>
+                <span className="font-medium text-neutral-300">Mobile number (students) or teacher username</span>
                 <input
                   value={id}
                   onChange={(e) => setId(e.target.value)}

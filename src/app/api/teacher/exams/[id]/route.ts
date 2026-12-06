@@ -106,6 +106,7 @@ export async function PATCH(req: Request, { params }: P) {
   }
   if ("shuffle" in b) set("shuffle", !!b.shuffle);
   if ("resultsMode" in b) set("results_mode", b.resultsMode === "immediate" ? "immediate" : "manual");
+  if ("reviewMode" in b) set("review_mode", b.reviewMode === "none" ? "none" : b.reviewMode === "answers" ? "answers" : "marked");
   if ("resultsReleased" in b) set("results_released", !!b.resultsReleased);
   for (const [key, col] of [["opensAt", "opens_at"], ["closesAt", "closes_at"]] as const) {
     if (!(key in b)) continue;

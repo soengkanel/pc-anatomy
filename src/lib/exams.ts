@@ -24,6 +24,7 @@ export type ExamRow = {
   max_attempts: number;
   shuffle: boolean;
   results_mode: "immediate" | "manual";
+  review_mode: "none" | "marked" | "answers";
   results_released: boolean;
   created_at: string;
   updated_at: string;
@@ -141,6 +142,22 @@ export function startBlocker(e: ExamRow, used: number, now = Date.now()): string
 
 export const resultsVisible = (e: Pick<ExamRow, "results_mode" | "results_released">) =>
   e.results_mode === "immediate" || e.results_released;
+
+/** May the student open their own submitted paper (marked right/wrong)? */
+export const reviewAllowed = (e: Pick<ExamRow, "results_mode" | "results_released" | "review_mode">) =>
+  e.review_mode !== "none" && resultsVisible(e);
+
+/**
+ * May the paper also show the correct answers? Only once the exam is closed (or its closing time
+ * has passed): classes sit the same exam on different days, so the key must not leak earlier.
+ */
+export const keyRevealed = (
+  e: Pick<ExamRow, "results_mode" | "results_released" | "review_mode" | "status" | "closes_at">,
+  now = Date.now(),
+) =>
+  e.review_mode === "answers" &&
+  resultsVisible(e) &&
+  (e.status === "closed" || (!!e.closes_at && new Date(e.closes_at).getTime() <= now));
 
 /**
  * Submit every unfinished attempt that is past its deadline (plus grace), whose

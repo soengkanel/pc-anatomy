@@ -11,6 +11,7 @@ import { studentContext, writableStudent } from "@/lib/auth";
 import {
   GRACE_MS,
   assignedTo,
+  reviewAllowed,
   deadlineFor,
   finalizeDue,
   grade,
@@ -67,6 +68,7 @@ function view(exam: ExamRow, attempts: AttemptRow[]) {
         attemptNo: a.attempt_no,
         submittedAt: a.submitted_at,
         autoSubmitted: a.auto_submitted,
+        reviewable: reviewAllowed(exam),
         score: show ? a.score : null,
         maxScore: show ? a.max_score : null,
       })),

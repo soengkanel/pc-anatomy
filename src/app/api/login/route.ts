@@ -3,6 +3,7 @@
 //   • otherwise a Student ID + PIN → /student
 import { NextResponse } from "next/server";
 import { db, err, noDb, readJson, str, clientIp, publicStudent, type StudentRow } from "@/lib/api";
+import { normalizePhone } from "@/lib/phone";
 import { verifyPin, setSession, throttled, noteFailure, clearFailures } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -34,13 +35,13 @@ export async function POST(req: Request) {
 
   const { rows } = await db.query<StudentRow & { pin_hash: string | null }>(
     "select id, student_id, first_name, last_name, class_section, pin_hash from students where student_id = $1",
-    [id],
+    [normalizePhone(id) ?? id],
   );
   const row = rows[0];
   if (!row?.pin_hash || !verifyPin(secret, row.pin_hash)) {
     noteFailure(key);
     // A student whose PIN was reset by the teacher needs to register again.
-    if (row && !row.pin_hash) return err("Your PIN was reset. Tap “New student? Register” and use the same Student ID to set a new PIN.", 401);
+    if (row && !row.pin_hash) return err("Your PIN was reset. Tap “New student? Register” and use the same mobile number to set a new PIN.", 401);
     return err("Wrong ID or PIN.", 401);
   }
   clearFailures(key);

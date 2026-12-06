@@ -2,13 +2,14 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useKickOut } from "./PortalShell";
+import { TeacherPinsPanel } from "./TeacherPinsPanel";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Download, Eye, KeyRound, Loader2 } from "lucide-react";
 import { SHIFTS, TEAMS, classCode, describeClass, isClassCode, parseClass } from "@/lib/classes";
 
 type S = {
   id: string; student_id: string; first_name: string; last_name: string; class_section: string;
-  has_pin: boolean; quiz_pts: number; quiz_max: number; submissions: number;
+  has_pin: boolean; has_photo?: boolean; photo_v?: number | null; quiz_pts: number; quiz_max: number; submissions: number;
   last_activity: string | null;
 };
 
@@ -18,6 +19,7 @@ export function TeacherStudentsTab() {
   const [q, setQ] = useState("");
   const [cls, setCls] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [view, setView] = useState<"students" | "pins">("students");
   const router = useRouter();
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export function TeacherStudentsTab() {
     });
 
   const reset = async (s: S) => {
-    if (!confirm(`Reset the PIN for ${s.first_name} ${s.last_name} (${s.student_id})?\n\nThey will re-register with the same Student ID and choose a new PIN. Their scores are kept.`)) return;
+    if (!confirm(`Reset the PIN for ${s.first_name} ${s.last_name} (${s.student_id})?\n\nThey will re-register with the same mobile number and choose a new PIN. Their scores are kept.`)) return;
     const r = await fetch(`/api/teacher/students/${s.id}`, { method: "POST" });
     if (r.ok) {
       setRows((cur) => cur?.map((x) => (x.id === s.id ? { ...x, has_pin: false } : x)) ?? null);
@@ -102,6 +104,14 @@ export function TeacherStudentsTab() {
 
   return (
     <>
+      <div className="flex gap-1.5">
+        {([["students", "Students"], ["pins", "Usernames & PINs"]] as const).map(([v, label]) => (
+          <button key={v} onClick={() => setView(v)}
+            className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium ${view === v ? "border-violet-400/50 bg-violet-500/20 text-white" : "border-white/10 text-neutral-400 hover:text-white"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or ID…"
           className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-violet-400/60" />
@@ -117,7 +127,11 @@ export function TeacherStudentsTab() {
         </a>
       </div>
       {msg && <p className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[12.5px] text-emerald-200">{msg}</p>}
-      <div className="overflow-x-auto rounded-2xl border border-white/10">
+      {/* Always mounted (just hidden) so PINs set this visit survive switching views. */}
+      <div className={view === "pins" ? "space-y-5" : "hidden"}>
+        <TeacherPinsPanel rows={shown} onPinsSet={(ids) => setRows((cur) => cur?.map((x) => (ids.includes(x.id) ? { ...x, has_pin: true } : x)) ?? null)} />
+      </div>
+      <div className={`overflow-x-auto rounded-2xl border border-white/10 ${view === "pins" ? "hidden" : ""}`}>
         <table className="w-full min-w-[640px] text-[13px]">
           <thead className="bg-white/[0.04] text-left text-[11px] uppercase tracking-widest text-neutral-500">
             <tr>
@@ -144,7 +158,14 @@ export function TeacherStudentsTab() {
                 </tr>
                 {!collapsed.has(g.team) && g.items.map((s) => (
               <tr key={s.id} className="bg-white/[0.015]">
-                <td className="px-3 py-2 text-white">{s.first_name} {s.last_name}
+                <td className="px-3 py-2 text-white">
+                  <span className="mr-2 inline-grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-white/10 align-middle text-[10px] font-bold text-violet-200">
+                    {s.has_photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- private, authenticated image
+                      <img src={`/api/teacher/students/${s.id}/photo?v=${s.photo_v ?? 0}`} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    ) : (s.first_name[0] ?? "?").toUpperCase()}
+                  </span>
+                  {s.first_name} {s.last_name}
                   <span className="ml-2 font-mono text-[11.5px] text-neutral-500">{s.student_id}</span>
                   {!s.has_pin && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[10.5px] text-amber-300">PIN reset</span>}
                 </td>
@@ -197,7 +218,7 @@ export function TeacherStudentsTab() {
           </tbody>
         </table>
       </div>
-      <p className="text-[12px] text-neutral-500">{shown.length} of {rows.length} students</p>
+      <p className={`text-[12px] text-neutral-500 ${view === "pins" ? "hidden" : ""}`}>{shown.length} of {rows.length} students</p>
     </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-// Register / sign-in form for students (Student ID + PIN). On success the
+// Register / sign-in form for students (mobile number + PIN). On success the
 // server sets a signed session cookie and `onSaved` receives the student.
 
 import { useState } from "react";
@@ -85,7 +85,7 @@ export function StudentIdentityForm({
             <Field label="Last name" value={lastName} onChange={setLastName} />
           </>
         )}
-        <Field label="Student ID" value={studentId} onChange={setStudentId} autoFocus={mode === "login"} />
+        <Field label="Mobile number" value={studentId} onChange={setStudentId} autoFocus={mode === "login"} placeholder="012 345 678" phone />
         {mode === "register" && (
           <div className="flex flex-col gap-1 text-[12px]">
             <span className="font-medium text-neutral-300">
@@ -160,6 +160,7 @@ function Field({
   autoFocus,
   placeholder,
   password,
+  phone,
 }: {
   label: string;
   value: string;
@@ -167,13 +168,15 @@ function Field({
   autoFocus?: boolean;
   placeholder?: string;
   password?: boolean;
+  phone?: boolean;
 }) {
   return (
     <label className="flex flex-col gap-1 text-[12px]">
       <span className="font-medium text-neutral-300">{label}</span>
       <input
         type={password ? "password" : "text"}
-        autoComplete={password ? "current-password" : "off"}
+        autoComplete={password ? "current-password" : phone ? "tel" : "off"}
+        inputMode={phone ? "tel" : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoFocus={autoFocus}

@@ -10,14 +10,15 @@ export async function GET() {
   const s = await studentContext();
   if (!s) return err("Please sign in.", 401);
 
-  const [quizzes, homework] = await Promise.all([
+  const [exams, homework] = await Promise.all([
+    // Exam scores the teacher has let students see (immediate, or released).
     db.query(
-      `select s.chapter_key, max(s.chapter_title) as title, max(s.chapter_number) as num,
-              c.slug as course, max(s.score)::int as best, max(s.max_score)::int as max,
-              count(*)::int as attempts, max(s.submitted_at) as last
-         from submissions s join courses c on c.id = s.course_id
-        where s.student_id = $1 and s.kind = 'quiz'
-        group by s.chapter_key, c.slug order by last desc`,
+      `select e.id, e.title, e.kind, max(a.score)::int as best, max(a.max_score)::int as max,
+              count(*)::int as attempts, max(a.submitted_at) as last
+         from exam_attempts a join exams e on e.id = a.exam_id
+        where a.student_id = $1 and a.submitted_at is not null
+          and (e.results_mode = 'immediate' or e.results_released)
+        group by e.id order by last desc`,
       [s.sid],
     ),
     db.query(
@@ -29,5 +30,5 @@ export async function GET() {
       [s.sid],
     ),
   ]);
-  return NextResponse.json({ quizzes: quizzes.rows, homework: homework.rows });
+  return NextResponse.json({ exams: exams.rows, homework: homework.rows });
 }

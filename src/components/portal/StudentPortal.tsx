@@ -8,11 +8,13 @@ import { StudentIdentityForm } from "@/components/lms/StudentIdentityForm";
 import { useStudentIdentity } from "@/lib/lms-client";
 import { PortalShell, hashTab } from "./PortalShell";
 import { StudentExams } from "./exams/StudentExams";
+import { StudentProfile } from "./StudentProfile";
 
 const TABS = [
   { id: "home", label: "My results" },
   { id: "exams", label: "Quizzes & exams" },
   { id: "courses", label: "Courses" },
+  { id: "profile", label: "Profile" },
 ];
 
 export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) {
@@ -57,7 +59,7 @@ export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) 
         <Card>
           <h1 className="text-lg font-bold text-white">Welcome, student 👋</h1>
           <p className="mb-4 mt-1 text-[13px] text-neutral-400">
-            Register once with your Student ID and a PIN, then sign in any time to see your scores.
+            Register once with your mobile number and a PIN, then sign in any time to see your scores.
           </p>
           <StudentIdentityForm onSaved={save} />
         </Card>
@@ -78,12 +80,13 @@ export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) 
       {tab === "home" && <Results name={student.firstName} />}
       {tab === "exams" && <StudentExams />}
       {tab === "courses" && <CourseList />}
+      {tab === "profile" && <StudentProfile onChanged={save} />}
     </PortalShell>
   );
 }
 
 type Results = {
-  quizzes: { chapter_key: string; title: string; num: string; course: string; best: number; max: number; attempts: number; last: string }[];
+  exams: { id: string; title: string; kind: "quiz" | "exam"; best: number; max: number; attempts: number; last: string }[];
   homework: { id: string; title: string; course: string; submitted_at: string; status: string; teacher_score: number | null; teacher_notes: string | null }[];
 };
 
@@ -108,24 +111,25 @@ function Results({ name }: { name: string }) {
   if (error) return <p className="text-[13px] text-rose-300">{error}</p>;
   if (!data) return <Loader2 className="mx-auto h-6 w-6 animate-spin text-neutral-400" />;
 
-  const pts = data.quizzes.reduce((a, q) => a + q.best, 0);
-  const max = data.quizzes.reduce((a, q) => a + q.max, 0);
+  const pts = data.exams.reduce((a, q) => a + q.best, 0);
+  const max = data.exams.reduce((a, q) => a + q.max, 0);
 
   return (
     <>
       <h1 className="text-xl font-bold text-white">Hi {name}!</h1>
       <div className="grid grid-cols-2 gap-3">
-        <Stat label="Quiz points" value={`${pts}`} sub={max ? `of ${max}` : "—"} />
-        <Stat label="Quizzes done" value={`${data.quizzes.length}`} />
+        <Stat label="Points" value={`${pts}`} sub={max ? `of ${max}` : "—"} />
+        <Stat label="Quizzes & exams done" value={`${data.exams.length}`} />
       </div>
 
-      <Section title="Chapter quizzes">
-        {data.quizzes.map((q) => (
-          <Row key={q.course + q.chapter_key} left={`${q.title}`} sub={`${q.course} · ${q.attempts} attempt${q.attempts > 1 ? "s" : ""} · ${new Date(q.last).toLocaleDateString()}`} right={`${q.best}/${q.max}`} />
+      <Section title="Quizzes & exams">
+        {data.exams.map((q) => (
+          <Row key={q.id} left={q.title} sub={`${q.kind === "exam" ? "Exam" : "Quiz"} · ${q.attempts} attempt${q.attempts > 1 ? "s" : ""} · ${new Date(q.last).toLocaleDateString()}`} right={`${q.best}/${q.max}`} />
         ))}
-        {data.quizzes.length === 0 && <Empty>No quizzes yet. Take one at the end of any lesson.</Empty>}
+        {data.exams.length === 0 && <Empty>No scores yet. Your quizzes and exams are under the &ldquo;Quizzes &amp; exams&rdquo; tab.</Empty>}
       </Section>
 
+      {data.homework.length > 0 && (
       <Section title="Homework">
         {data.homework.map((h) => (
           <div key={h.id} className="py-2.5">
@@ -142,8 +146,8 @@ function Results({ name }: { name: string }) {
             )}
           </div>
         ))}
-        {data.homework.length === 0 && <Empty>No homework submitted yet.</Empty>}
       </Section>
+      )}
 
     </>
   );
