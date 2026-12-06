@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, Loader2, Plus, Users } from "lucide-react";
+import { Clock, Loader2, Plus, Trash2, Users } from "lucide-react";
 import { useKickOut } from "../PortalShell";
 import { Card, KindPill, StatusPill, fmtDate, inputCls, type ExamStatus } from "./examUi";
 
@@ -49,6 +49,16 @@ export function TeacherExamsTab({ base }: { base: string }) {
       alive = false;
     };
   }, [kick]);
+
+  const remove = async (r: Row) => {
+    const n = r.submitted + r.in_progress;
+    if (!confirm(`Delete “${r.title}”?${n ? `\n\nThis also deletes ${n} student attempt${n === 1 ? "" : "s"} and their scores.` : ""}\n\nThis can't be undone.`)) return;
+    setError(null);
+    const res = await fetch(`/api/teacher/exams/${r.id}`, { method: "DELETE" });
+    if (res.status === 401) return kick();
+    if (!res.ok) return setError((await res.json().catch(() => ({}))).error ?? "Could not delete it.");
+    setRows((cur) => cur?.filter((x) => x.id !== r.id) ?? null);
+  };
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,6 +123,11 @@ export function TeacherExamsTab({ base }: { base: string }) {
               <StatusPill status={r.status} />
               <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-white">{r.title}</span>
               <span className="text-[12px] text-violet-300 group-hover:text-violet-200">Manage →</span>
+              <button type="button" aria-label={`Delete ${r.title}`} title="Delete"
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); void remove(r); }}
+                className="inline-flex items-center rounded-full border border-rose-400/30 p-1.5 text-rose-300 hover:bg-rose-500/15">
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
             </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-neutral-400">
               <span>{r.question_count} questions · {r.max_score} pts</span>

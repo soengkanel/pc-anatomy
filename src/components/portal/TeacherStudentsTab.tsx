@@ -3,8 +3,9 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useKickOut } from "./PortalShell";
 import { TeacherPinsPanel } from "./TeacherPinsPanel";
+import { StudentsReport } from "./StudentsReport";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Download, Eye, KeyRound, Loader2, Trash2, UserMinus, UserPlus } from "lucide-react";
+import { ChevronDown, Download, Eye, FileText, KeyRound, Loader2, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { SHIFTS, TEAMS, classCode, describeClass, isClassCode, parseClass } from "@/lib/classes";
 
 type S = {
@@ -20,6 +21,7 @@ export function TeacherStudentsTab() {
   const [cls, setCls] = useState("");
   const [status, setStatus] = useState<"active" | "dropped" | "all">("active");
   const [msg, setMsg] = useState<string | null>(null);
+  const [report, setReport] = useState(false);
   const [view, setView] = useState<"students" | "pins">("students");
   const router = useRouter();
 
@@ -166,7 +168,18 @@ export function TeacherStudentsTab() {
           className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-2 text-[12px] text-neutral-200 hover:bg-white/10">
           <Download className="h-3.5 w-3.5" /> Scores CSV
         </a>
+        <button onClick={() => setReport(true)} disabled={shown.length === 0}
+          className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/50 bg-violet-500/20 px-3 py-2 text-[12px] font-medium text-violet-100 hover:bg-violet-500/30 disabled:opacity-50">
+          <FileText className="h-3.5 w-3.5" /> Export PDF
+        </button>
       </div>
+      {report && (
+        <StudentsReport
+          students={shown}
+          filterLabel={`${status === "active" ? "Active students" : status === "dropped" ? "Dropped out" : "All students"} · ${cls || "All classes"}${q ? ` · “${q}”` : ""}`}
+          onClose={() => setReport(false)}
+        />
+      )}
       {msg && <p className="rounded-md border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[12.5px] text-emerald-200">{msg}</p>}
       {/* Always mounted (just hidden) so PINs set this visit survive switching views. */}
       <div className={view === "pins" ? "space-y-5" : "hidden"}>
