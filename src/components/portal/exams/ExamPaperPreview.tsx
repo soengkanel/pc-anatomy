@@ -133,9 +133,14 @@ export function ExamPaperPreview({
           </header>
 
           <div className="mt-3 flex items-start justify-between gap-6">
-            <div className="text-[11pt]">
-              <div className="font-bold">{s.school || "—"}</div>
-              {cls && <div>ថ្នាក់ / Class: <b>{cls}</b></div>}
+            <div className="flex items-center gap-3 text-[11pt]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably */}
+              <img src="/idic-logo.jpg" alt="IDIC logo" className="h-[24mm] w-[24mm] shrink-0 object-contain" />
+              <div>
+                <div className="font-bold">{s.school || "—"}</div>
+                <div className="text-[9pt] leading-tight text-neutral-700">Institute of Digital Intelligence Cambodia</div>
+                {cls && <div className="mt-0.5">ថ្នាក់ / Class: <b>{cls}</b></div>}
+              </div>
             </div>
             <div className="text-right text-[10.5pt]">
               {s.year && <div>ឆ្នាំសិក្សា / Year: <b>{s.year}</b></div>}
@@ -207,7 +212,11 @@ export function ExamPaperPreview({
 
           {/* Footer: fixed on every printed page, pinned to the sheet bottom on screen */}
           <footer className="exam-footer absolute inset-x-[14mm] bottom-[8mm] flex items-center justify-between border-t border-black pt-1 text-[8.5pt] text-neutral-700">
-            <span>{s.school}{s.subject ? ` · ${s.subject}` : ""}</span>
+            <span className="flex items-center gap-1.5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably */}
+              <img src="/idic-logo.jpg" alt="" className="h-[6mm] w-[6mm] object-contain" />
+              {s.school}{s.subject ? ` · ${s.subject}` : ""}
+            </span>
             <span>{title} · {kindEn}</span>
             <span>{questions.length} សំណួរ / questions · {total} pts</span>
           </footer>

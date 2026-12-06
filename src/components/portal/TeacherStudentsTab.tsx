@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useKickOut } from "./PortalShell";
 import { useRouter } from "next/navigation";
-import { Download, Eye, KeyRound, Loader2 } from "lucide-react";
-import { SHIFTS, TEAMS, classCode, describeClass, isClassCode } from "@/lib/classes";
+import { ChevronDown, Download, Eye, KeyRound, Loader2 } from "lucide-react";
+import { SHIFTS, TEAMS, classCode, describeClass, isClassCode, parseClass } from "@/lib/classes";
 
 type S = {
   id: string; student_id: string; first_name: string; last_name: string; class_section: string;
@@ -38,6 +38,34 @@ export function TeacherStudentsTab() {
       (!cls || r.class_section === cls) &&
       (!q || `${r.student_id} ${r.first_name} ${r.last_name}`.toLowerCase().includes(q.toLowerCase())),
   );
+
+  // Group by team (T1-S2 → Team 1); anything that isn't a team/shift code goes last.
+  const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
+  const groups = useMemo(() => {
+    const by = new Map<number, S[]>();
+    for (const r of shown) {
+      const t = parseClass(r.class_section)?.team ?? 0;
+      by.set(t, [...(by.get(t) ?? []), r]);
+    }
+    return [...by.entries()]
+      .sort(([a], [b]) => (a || 99) - (b || 99))
+      .map(([team, items]) => ({
+        team,
+        items: items.sort(
+          (x, y) =>
+            x.class_section.localeCompare(y.class_section) ||
+            x.last_name.localeCompare(y.last_name) ||
+            x.first_name.localeCompare(y.first_name),
+        ),
+      }));
+  }, [shown]);
+  const toggleTeam = (t: number) =>
+    setCollapsed((c) => {
+      const n = new Set(c);
+      if (n.has(t)) n.delete(t);
+      else n.add(t);
+      return n;
+    });
 
   const reset = async (s: S) => {
     if (!confirm(`Reset the PIN for ${s.first_name} ${s.last_name} (${s.student_id})?\n\nThey will re-register with the same Student ID and choose a new PIN. Their scores are kept.`)) return;
@@ -100,7 +128,21 @@ export function TeacherStudentsTab() {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/10">
-            {shown.map((s) => (
+            {groups.map((g) => (
+              <Fragment key={g.team}>
+                <tr className="bg-violet-500/10">
+                  <td colSpan={7} className="px-3 py-2">
+                    <button onClick={() => toggleTeam(g.team)} className="flex w-full items-center gap-2 text-left">
+                      <ChevronDown className={`h-4 w-4 text-violet-300 transition-transform ${collapsed.has(g.team) ? "-rotate-90" : ""}`} />
+                      <span className="text-[13px] font-semibold text-white">{g.team ? `Team ${g.team}` : "No team yet"}</span>
+                      <span className="text-[12px] text-neutral-400">
+                        {g.items.length} student{g.items.length === 1 ? "" : "s"}
+                        {g.team > 0 && " · " + SHIFTS.map((sh) => `S${sh.n}: ${g.items.filter((x) => x.class_section === classCode(g.team, sh.n)).length}`).join("  ")}
+                      </span>
+                    </button>
+                  </td>
+                </tr>
+                {!collapsed.has(g.team) && g.items.map((s) => (
               <tr key={s.id} className="bg-white/[0.015]">
                 <td className="px-3 py-2 text-white">{s.first_name} {s.last_name}
                   <span className="ml-2 font-mono text-[11.5px] text-neutral-500">{s.student_id}</span>
@@ -146,6 +188,8 @@ export function TeacherStudentsTab() {
                   </button>
                 </td>
               </tr>
+                ))}
+              </Fragment>
             ))}
             {shown.length === 0 && (
               <tr><td colSpan={7} className="px-4 py-8 text-center text-neutral-500">No students match.</td></tr>
