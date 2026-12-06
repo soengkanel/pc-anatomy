@@ -7,30 +7,18 @@ import { Camera, Check, KeyRound, Loader2, Trash2 } from "lucide-react";
 import { SHIFTS, TEAMS, classCode, parseClass } from "@/lib/classes";
 import type { StudentIdentity } from "@/lib/lms";
 import { ShareCard } from "./ShareCard";
+import { PhotoCropper } from "./PhotoCropper";
 
 type Profile = StudentIdentity & { hasPhoto: boolean; photoVersion: number };
 
 const input =
-  "w-full rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-violet-400/60 disabled:opacity-60";
+  "w-full rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-brand-400/60 disabled:opacity-60";
 const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
-
-/** Square-crop and shrink to a ≈320px JPEG that stays well under the server limit. */
-async function shrink(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file);
-  const side = Math.min(bmp.width, bmp.height);
-  const c = document.createElement("canvas");
-  c.width = c.height = Math.min(320, side);
-  c.getContext("2d")!.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, c.width, c.height);
-  for (const q of [0.85, 0.7, 0.55, 0.4]) {
-    const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/jpeg", q));
-    if (blob && blob.size <= 140_000) return blob;
-  }
-  throw new Error("That photo is too big even after shrinking. Try another one.");
-}
 
 export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentIdentity) => void; onPhoto?: (has: boolean, version: number) => void }) {
   const [p, setP] = useState<Profile | null>(null);
   const [readOnly, setReadOnly] = useState(false);
+  const [asTeacher, setAsTeacher] = useState(false); // a teacher acting as this student: no current PIN needed
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [team, setTeam] = useState("");
@@ -59,6 +47,7 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
         if (!alive || !j.profile) return;
         load(j);
         setReadOnly(!!j.readOnly);
+        setAsTeacher(!!j.asTeacher);
       });
     return () => {
       alive = false;
@@ -67,12 +56,13 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
 
   const say = (where: "photo" | "details" | "pin", ok: boolean, text: string) => setMsg({ ok, text, where });
 
-  const upload = async (f: File) => {
+  const [cropFile, setCropFile] = useState<File | null>(null);
+
+  const upload = async (blob: Blob) => {
     setBusy("photo");
     setMsg(null);
     try {
-      const blob = await shrink(f);
-      const r = await fetch("/api/student/photo", { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: blob });
+      const r = await fetch("/api/student/photo", { method: "PUT", headers: { "Content-Type": blob.type }, body: blob });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error ?? "Could not upload.");
       setP((x) => x && { ...x, hasPhoto: true, photoVersion: j.photoVersion });
@@ -137,17 +127,18 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
 
   return (
     <>
+      {cropFile && <PhotoCropper file={cropFile} onCancel={() => setCropFile(null)} onDone={async (b) => { setCropFile(null); await upload(b); }} />}
       <h1 className="text-xl font-bold text-white">My profile</h1>
-      {readOnly && <p className="rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12.5px] text-amber-200">View-only: a teacher is looking at this profile, so nothing can be changed.</p>}
+      {asTeacher && <p className="rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12.5px] text-amber-200">You are acting as this student. Changes here are saved on their account.</p>}
 
       <section className={card}>
         <div className="flex flex-wrap items-center gap-5">
           <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border border-white/15 bg-white/[0.05]">
             {p.hasPhoto ? (
               // eslint-disable-next-line @next/next/no-img-element -- private, authenticated image; next/image can't forward the session
-              <img src={`/api/student/photo?v=${p.photoVersion}`} alt="Your photo" className="h-full w-full object-cover" />
+              <img src={`/api/student/photo?v=${p.photoVersion}`} alt="Your photo" className="h-full w-full object-cover object-[50%_20%]" />
             ) : (
-              <span className="grid h-full w-full place-items-center text-3xl font-bold text-violet-200">
+              <span className="grid h-full w-full place-items-center text-3xl font-bold text-brand-200">
                 {(p.firstName[0] ?? "?").toUpperCase()}
               </span>
             )}
@@ -160,9 +151,9 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <input ref={file} type="file" accept="image/*" hidden
-                onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
+                onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setCropFile(f); }} />
               <button disabled={readOnly || busy !== null} onClick={() => file.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/50 bg-violet-500/25 px-3.5 py-1.5 text-[12.5px] font-semibold text-violet-100 hover:bg-violet-500/35 disabled:opacity-50">
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-400/50 bg-brand-500/25 px-3.5 py-1.5 text-[12.5px] font-semibold text-brand-100 hover:bg-brand-500/35 disabled:opacity-50">
                 <Camera className="h-3.5 w-3.5" /> {p.hasPhoto ? "Change photo" : "Add photo"}
               </button>
               {p.hasPhoto && (
@@ -175,7 +166,7 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
           </div>
         </div>
         {note("photo")}
-        <p className="mt-3 text-[11.5px] text-neutral-500">Your teacher can see your photo. It&rsquo;s cropped square and shrunk on your device before it&rsquo;s saved.</p>
+        <p className="mt-3 text-[11.5px] text-neutral-500">Your teacher can see your photo. It&rsquo;s cropped to 4×6 and shrunk on your device before it&rsquo;s saved.</p>
       </section>
 
       <ShareCard
@@ -195,7 +186,7 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
           <label className="text-[12px] font-medium text-neutral-300">Last name
             <input value={last} onChange={(e) => setLast(e.target.value)} maxLength={60} disabled={readOnly} className={`${input} mt-1`} /></label>
           <div className="sm:col-span-2">
-            <span className="text-[12px] font-medium text-neutral-300">Class {team && shift && <span className="font-mono text-violet-300">· {classCode(Number(team), Number(shift))}</span>}</span>
+            <span className="text-[12px] font-medium text-neutral-300">Class {team && shift && <span className="font-mono text-brand-300">· {classCode(Number(team), Number(shift))}</span>}</span>
             <div className="mt-1 grid grid-cols-2 gap-2">
               <select value={team} onChange={(e) => setTeam(e.target.value)} disabled={readOnly} className={input}>
                 <option value="" disabled>Team…</option>
@@ -209,29 +200,31 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
           </div>
         </div>
         <button disabled={readOnly || busy !== null}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-violet-400/50 bg-violet-500/25 px-4 py-2 text-[13px] font-semibold text-violet-100 hover:bg-violet-500/35 disabled:opacity-50">
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-brand-400/50 bg-brand-500/25 px-4 py-2 text-[13px] font-semibold text-brand-100 hover:bg-brand-500/35 disabled:opacity-50">
           {busy === "details" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save details
         </button>
         {note("details")}
       </form>
 
       <form onSubmit={savePin} className={card}>
-        <h2 className="mb-1 flex items-center gap-1.5 text-[14px] font-semibold text-white"><KeyRound className="h-4 w-4 text-violet-300" /> Change PIN</h2>
+        <h2 className="mb-1 flex items-center gap-1.5 text-[14px] font-semibold text-white"><KeyRound className="h-4 w-4 text-brand-300" /> Change PIN</h2>
         <p className="mb-3 text-[12px] text-neutral-500">4–12 letters or digits. Don&rsquo;t share it.</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="text-[12px] font-medium text-neutral-300">Current PIN
-            <input type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} disabled={readOnly} className={`${input} mt-1`} /></label>
+        <div className={`grid gap-3 ${asTeacher ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+          {!asTeacher && (
+            <label className="text-[12px] font-medium text-neutral-300">Current PIN
+              <input type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} disabled={readOnly} className={`${input} mt-1`} /></label>
+          )}
           <label className="text-[12px] font-medium text-neutral-300">New PIN
             <input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))} disabled={readOnly} className={`${input} mt-1`} /></label>
           <label className="text-[12px] font-medium text-neutral-300">New PIN again
             <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))} disabled={readOnly} className={`${input} mt-1`} /></label>
         </div>
-        <button disabled={readOnly || busy !== null || !cur || next.length < 4}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-violet-400/50 bg-violet-500/25 px-4 py-2 text-[13px] font-semibold text-violet-100 hover:bg-violet-500/35 disabled:opacity-50">
+        <button disabled={readOnly || busy !== null || (!asTeacher && !cur) || next.length < 4}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-brand-400/50 bg-brand-500/25 px-4 py-2 text-[13px] font-semibold text-brand-100 hover:bg-brand-500/35 disabled:opacity-50">
           {busy === "pin" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Change PIN
         </button>
         {note("pin")}
-        <p className="mt-3 text-[11.5px] text-neutral-500">Forgot it? Ask your teacher to reset it.</p>
+        {!asTeacher && <p className="mt-3 text-[11.5px] text-neutral-500">Forgot it? Ask your teacher to reset it.</p>}
       </form>
     </>
   );

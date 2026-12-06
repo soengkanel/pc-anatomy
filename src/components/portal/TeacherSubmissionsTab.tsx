@@ -25,12 +25,12 @@ function Counter({ label, value, tone = "text-white", bar, active, onClick, clas
       <div className={`mt-0.5 text-2xl font-bold tabular-nums ${tone}`}>{value}</div>
       {bar !== undefined && (
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-violet-400 transition-all" style={{ width: `${Math.round(bar * 100)}%` }} />
+          <div className="h-full rounded-full bg-brand-400 transition-all" style={{ width: `${Math.round(bar * 100)}%` }} />
         </div>
       )}
     </>
   );
-  const cls = `rounded-xl border px-3 py-2.5 text-left ${active ? "border-violet-400/60 bg-violet-500/15" : "border-white/10 bg-white/[0.03]"} ${className}`;
+  const cls = `rounded-xl border px-3 py-2.5 text-left ${active ? "border-brand-400/60 bg-brand-500/15" : "border-white/10 bg-white/[0.03]"} ${className}`;
   return onClick ? (
     <button onClick={onClick} aria-pressed={active} title="Click to filter the list" className={`${cls} transition-colors hover:bg-white/[0.07]`}>{body}</button>
   ) : (
@@ -61,7 +61,7 @@ function RevealAllButton({ all, onClick }: { all: boolean; onClick: () => void }
 function ScoreCell({ score, max, shown, onToggle }: { score: number | null; max: number | null; shown: boolean; onToggle: () => void }) {
   return (
     <span className="inline-flex items-center justify-end gap-1.5">
-      <span className="text-violet-200">
+      <span className="text-brand-200">
         {shown ? score : <span className="tracking-widest">**</span>}<span className="text-neutral-500">/{max}</span>
       </span>
       <button onClick={(e) => { e.stopPropagation(); onToggle(); }} aria-label={shown ? "Hide score" : "Reveal score"} title={shown ? "Hide score" : "Reveal score"}
@@ -106,7 +106,7 @@ function EarlierSubmissions() {
     <>
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search student or chapter…"
-          className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-violet-400/60" />
+          className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-brand-400/60" />
         <select className={sel} value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="">Quiz + homework</option><option value="quiz">Quizzes</option><option value="homework">Homework</option>
         </select>
@@ -211,7 +211,7 @@ function GradeDialog({ id, onClose, onSaved }: { id: string; onClose: () => void
             </div>
             {err && <p className="text-[13px] text-rose-300">{err}</p>}
             <button onClick={save} disabled={busy || score === ""}
-              className="rounded-full border border-violet-400/50 bg-violet-500/25 px-4 py-2 text-[13px] font-semibold text-violet-100 hover:bg-violet-500/35 disabled:opacity-50">
+              className="rounded-full border border-brand-400/50 bg-brand-500/25 px-4 py-2 text-[13px] font-semibold text-brand-100 hover:bg-brand-500/35 disabled:opacity-50">
               {busy ? "Saving…" : "Save & release to student"}
             </button>
           </div>
@@ -291,7 +291,7 @@ function ExamAttempts() {
     <>
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search student or exam…"
-          className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-violet-400/60" />
+          className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-brand-400/60" />
         <select className={sel} value={exam} onChange={(e) => setExam(e.target.value)}>
           <option value="">All quizzes &amp; exams</option>{exams.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
         </select>
@@ -311,7 +311,7 @@ function ExamAttempts() {
             <Counter label="Submitted" value={counts.submitted} tone="text-emerald-300" active={status === "submitted"} onClick={() => setStatus(status === "submitted" ? "" : "submitted")} />
             <Counter label="Not taken" value={counts.notTaken} tone="text-amber-300" />
             <Counter label="In progress" value={counts.inProgress} tone="text-sky-300" active={status === "progress"} onClick={() => setStatus(status === "progress" ? "" : "progress")} />
-            <Counter label="Progress" value={counts.total ? `${Math.round((100 * counts.submitted) / counts.total)}%` : "—"} tone="text-violet-200"
+            <Counter label="Progress" value={counts.total ? `${Math.round((100 * counts.submitted) / counts.total)}%` : "—"} tone="text-brand-200"
               bar={counts.total ? counts.submitted / counts.total : 0} className="col-span-2 sm:col-span-1" />
           </div>
           <p className="mt-1.5 text-[11.5px] text-neutral-500">
@@ -342,7 +342,7 @@ function ExamAttempts() {
                       : <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[11px] text-amber-300">In progress</span>}
                   </td>
                   <td className="px-3 py-2 text-[12px] text-neutral-500">{fmtDate(r.submitted_at ?? r.started_at)}{r.auto_submitted ? " · auto" : ""}</td>
-                  <td className="px-3 py-2 text-right text-[12px] text-violet-300">{opening === r.id ? <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin" /> : "View paper →"}</td>
+                  <td className="px-3 py-2 text-right text-[12px] text-brand-300">{opening === r.id ? <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin" /> : "View paper →"}</td>
                 </tr>
               ))}
               {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-neutral-500">No attempts yet. They appear here once students start a quiz or exam.</td></tr>}
@@ -368,7 +368,7 @@ export function TeacherSubmissionsTab() {
       <div className="flex gap-1.5">
         {([["exams", "Quizzes & exams"], ["earlier", "Earlier quizzes & homework"]] as const).map(([v, label]) => (
           <button key={v} onClick={() => setView(v)}
-            className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium ${view === v ? "border-violet-400/50 bg-violet-500/20 text-white" : "border-white/10 text-neutral-400 hover:text-white"}`}>
+            className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium ${view === v ? "border-brand-400/50 bg-brand-500/20 text-white" : "border-white/10 text-neutral-400 hover:text-white"}`}>
             {label}
           </button>
         ))}

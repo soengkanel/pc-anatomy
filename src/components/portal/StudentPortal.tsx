@@ -89,10 +89,10 @@ export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) 
       }
       avatar={
         <button onClick={() => go("profile")} title="My profile" aria-label="My profile"
-          className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/[0.06] text-[12px] font-bold text-violet-200 hover:border-violet-400/60">
+          className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/[0.06] text-[12px] font-bold text-brand-200 hover:border-brand-400/60">
           {photo.has ? (
             // eslint-disable-next-line @next/next/no-img-element -- private, authenticated image
-            <img src={`/api/student/photo?v=${photo.v}`} alt="" className="h-full w-full object-cover" />
+            <img src={`/api/student/photo?v=${photo.v}`} alt="" className="h-full w-full object-cover object-[50%_20%]" />
           ) : (student.firstName[0] ?? "?").toUpperCase()}
         </button>
       }
@@ -199,7 +199,7 @@ function Row({ left, sub, right, dim }: { left: string; sub?: string; right: str
         <div className="truncate text-neutral-200">{left}</div>
         {sub && <div className="text-[11.5px] text-neutral-500">{sub}</div>}
       </div>
-      <div className={`shrink-0 font-mono font-semibold ${dim ? "text-neutral-500" : "text-violet-200"}`}>{right}</div>
+      <div className={`shrink-0 font-mono font-semibold ${dim ? "text-neutral-500" : "text-brand-200"}`}>{right}</div>
     </div>
   );
 }
@@ -234,17 +234,17 @@ function CourseList() {
           <Link
             key={c.slug}
             href={c.url}
-            className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-violet-400/40 hover:bg-white/[0.05]"
+            className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-brand-400/40 hover:bg-white/[0.05]"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[15px] font-semibold text-white">
-                <BookOpen className="h-4 w-4 text-violet-300" />
+                <BookOpen className="h-4 w-4 text-brand-300" />
                 {c.title}
               </div>
               <div className="mt-0.5 text-[12.5px] text-neutral-400">{c.subtitle}</div>
               <div className="mt-1 text-[11.5px] text-neutral-500">Teacher: {c.teacher}</div>
             </div>
-            <span className="shrink-0 text-[12px] text-violet-300 group-hover:text-violet-200">Open →</span>
+            <span className="shrink-0 text-[12px] text-brand-300 group-hover:text-brand-200">Open →</span>
           </Link>
         ))}
         {courses.length === 0 && <p className="text-[13px] text-neutral-500">Your teacher hasn&rsquo;t shared any courses yet. Check back soon.</p>}

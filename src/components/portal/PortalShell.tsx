@@ -40,7 +40,7 @@ export function PortalShell({
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0a0d14]/85 backdrop-blur-xl">
         <div className={`mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-3 ${wide ? "max-w-5xl" : "max-w-2xl"}`}>
           <Link href="/" className="inline-flex items-center gap-2 justify-self-start text-[14px] font-bold text-white">
-            <Icon className="h-4 w-4 text-violet-300" />
+            <Icon className="h-4 w-4 text-brand-300" />
             IDIC {kind === "teacher" ? "Teacher" : "Student"}
           </Link>
           <div className="min-w-0 text-center">{center}</div>
@@ -59,7 +59,7 @@ export function PortalShell({
             {tabs.map((t) => {
               const cls = `whitespace-nowrap border-b-2 px-3 py-2 text-[13px] font-medium transition-colors ${
                 active === t.id
-                  ? "border-violet-400 text-white"
+                  ? "border-brand-400 text-white"
                   : "border-transparent text-neutral-400 hover:text-neutral-200"
               }`;
               return t.href ? (

@@ -7,6 +7,7 @@ import { StudentsReport } from "./StudentsReport";
 import { ResetPinDialog } from "./ResetPinDialog";
 import { EditStudentDialog } from "./EditStudentDialog";
 import { useHash } from "@/lib/use-hash";
+import { copyText } from "@/lib/clipboard";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Copy, Download, Eye, FileText, LayoutGrid, Link2, List, KeyRound, Loader2, Pencil, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { formatPhone } from "@/lib/phone";
@@ -38,7 +39,7 @@ export function TeacherStudentsTab() {
   const [copied, setCopied] = useState<string | null>(null);
   const copyLink = (hash: string) => {
     const url = `${window.location.origin}/#${hash}`;
-    void navigator.clipboard?.writeText(url);
+    void copyText(url);
     setCopied(hash);
     setTimeout(() => setCopied((c) => (c === hash ? null : c)), 1800);
   };
@@ -165,7 +166,7 @@ export function TeacherStudentsTab() {
       onChange={(e) => setClass(s, e.target.value)}
       title={describeClass(s.class_section) ?? "Not a team/shift class yet — pick one"}
       aria-label={`Class for ${s.first_name} ${s.last_name}`}
-      className={`rounded-md border bg-black/40 px-2 py-1 font-mono text-[12px] outline-none focus:border-violet-400/60 ${
+      className={`rounded-md border bg-black/40 px-2 py-1 font-mono text-[12px] outline-none focus:border-brand-400/60 ${
         isClassCode(s.class_section) ? "border-white/10 text-neutral-200" : "border-amber-400/50 text-amber-200"
       }`}
     >
@@ -190,10 +191,10 @@ export function TeacherStudentsTab() {
   );
 
   const avatar = (s: S, cls: string) => (
-    <span className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/10 font-bold text-violet-200 ${cls}`}>
+    <span className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/10 font-bold text-brand-200 ${cls}`}>
       {s.has_photo ? (
         // eslint-disable-next-line @next/next/no-img-element -- private, authenticated image
-        <img src={`/api/teacher/students/${s.id}/photo?v=${s.photo_v ?? 0}`} alt="" className="h-full w-full object-cover" loading="lazy" />
+        <img src={`/api/teacher/students/${s.id}/photo?v=${s.photo_v ?? 0}`} alt="" className="h-full w-full object-cover object-[50%_20%]" loading="lazy" />
       ) : (s.first_name[0] ?? "?").toUpperCase()}
     </span>
   );
@@ -203,8 +204,8 @@ export function TeacherStudentsTab() {
     const label = (text: string) => (compact ? <span className="sr-only">{text}</span> : text);
     return (
       <>
-        <button onClick={() => viewAs(s)} title="View the student portal as this student (read-only)"
-          className={`${base} ${compact ? "" : "mr-1.5"} border-violet-400/40 bg-violet-500/15 text-violet-100 hover:bg-violet-500/25`}>
+        <button onClick={() => viewAs(s)} title="Open the student portal as this student, with full control (edit profile, photo, exams…)"
+          className={`${base} ${compact ? "" : "mr-1.5"} border-brand-400/40 bg-brand-500/15 text-brand-100 hover:bg-brand-500/25`}>
           <Eye className="h-3.5 w-3.5" /> {label("View as")}
         </button>
         <button onClick={() => setEditFor(s)} title="Edit name, mobile number, class and photo"
@@ -242,14 +243,14 @@ export function TeacherStudentsTab() {
       <div className="flex gap-1.5">
         {([["students", "Students"], ["pins", "Usernames & PINs"]] as const).map(([v, label]) => (
           <button key={v} onClick={() => setView(v)}
-            className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium ${view === v ? "border-violet-400/50 bg-violet-500/20 text-white" : "border-white/10 text-neutral-400 hover:text-white"}`}>
+            className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium ${view === v ? "border-brand-400/50 bg-brand-500/20 text-white" : "border-white/10 text-neutral-400 hover:text-white"}`}>
             {label}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or ID…"
-          className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-violet-400/60" />
+          className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-brand-400/60" />
         <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Show"
           className="rounded-md border border-white/10 bg-black/40 px-3 py-2 text-[13px] text-white">
           <option value="active">Active</option>
@@ -269,13 +270,13 @@ export function TeacherStudentsTab() {
         <div role="group" aria-label="Layout" className="inline-flex rounded-full border border-white/15 p-0.5">
           {([["list", List, "List view"], ["grid", LayoutGrid, "Grid view"]] as const).map(([l, Icon, label]) => (
             <button key={l} onClick={() => setLayout(l)} aria-pressed={layout === l} title={label}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] ${layout === l ? "bg-violet-500/30 text-white" : "text-neutral-400 hover:text-white"}`}>
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] ${layout === l ? "bg-brand-500/30 text-white" : "text-neutral-400 hover:text-white"}`}>
               <Icon className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{label.split(" ")[0]}</span>
             </button>
           ))}
         </div>
         <button onClick={() => setReport(true)} disabled={shown.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/50 bg-violet-500/20 px-3 py-2 text-[12px] font-medium text-violet-100 hover:bg-violet-500/30 disabled:opacity-50">
+          className="inline-flex items-center gap-1.5 rounded-full border border-brand-400/50 bg-brand-500/20 px-3 py-2 text-[12px] font-medium text-brand-100 hover:bg-brand-500/30 disabled:opacity-50">
           <FileText className="h-3.5 w-3.5" /> Export PDF
         </button>
       </div>
@@ -336,8 +337,8 @@ export function TeacherStudentsTab() {
         <div className={`space-y-5 ${view === "pins" ? "hidden" : ""}`}>
           {groups.map((g) => (
             <section key={g.team}>
-              <button onClick={() => toggleTeam(g.team)} className="mb-2 flex w-full items-center gap-2 rounded-lg bg-violet-500/10 px-3 py-2 text-left">
-                <ChevronDown className={`h-4 w-4 text-violet-300 transition-transform ${collapsed.has(g.team) ? "-rotate-90" : ""}`} />
+              <button onClick={() => toggleTeam(g.team)} className="mb-2 flex w-full items-center gap-2 rounded-lg bg-brand-500/10 px-3 py-2 text-left">
+                <ChevronDown className={`h-4 w-4 text-brand-300 transition-transform ${collapsed.has(g.team) ? "-rotate-90" : ""}`} />
                 <span className="text-[13px] font-semibold text-white">{g.team ? `Team ${g.team}` : "No team yet"}</span>
                 <span className="text-[12px] text-neutral-400">
                   {g.items.length} student{g.items.length === 1 ? "" : "s"}
@@ -348,22 +349,23 @@ export function TeacherStudentsTab() {
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3">
                   {g.items.map((s) => (
                     <article key={s.id} className={`relative overflow-hidden rounded-xl border border-white/15 bg-[#10131c] ${s.dropped_at ? "opacity-60 grayscale-[40%]" : ""}`}>
-                      <header className="flex items-center gap-2 bg-gradient-to-r from-[#3b2a8c] to-[#6d4fd6] px-3 py-1.5">
+                      <header className="flex items-center gap-2 border-b-[3px] border-[#b40c3c] bg-gradient-to-r from-[#0c2454] to-[#2b4fb8] px-3 py-1.5">
                         {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
                         <img src="/idic-logo.jpg" alt="" className="h-5 w-5 rounded-full border border-white/40 object-cover" />
-                        <span className="flex-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/85">IDIC · Student ID</span>
+                        <span className="flex-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/85">Student ID card</span>
                         <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-white">{s.class_section}</span>
                       </header>
 
                       <div className="flex items-center gap-3 p-3">
                         <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border-2 border-white/20 bg-white/[0.06]">
-                          <span className="grid h-full w-full place-items-center bg-gradient-to-b from-white/[0.06] to-white/[0.02]">
-                            <span className="text-4xl font-bold text-violet-300/80">{(s.first_name[0] ?? "?").toUpperCase()}</span>
-                          </span>
+                          {!s.has_photo && (
+                            <span className="grid h-full w-full place-items-center bg-gradient-to-b from-white/[0.06] to-white/[0.02]">
+                              <span className="text-4xl font-bold text-brand-300/80">{(s.first_name[0] ?? "?").toUpperCase()}</span>
+                            </span>
+                          )}
                           {s.has_photo && (
                             // eslint-disable-next-line @next/next/no-img-element -- private, authenticated image; falls back to the initial if it can't load
-                            <img src={`/api/teacher/students/${s.id}/photo?v=${s.photo_v ?? 0}`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }}
-                              className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                            <img src={`/api/teacher/students/${s.id}/photo?v=${s.photo_v ?? 0}`} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]" loading="lazy" />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -409,10 +411,10 @@ export function TeacherStudentsTab() {
           <tbody className="divide-y divide-white/10">
             {groups.map((g) => (
               <Fragment key={g.team}>
-                <tr className="bg-violet-500/10">
+                <tr className="bg-brand-500/10">
                   <td colSpan={7} className="px-3 py-2">
                     <button onClick={() => toggleTeam(g.team)} className="flex w-full items-center gap-2 text-left">
-                      <ChevronDown className={`h-4 w-4 text-violet-300 transition-transform ${collapsed.has(g.team) ? "-rotate-90" : ""}`} />
+                      <ChevronDown className={`h-4 w-4 text-brand-300 transition-transform ${collapsed.has(g.team) ? "-rotate-90" : ""}`} />
                       <span className="text-[13px] font-semibold text-white">{g.team ? `Team ${g.team}` : "No team yet"}</span>
                       <span className="text-[12px] text-neutral-400">
                         {g.items.length} student{g.items.length === 1 ? "" : "s"}
@@ -434,7 +436,7 @@ export function TeacherStudentsTab() {
                 <td className="px-3 py-2">
                   {classSelect(s)}
                 </td>
-                <td className="px-3 py-2 text-right font-mono text-violet-200">{s.quiz_pts}<span className="text-neutral-500">/{s.quiz_max}</span></td>
+                <td className="px-3 py-2 text-right font-mono text-brand-200">{s.quiz_pts}<span className="text-neutral-500">/{s.quiz_max}</span></td>
                 <td className="px-3 py-2 text-right text-neutral-300">{s.submissions}</td>
                 <td className="px-3 py-2 text-[12px] text-neutral-500">{s.last_activity ? new Date(s.last_activity).toLocaleDateString() : "—"}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-right">

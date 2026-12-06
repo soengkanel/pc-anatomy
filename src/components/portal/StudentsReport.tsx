@@ -115,7 +115,7 @@ export function StudentsReport({
             <div className="truncate text-[14px] font-semibold text-white">{students.length} student{students.length === 1 ? "" : "s"} · {filterLabel}</div>
           </div>
           <button onClick={printWhenReady}
-            className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/60 bg-violet-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-500/45">
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-400/60 bg-brand-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-500/45">
             <Printer className="h-4 w-4" /> Print / Save as PDF
           </button>
           <button onClick={onClose} className="rounded-full border border-white/15 p-2 text-neutral-300 hover:bg-white/10" aria-label="Close"><X className="h-4 w-4" /></button>
@@ -125,11 +125,11 @@ export function StudentsReport({
       <div className="exam-scroll flex-1 overflow-y-auto px-2 py-3 sm:px-4 sm:py-6">
         <article className="rpt-sheet relative mx-auto w-full max-w-[210mm] bg-white px-4 pb-[22mm] pt-6 text-[10pt] leading-snug text-black shadow-2xl sm:min-h-[297mm] sm:w-[210mm] sm:px-[14mm] sm:pt-[12mm]">
           {/* Letterhead */}
-          <header className="rpt-head flex items-center gap-4 border-b-[3px] border-[#3b2a8c] pb-3">
+          <header className="rpt-head flex items-center gap-4 border-b-[3px] border-[#0c2454] pb-3">
             {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably */}
             <img src="/idic-logo.jpg" alt="IDIC logo" className="h-[20mm] w-[20mm] shrink-0 object-contain" />
             <div className="min-w-0 flex-1">
-              <div className="text-[9pt] font-semibold uppercase tracking-[0.2em] text-[#3b2a8c]">Student List</div>
+              <div className="text-[9pt] font-semibold uppercase tracking-[0.2em] text-[#0c2454]">Student List</div>
               <div className="text-[16pt] font-bold leading-tight">{SUBJECT}</div>
             </div>
             <div className="shrink-0 text-right text-[9pt] text-neutral-600">
@@ -156,13 +156,13 @@ export function StudentsReport({
           {/* Table per team */}
           {groups.map((g) => (
             <section key={g.team} className="mt-4">
-              <h2 className="rpt-team mb-1 flex items-baseline justify-between border-b border-[#3b2a8c] pb-0.5 text-[11pt] font-bold text-[#3b2a8c]">
+              <h2 className="rpt-team mb-1 flex items-baseline justify-between border-b border-[#0c2454] pb-0.5 text-[11pt] font-bold text-[#0c2454]">
                 <span>{g.team ? `Team ${g.team}` : "No team yet"}</span>
                 <span className="text-[9pt] font-normal text-neutral-600">{g.items.length} student{g.items.length === 1 ? "" : "s"}</span>
               </h2>
               <table className="w-full border-collapse text-[9.5pt]">
                 <thead>
-                  <tr className="bg-[#3b2a8c] text-left text-[8.5pt] uppercase tracking-wider text-white">
+                  <tr className="bg-[#0c2454] text-left text-[8.5pt] uppercase tracking-wider text-white">
                     <th className="w-[9mm] px-2 py-1 text-center">No.</th>
                     <th className="w-[19mm] px-2 py-1 text-center">Photo</th>
                     <th className="px-2 py-1">Name</th>
@@ -179,11 +179,10 @@ export function StudentsReport({
                         <td className="px-2 py-1 text-center text-neutral-500">{n}</td>
                         <td className="px-2 py-1 text-center">
                           <span className="relative mx-auto grid h-[20mm] w-[15mm] place-items-center overflow-hidden rounded-sm border border-neutral-400 bg-neutral-200 text-[12pt] font-bold text-neutral-500">
-                            {(s.first_name[0] ?? "?").toUpperCase()}
+                            {!s.has_photo && (s.first_name[0] ?? "?").toUpperCase()}
                             {s.has_photo && (
                               // eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably
-                              <img data-photo src={`/api/teacher/students/${s.id}/photo?v=${s.photo_v ?? 0}`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }}
-                                className="absolute inset-0 h-full w-full object-cover" />
+                              <img data-photo src={`/api/teacher/students/${s.id}/photo?v=${s.photo_v ?? 0}`} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]" />
                             )}
                           </span>
                         </td>

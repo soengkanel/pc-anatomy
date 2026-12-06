@@ -34,7 +34,7 @@ export async function GET() {
   if (!s) return err("Please sign in.", 401);
   if (!db) return noDb();
   const p = await mine(s.sid);
-  return p ? NextResponse.json({ profile: p, readOnly: s.readOnly }) : err("Not found.", 404);
+  return p ? NextResponse.json({ profile: p, readOnly: s.readOnly, asTeacher: !!s.viewer }) : err("Not found.", 404);
 }
 
 export async function PATCH(req: Request) {

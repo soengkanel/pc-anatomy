@@ -10,7 +10,7 @@ import { authRequest } from "@/lib/lms-client";
 import { RegisterWizard } from "./RegisterWizard";
 
 const input =
-  "w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3.5 text-base text-white outline-none transition-colors placeholder:text-neutral-600 focus:border-violet-400/70 focus:bg-black/40";
+  "w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3.5 text-base text-white outline-none transition-colors placeholder:text-neutral-600 focus:border-brand-400/70 focus:bg-black/40";
 
 export function StudentIdentityForm({
   initial,
@@ -32,7 +32,7 @@ export function StudentIdentityForm({
         <div role="tablist" className="grid grid-cols-2 rounded-xl border border-white/10 bg-white/[0.03] p-1 text-[14px]">
           {(["register", "login"] as const).map((m) => (
             <button key={m} role="tab" aria-selected={mode === m} type="button" onClick={() => setMode(m)}
-              className={`h-10 rounded-lg font-medium transition-colors ${mode === m ? "bg-violet-500/30 text-white" : "text-neutral-400 hover:text-white"}`}>
+              className={`h-10 rounded-lg font-medium transition-colors ${mode === m ? "bg-brand-500/30 text-white" : "text-neutral-400 hover:text-white"}`}>
               {m === "register" ? "Create account" : "Sign in"}
             </button>
           ))}
@@ -85,7 +85,7 @@ function SignInFields({ phone, setPhone, onSaved }: { phone: string; setPhone: (
       </label>
       {error && <div role="alert" className="rounded-xl border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-[13px] text-rose-200">{error}</div>}
       <button disabled={busy}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/60 bg-violet-500/40 text-[15px] font-semibold text-white hover:bg-violet-500/55 disabled:opacity-60">
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-brand-400/60 bg-brand-500/40 text-[15px] font-semibold text-white hover:bg-brand-500/55 disabled:opacity-60">
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <LogIn className="h-5 w-5" />} Sign in
       </button>
     </form>

@@ -94,6 +94,7 @@ export function StudentExamRunner({ id }: { id: string }) {
   }, [id]);
 
   const start = async () => {
+    if (viewAs && !confirm(`You are acting as ${student ? `${student.firstName} ${student.lastName}` : "this student"}. Starting uses one of their attempts. Start now?`)) return;
     setBusy(true);
     setError(null);
     const r = await post({ action: "start" });
@@ -121,7 +122,6 @@ export function StudentExamRunner({ id }: { id: string }) {
 
   // Pick an answer → autosave shortly after.
   const pick = (qi: number, oi: number) => {
-    if (viewAs) return;
     setAnswers((cur) => {
       const n = [...cur];
       while (n.length <= qi) n.push(null);
@@ -133,7 +133,7 @@ export function StudentExamRunner({ id }: { id: string }) {
     setSaveState("saving");
   };
   useEffect(() => {
-    if (!view?.active || viewAs) return;
+    if (!view?.active) return;
     const t = setInterval(async () => {
       if (!dirtyRef.current) return;
       dirtyRef.current = false;
@@ -142,12 +142,12 @@ export function StudentExamRunner({ id }: { id: string }) {
       else { dirtyRef.current = true; setSaveState("error"); }
     }, 1500);
     return () => clearInterval(t);
-  }, [view?.active, viewAs, post]);
+  }, [view?.active, post]);
 
   // Countdown from the server's clock; hand in automatically at zero.
   const deadline = view?.active?.deadlineAt ?? null;
   useEffect(() => {
-    if (!deadline || viewAs) return;
+    if (!deadline) return;
     const end = new Date(deadline).getTime();
     const tick = () => {
       const ms = end - (Date.now() + offset.current);
@@ -157,7 +157,7 @@ export function StudentExamRunner({ id }: { id: string }) {
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [deadline, viewAs, submit]);
+  }, [deadline, submit]);
 
   const label = student ? `${student.firstName} ${student.lastName}` : undefined;
   const Back = (
@@ -180,7 +180,7 @@ export function StudentExamRunner({ id }: { id: string }) {
         <KindPill kind={exam.kind} />
         <h1 className="text-xl font-bold text-white">{exam.title}</h1>
       </div>
-      {viewAs && <p className="rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12.5px] text-amber-200">View-only: you can look but not start or answer.</p>}
+      {viewAs && <p className="rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12.5px] text-amber-200">You are acting as this student. Starting, answering and handing in are saved on their account.</p>}
       {error && <p className="rounded-md border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[12.5px] text-rose-200">{error}</p>}
 
       {active ? (
@@ -209,13 +209,13 @@ export function StudentExamRunner({ id }: { id: string }) {
                       {q.options.map((o, oi) => {
                         const on = answers[qi] === oi;
                         return (
-                          <button key={oi} type="button" onClick={() => pick(qi, oi)} disabled={!!viewAs}
+                          <button key={oi} type="button" onClick={() => pick(qi, oi)}
                             className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-left text-[13.5px] transition-colors ${
-                              on ? "border-violet-400/60 bg-violet-500/20 text-white" : "border-white/10 bg-white/[0.02] text-neutral-300 hover:border-white/25"
+                              on ? "border-brand-400/60 bg-brand-500/20 text-white" : "border-white/10 bg-white/[0.02] text-neutral-300 hover:border-white/25"
                             }`}>
                             <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-current text-[10px] font-bold">{"ABCDEF"[oi]}</span>
                             <span className="flex-1">{o}</span>
-                            {on && <Check className="h-4 w-4 shrink-0 text-violet-200" />}
+                            {on && <Check className="h-4 w-4 shrink-0 text-brand-200" />}
                           </button>
                         );
                       })}
@@ -225,7 +225,7 @@ export function StudentExamRunner({ id }: { id: string }) {
               </li>
             ))}
           </ol>
-          {!viewAs && (
+          {(
             <button
               disabled={busy}
               onClick={() => {
@@ -234,7 +234,7 @@ export function StudentExamRunner({ id }: { id: string }) {
                 if (blank === 0 && !confirm("Hand in your answers? You can't change them after this.")) return;
                 submit();
               }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-violet-400/60 bg-violet-500/30 px-5 py-3 text-[14px] font-semibold text-white hover:bg-violet-500/45 disabled:opacity-50">
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-brand-400/60 bg-brand-500/30 px-5 py-3 text-[14px] font-semibold text-white hover:bg-brand-500/45 disabled:opacity-50">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Hand in
             </button>
           )}
@@ -262,11 +262,11 @@ export function StudentExamRunner({ id }: { id: string }) {
                     <span className="flex items-center gap-3">
                       {a.reviewable && (
                         <button onClick={() => openPaper(a.attemptNo)} disabled={opening !== null}
-                          className="rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-1 text-[12px] font-semibold text-violet-100 hover:bg-violet-500/25 disabled:opacity-50">
+                          className="rounded-full border border-brand-400/40 bg-brand-500/15 px-3 py-1 text-[12px] font-semibold text-brand-100 hover:bg-brand-500/25 disabled:opacity-50">
                           {opening === a.attemptNo ? "Opening…" : "View my paper"}
                         </button>
                       )}
-                      <span className="font-mono font-semibold text-violet-200">{a.score !== null ? `${a.score}/${a.maxScore}` : "Handed in"}</span>
+                      <span className="font-mono font-semibold text-brand-200">{a.score !== null ? `${a.score}/${a.maxScore}` : "Handed in"}</span>
                     </span>
                   </li>
                 ))}
@@ -275,7 +275,7 @@ export function StudentExamRunner({ id }: { id: string }) {
             </Card>
           )}
 
-          {!viewAs && !view.blocker && (
+          {!view.blocker && (
             <button onClick={start} disabled={busy}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-500/25 px-5 py-3 text-[14px] font-semibold text-emerald-50 hover:bg-emerald-500/35 disabled:opacity-50">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {view.attempts.length ? "Start another attempt" : "Start"}

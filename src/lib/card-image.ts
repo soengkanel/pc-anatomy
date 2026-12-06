@@ -6,7 +6,7 @@ import { parseClass } from "@/lib/classes";
 import { formatPhone } from "@/lib/phone";
 
 const W = 340;
-const H = 440;
+const H = 590;
 const SCALE = 3; // 1020 × 1320 px: sharp on phones
 
 async function loadImage(src: string): Promise<ImageBitmap | null> {
@@ -56,15 +56,17 @@ export async function cardImage(opts: {
   ctx.save();
   rr(ctx, 0, 0, W, H, 18);
   ctx.clip();
-  ctx.fillStyle = "#10131c";
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
 
   // Header band
   const g = ctx.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0, "#3b2a8c");
-  g.addColorStop(1, "#6d4fd6");
+  g.addColorStop(0, "#0c2454");
+  g.addColorStop(1, "#2b4fb8");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, 62);
+  ctx.fillStyle = "#b40c3c"; // crimson accent line
+  ctx.fillRect(0, 62, W, 3);
   if (logo) {
     ctx.save();
     ctx.beginPath();
@@ -79,12 +81,9 @@ export async function cardImage(opts: {
     ctx.stroke();
   }
   ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(255,255,255,.7)";
-  ctx.font = `600 10px ${SANS}`;
-  ctx.fillText("I D I C", 62, 26);
   ctx.fillStyle = "#fff";
-  ctx.font = `700 12.5px ${SANS}`;
-  ctx.fillText("STUDENT ID CARD", 62, 43);
+  ctx.font = `700 13.5px ${SANS}`;
+  ctx.fillText("STUDENT ID CARD", 62, 36);
   if (parseClass(opts.classSection)) {
     ctx.font = `700 11.5px ${MONO}`;
     const tw = ctx.measureText(opts.classSection).width;
@@ -96,72 +95,87 @@ export async function cardImage(opts: {
     ctx.fillText(opts.classSection, W - 16 - (tw + 16) / 2, 35.5);
   }
 
-  // Photo (square frame; saved photos are square, so nothing is cropped)
-  const ps = 192;
-  const px = (W - ps) / 2;
-  const py = 86;
+  // Photo: standard 4×6 portrait (2:3), centred. Photos that aren't 2:3 (older square ones) are shown whole.
+  const bw = 0; // no border
+  const fw = 240;
+  const fh = 360;
+  const fx = (W - fw) / 2;
+  const fy = 65 + 12;
+  const px = fx + bw;
+  const py = fy + bw;
+  const pw2 = fw - 2 * bw;
+  const ph = fh - 2 * bw;
   ctx.save();
-  rr(ctx, px, py, ps, ps, 12);
+  rr(ctx, px, py, pw2, ph, 6);
   ctx.clip();
-  ctx.fillStyle = "#1b1f2b";
-  ctx.fillRect(px, py, ps, ps);
   if (photo) {
-    const side = Math.min(photo.width, photo.height);
-    ctx.drawImage(photo, (photo.width - side) / 2, (photo.height - side) / 2, side, side, px, py, ps, ps);
+    const ratio = photo.width / photo.height;
+    if (Math.abs(ratio - 2 / 3) < 0.06) {
+      // 4×6: fill the frame
+      const r = pw2 / ph;
+      let sw = photo.width, sh = photo.height;
+      if (ratio > r) sw = photo.height * r;
+      else sh = photo.width / r;
+      ctx.drawImage(photo, (photo.width - sw) / 2, (photo.height - sh) / 2, sw, sh, px, py, pw2, ph);
+    } else {
+      // anything else: fit the whole picture inside the frame
+      const k = Math.min(pw2 / photo.width, ph / photo.height);
+      const dw = photo.width * k;
+      const dh = photo.height * k;
+      ctx.drawImage(photo, px + (pw2 - dw) / 2, py + (ph - dh) / 2, dw, dh);
+    }
   } else {
-    ctx.fillStyle = "rgba(196,181,253,.8)";
-    ctx.font = `700 76px ${SANS}`;
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(px, py, pw2, ph);
+    ctx.fillStyle = "rgba(43,79,184,.7)";
+    ctx.font = `700 120px ${SANS}`;
     ctx.textAlign = "center";
-    ctx.fillText((opts.firstName[0] ?? "?").toUpperCase(), W / 2, py + ps / 2 + 27);
+    ctx.fillText((opts.firstName[0] ?? "?").toUpperCase(), W / 2, py + ph / 2 + 42);
   }
   ctx.restore();
-  ctx.strokeStyle = "rgba(255,255,255,.28)";
-  ctx.lineWidth = 2;
-  rr(ctx, px, py, ps, ps, 12);
-  ctx.stroke();
 
   // Name, subtitle, phone
   ctx.textAlign = "center";
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "#0c2454";
   const name = `${opts.firstName} ${opts.lastName}`;
   fit(ctx, name, W - 40, 21, "700", SANS);
-  ctx.fillText(name, W / 2, 318);
-  ctx.fillStyle = "#ddd6fe";
+  ctx.fillText(name, W / 2, 481);
+  ctx.fillStyle = "#2b4fb8";
   const sub = "Student · Introduction to Information Technology";
   fit(ctx, sub, W - 32, 12.5, "400", SANS);
-  ctx.fillText(sub, W / 2, 340);
+  ctx.fillText(sub, W / 2, 503);
 
   const phone = formatPhone(opts.phone);
   ctx.font = `500 14px ${MONO}`;
   const pw = ctx.measureText(phone).width + 28;
-  ctx.fillStyle = "rgba(255,255,255,.06)";
-  rr(ctx, (W - pw) / 2, 355, pw, 28, 14);
+  ctx.fillStyle = "#f8fafc";
+  rr(ctx, (W - pw) / 2, 517, pw, 28, 14);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,.12)";
+  ctx.strokeStyle = "#e2e8f0";
   ctx.lineWidth = 1;
-  rr(ctx, (W - pw) / 2, 355, pw, 28, 14);
+  rr(ctx, (W - pw) / 2, 517, pw, 28, 14);
   ctx.stroke();
-  ctx.fillStyle = "#e5e5e5";
-  ctx.fillText(phone, W / 2, 374);
+  ctx.fillStyle = "#334155";
+  ctx.fillText(phone, W / 2, 536);
 
   // Footer: dashed tear line + one-line institute name
-  ctx.fillStyle = "rgba(255,255,255,.03)";
-  ctx.fillRect(0, 398, W, H - 398);
-  ctx.strokeStyle = "rgba(255,255,255,.18)";
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(0, 560, W, H - 560);
+  ctx.strokeStyle = "#cbd5e1";
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
-  ctx.moveTo(0, 398.5);
-  ctx.lineTo(W, 398.5);
+  ctx.moveTo(0, 560.5);
+  ctx.lineTo(W, 560.5);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = "#737373";
+  ctx.fillStyle = "#64748b";
   const foot = "INSTITUTE OF DIGITAL INTELLIGENCE CAMBODIA";
   fit(ctx, foot, W - 24, 9.5, "400", SANS);
-  ctx.fillText(foot, W / 2, 423);
+  ctx.fillText(foot, W / 2, 585);
   ctx.restore();
 
   // Outer border
-  ctx.strokeStyle = "rgba(255,255,255,.15)";
+  ctx.strokeStyle = "#e2e8f0";
   ctx.lineWidth = 1;
   rr(ctx, 0.5, 0.5, W - 1, H - 1, 18);
   ctx.stroke();

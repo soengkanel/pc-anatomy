@@ -7,10 +7,11 @@
 import { useMemo, useState } from "react";
 import { Check, Copy, Dices, Download, KeyRound, Loader2 } from "lucide-react";
 import { parseClass } from "@/lib/classes";
+import { copyText } from "@/lib/clipboard";
 
 export type PinRow = { id: string; student_id: string; first_name: string; last_name: string; class_section: string; has_pin: boolean };
 
-const inputCls = "rounded-md border border-white/10 bg-black/30 px-3 py-1.5 text-[13px] text-white outline-none focus:border-violet-400/60";
+const inputCls = "rounded-md border border-white/10 bg-black/30 px-3 py-1.5 text-[13px] text-white outline-none focus:border-brand-400/60";
 
 const randomPin = () => String(100000 + Math.floor(Math.random() * 900000));
 
@@ -88,7 +89,7 @@ export function TeacherPinsPanel({ rows, onPinsSet }: { rows: PinRow[]; onPinsSe
   };
 
   const copy = async (id: string, text: string) => {
-    await navigator.clipboard?.writeText(text).catch(() => {});
+    await copyText(text);
     setCopied(id);
     setTimeout(() => setCopied((c) => (c === id ? null : c)), 1200);
   };
@@ -97,7 +98,7 @@ export function TeacherPinsPanel({ rows, onPinsSet }: { rows: PinRow[]; onPinsSe
     <>
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h2 className="flex items-center gap-1.5 text-[14px] font-semibold text-white"><KeyRound className="h-4 w-4 text-violet-300" /> Set PINs</h2>
+          <h2 className="flex items-center gap-1.5 text-[14px] font-semibold text-white"><KeyRound className="h-4 w-4 text-brand-300" /> Set PINs</h2>
           <label className="flex items-center gap-1.5 text-[12.5px] text-neutral-200">
             <input type="radio" checked={mode === "same"} onChange={() => setMode("same")} /> Same PIN for everyone
           </label>
@@ -116,7 +117,7 @@ export function TeacherPinsPanel({ rows, onPinsSet }: { rows: PinRow[]; onPinsSe
             </>
           )}
           <button onClick={apply} disabled={busy || !target.length || (mode === "same" && !pin)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/60 bg-violet-500/30 px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-violet-500/45 disabled:opacity-50">
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-400/60 bg-brand-500/30 px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-500/45 disabled:opacity-50">
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Apply to {picked.size ? `${target.length} selected` : `all ${target.length} shown`}
           </button>
@@ -148,7 +149,7 @@ export function TeacherPinsPanel({ rows, onPinsSet }: { rows: PinRow[]; onPinsSe
             {sorted.map((r) => {
               const k = known.get(r.id);
               return (
-                <tr key={r.id} className={picked.has(r.id) ? "bg-violet-500/10" : "bg-white/[0.01]"}>
+                <tr key={r.id} className={picked.has(r.id) ? "bg-brand-500/10" : "bg-white/[0.01]"}>
                   <td className="px-2 py-1"><input type="checkbox" checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.student_id}`} /></td>
                   <td className="px-2 py-1 font-mono text-white">{r.student_id}</td>
                   <td className="px-2 py-1 text-neutral-300">{r.first_name} {r.last_name}</td>

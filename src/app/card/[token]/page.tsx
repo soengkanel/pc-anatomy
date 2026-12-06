@@ -33,7 +33,7 @@ export default async function CardPage({ params }: { params: Promise<{ token: st
           photoSrc={s.has_photo ? `/api/card/${token}/photo` : null}
         />
         <p className="mt-6 text-center text-[12.5px] text-neutral-500">
-          Shared by the student. <Link href="/home" className="text-violet-300 underline-offset-2 hover:underline">About IDIC</Link>
+          Shared by the student. <Link href="/home" className="text-brand-300 underline-offset-2 hover:underline">About IDIC</Link>
         </p>
       </div>
     </main>

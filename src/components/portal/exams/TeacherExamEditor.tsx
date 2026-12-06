@@ -240,7 +240,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
           <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-white">{form.title || "Untitled"}</span>
           {dirty && (
             <button onClick={save} disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/60 bg-violet-500/30 px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-violet-500/45 disabled:opacity-50">
+              className="inline-flex items-center gap-1.5 rounded-full border border-brand-400/60 bg-brand-500/30 px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-brand-500/45 disabled:opacity-50">
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Save changes
             </button>
           )}
@@ -336,7 +336,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
                 return (
                   <button key={c} type="button" onClick={() => toggleClass(c)} title={`${sh.day} ${sh.time}`}
                     className={`rounded-full border px-3 py-1 font-mono text-[12px] transition-colors ${
-                      on ? "border-violet-400/60 bg-violet-500/25 text-white" : "border-white/10 text-neutral-400 hover:text-white"
+                      on ? "border-brand-400/60 bg-brand-500/25 text-white" : "border-white/10 text-neutral-400 hover:text-white"
                     }`}>
                     {c} <span className="font-sans text-[11px] text-neutral-500">· {classCounts[c] ?? 0}</span>
                   </button>
@@ -349,7 +349,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
               <span className="w-14 text-[12px] text-neutral-500">More</span>
               {otherClasses.map((c) => (
                 <button key={c} type="button" onClick={() => toggleClass(c)}
-                  className={`rounded-full border px-3 py-1 font-mono text-[12px] ${form.classes.includes(c) ? "border-violet-400/60 bg-violet-500/25 text-white" : "border-white/10 text-neutral-400"}`}>
+                  className={`rounded-full border px-3 py-1 font-mono text-[12px] ${form.classes.includes(c) ? "border-brand-400/60 bg-brand-500/25 text-white" : "border-white/10 text-neutral-400"}`}>
                   {c} <span className="font-sans text-[11px] text-neutral-500">· {classCounts[c] ?? 0}</span>
                 </button>
               ))}
@@ -379,7 +379,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
                 <BookOpen className="h-3.5 w-3.5" /> From question bank
               </button>
               <button onClick={() => setForm((f) => f && { ...f, questions: [...f.questions, blankQ()] })}
-                className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/20 px-3 py-1.5 text-[12px] font-semibold text-violet-100 hover:bg-violet-500/30">
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-400/40 bg-brand-500/20 px-3 py-1.5 text-[12px] font-semibold text-brand-100 hover:bg-brand-500/30">
                 <Plus className="h-3.5 w-3.5" /> Write a question
               </button>
             </>
@@ -423,7 +423,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
                   </div>
                 ))}
                 {!locked && q.options.length < 6 && (
-                  <button onClick={() => setQ(i, (x) => ({ ...x, options: [...x.options, ""] }))} className="text-[11.5px] text-violet-300 hover:text-violet-200">+ Add option</button>
+                  <button onClick={() => setQ(i, (x) => ({ ...x, options: [...x.options, ""] }))} className="text-[11.5px] text-brand-300 hover:text-brand-200">+ Add option</button>
                 )}
                 <p className="text-[11px] text-neutral-500">Click a letter to mark the correct answer (green).</p>
               </div>
@@ -476,7 +476,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
                         ? <span className="text-emerald-300">Handed in {fmtDate(a.submitted_at)}{a.auto_submitted ? " (auto)" : ""}</span>
                         : <span className="text-amber-300">In progress · {a.answered}/{e.questions.length} answered</span>}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-violet-200">{a.submitted_at ? <>{showScores ? a.score : <span className="tracking-widest">**</span>}<span className="text-neutral-500">/{a.max_score}</span></> : "—"}</td>
+                    <td className="px-3 py-2 text-right font-mono text-brand-200">{a.submitted_at ? <>{showScores ? a.score : <span className="tracking-widest">**</span>}<span className="text-neutral-500">/{a.max_score}</span></> : "—"}</td>
                     <td className="px-3 py-2 text-right">
                       <button onClick={() => resetAttempt(a)} title="Delete this attempt so the student can retake" className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11.5px] text-neutral-300 hover:bg-white/10">
                         <RotateCcw className="h-3 w-3" /> Reset
@@ -609,7 +609,7 @@ function BankDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (qs: Q[]) 
         <div className="flex items-center justify-between gap-2 border-t border-white/10 px-5 py-3">
           <span className="text-[12.5px] text-neutral-400">{picked.size} selected</span>
           <button onClick={add} disabled={!picked.size}
-            className="rounded-full border border-violet-400/50 bg-violet-500/25 px-4 py-1.5 text-[13px] font-semibold text-violet-100 hover:bg-violet-500/35 disabled:opacity-50">
+            className="rounded-full border border-brand-400/50 bg-brand-500/25 px-4 py-1.5 text-[13px] font-semibold text-brand-100 hover:bg-brand-500/35 disabled:opacity-50">
             Add to this exam
           </button>
         </div>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, KeyRound, Loader2, RefreshCw, X } from "lucide-react";
 import { formatPhone } from "@/lib/phone";
+import { copyText } from "@/lib/clipboard";
 
 const randomPin = () => String(100000 + Math.floor(Math.random() * 900000));
 
@@ -61,7 +62,7 @@ export function ResetPinDialog({
       <div role="dialog" aria-modal="true" aria-label="Reset PIN" onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-t-2xl border border-white/10 bg-[#0d111a] p-5 shadow-2xl sm:rounded-2xl">
         <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-500/20 text-violet-200"><KeyRound className="h-5 w-5" /></span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500/20 text-brand-200"><KeyRound className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
             <h2 className="text-[16px] font-semibold text-white">{saved ? "PIN is set" : "Reset PIN"}</h2>
             <p className="truncate text-[13px] text-neutral-400">
@@ -81,11 +82,11 @@ export function ResetPinDialog({
               Tell {student.first_name} now: it&rsquo;s stored scrambled, so you won&rsquo;t be able to see it again. They can change it themselves in their Profile.
             </p>
             <div className="flex gap-2">
-              <button onClick={() => { void navigator.clipboard?.writeText(saved); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
+              <button onClick={() => { void copyText(saved); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
                 className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 text-[14px] text-neutral-200 hover:bg-white/10">
                 {copied ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />} {copied ? "Copied" : "Copy PIN"}
               </button>
-              <button onClick={onClose} className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-violet-400/60 bg-violet-500/40 text-[14px] font-semibold text-white hover:bg-violet-500/55">Done</button>
+              <button onClick={onClose} className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-brand-400/60 bg-brand-500/40 text-[14px] font-semibold text-white hover:bg-brand-500/55">Done</button>
             </div>
           </div>
         ) : (
@@ -94,7 +95,7 @@ export function ResetPinDialog({
               <span className="mt-1.5 flex gap-2">
                 <input value={pin} onChange={(e) => setPin(e.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 12))} autoFocus
                   inputMode="text" autoComplete="off" spellCheck={false}
-                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 font-mono text-lg tracking-widest text-white outline-none focus:border-violet-400/70" />
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 font-mono text-lg tracking-widest text-white outline-none focus:border-brand-400/70" />
                 <button type="button" onClick={() => setPin(randomPin())} title="Make a new random PIN" aria-label="Make a new random PIN"
                   className="grid w-12 place-items-center rounded-xl border border-white/15 text-neutral-300 hover:bg-white/10"><RefreshCw className="h-4 w-4" /></button>
               </span>
@@ -102,7 +103,7 @@ export function ResetPinDialog({
             </label>
             {error && <p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-[13px] text-rose-200">{error}</p>}
             <button disabled={!valid || busy}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/60 bg-violet-500/40 text-[15px] font-semibold text-white hover:bg-violet-500/55 disabled:opacity-50">
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-brand-400/60 bg-brand-500/40 text-[15px] font-semibold text-white hover:bg-brand-500/55 disabled:opacity-50">
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <KeyRound className="h-5 w-5" />} Set this PIN
             </button>
             <button type="button" onClick={onClearInstead} className="block w-full text-center text-[12.5px] text-neutral-400 underline-offset-2 hover:text-white hover:underline">

@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 // browser at once (e.g. when testing alone) without overwriting each other.
 const COOKIE = "idic_session";
 const T_COOKIE = "idic_teacher";
-// "View as student": a teacher looking at the student portal as one student, read-only.
+// "View as student": a teacher acting in the student portal as one student, with that student's full powers.
 const V_COOKIE = "idic_viewas";
 // Non-httpOnly hint (no secrets) so the banner only fetches when a view is active.
 export const V_HINT = "idic_viewas_on";
@@ -104,7 +104,7 @@ export async function getTeacher(): Promise<Teacher | null> {
   return rows[0] ? { id: rows[0].id, username: rows[0].username, displayName: rows[0].display_name } : null;
 }
 
-// ── View as student (teacher impersonation, read-only) ─────────────────────
+// ── View as student (teacher impersonation: acts with the student's full powers) ─────────────────────
 
 export async function startViewAs(tid: string, sid: string): Promise<boolean> {
   const key = secret();
@@ -142,10 +142,11 @@ export async function getViewAs(): Promise<{ sid: string; teacher: Teacher } | n
 
 export type StudentContext = { sid: string; readOnly: boolean; viewer: Teacher | null };
 
-/** Who the student portal should show: the viewed student (read-only) or the real signed-in student. */
+/** Who the student portal should show: the student a teacher is acting as, or the real signed-in student.
+ *  readOnly stays false in both cases: the teacher has the student's full powers while acting as them. */
 export async function studentContext(): Promise<StudentContext | null> {
   const v = await getViewAs();
-  if (v) return { sid: v.sid, readOnly: true, viewer: v.teacher };
+  if (v) return { sid: v.sid, readOnly: false, viewer: v.teacher };
   const s = await getSession();
   if (s?.role !== "student" || !(await isActiveStudent(s.sid))) return null;
   return { sid: s.sid, readOnly: false, viewer: null };
@@ -158,18 +159,17 @@ async function isActiveStudent(sid: string): Promise<boolean> {
   return (r.rowCount ?? 0) > 0;
 }
 
-export const VIEW_ONLY_MESSAGE =
-  "View-only mode: you're viewing the student portal as a student, so nothing can be submitted or played. Exit the view first.";
-
 /**
- * For endpoints that WRITE as a student. Rejects "view as" sessions outright,
- * even if a real student cookie is also present in this browser.
+ * For endpoints that WRITE as a student. A teacher who is "viewing as" a student acts as that student
+ * (`viaTeacher: true`): the same edits, photo, share link and exams the student could do.
+ * Otherwise it needs the real signed-in student.
  */
-export async function writableStudent(): Promise<{ sid: string } | { error: string; status: number }> {
-  if (await getViewAs()) return { error: VIEW_ONLY_MESSAGE, status: 403 };
+export async function writableStudent(): Promise<{ sid: string; viaTeacher: boolean } | { error: string; status: number }> {
+  const v = await getViewAs();
+  if (v) return { sid: v.sid, viaTeacher: true };
   const s = await getSession();
   if (s?.role !== "student" || !(await isActiveStudent(s.sid))) return { error: "Please sign in.", status: 401 };
-  return { sid: s.sid };
+  return { sid: s.sid, viaTeacher: false };
 }
 
 /** Tiny in-memory throttle: max `limit` failures per key per window. */

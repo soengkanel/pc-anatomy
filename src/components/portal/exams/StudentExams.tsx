@@ -37,7 +37,7 @@ export function StudentExams() {
           const can = x.inProgress || !x.blocker;
           return (
             <Link key={x.id} href={`/student/exams/${x.id}`}
-              className="group rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-violet-400/40 hover:bg-white/[0.05]">
+              className="group rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-brand-400/40 hover:bg-white/[0.05]">
               <div className="flex items-center gap-2">
                 <KindPill kind={x.kind} />
                 <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-white">{x.title}</span>
@@ -50,7 +50,7 @@ export function StudentExams() {
                 {x.timeLimitMinutes && <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{x.timeLimitMinutes} min</span>}
                 {x.closesAt && x.status === "open" && <span>Due {fmtDate(x.closesAt)}</span>}
                 {x.opensAt && new Date(x.opensAt) > new Date() && <span>Opens {fmtDate(x.opensAt)}</span>}
-                {x.best !== null && <span className="font-semibold text-violet-200">Score {x.best}/{x.maxScore}</span>}
+                {x.best !== null && <span className="font-semibold text-brand-200">Score {x.best}/{x.maxScore}</span>}
                 {x.resultsPending && <span className="text-amber-300">Handed in · score coming from your teacher</span>}
                 {!can && !x.submitted && x.blocker && <span className="text-neutral-500">{x.blocker}</span>}
               </div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useKickOut } from "./PortalShell";
 import { courseUrl } from "@/lib/courses";
+import { copyText } from "@/lib/clipboard";
 import { BookOpen, Check, ClipboardCheck, ExternalLink, Link2, Loader2, Share2, Users } from "lucide-react";
 
 type Course = {
@@ -53,7 +54,7 @@ export function TeacherCoursesTab() {
   };
 
   const copyLink = async (c: Course) => {
-    await navigator.clipboard.writeText(`${window.location.origin}${courseUrl(data.teacher.username, c.slug)}`).catch(() => {});
+    await copyText(`${window.location.origin}${courseUrl(data.teacher.username, c.slug)}`);
     setCopied(c.slug);
     setTimeout(() => setCopied((cur) => (cur === c.slug ? null : cur)), 1500);
   };
@@ -107,7 +108,7 @@ export function TeacherCoursesTab() {
 
             <Link
               href={courseUrl(data.teacher.username, c.slug)}
-              className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/20 px-4 py-2 text-[13px] font-semibold text-violet-100 hover:bg-violet-500/30"
+              className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full border border-brand-400/40 bg-brand-500/20 px-4 py-2 text-[13px] font-semibold text-brand-100 hover:bg-brand-500/30"
             >
               Open course <ExternalLink className="h-3.5 w-3.5" />
             </Link>

@@ -26,7 +26,7 @@ export function ResultsExport({ examId, cls, hidden = false }: { examId: string;
   const q = (cls ? `&class=${encodeURIComponent(cls)}` : "") + (hidden ? "&hide=1" : "");
   return (
     <>
-      <button onClick={() => setOpen(true)} className={`${pill} border-violet-400/50 bg-violet-500/20 text-violet-100`}>
+      <button onClick={() => setOpen(true)} className={`${pill} border-brand-400/50 bg-brand-500/20 text-brand-100`}>
         <FileText className="h-3.5 w-3.5" /> PDF
       </button>
       <a href={`/api/teacher/exams/${examId}/export?format=xlsx${q}`} className={pill}><FileSpreadsheet className="h-3.5 w-3.5" /> Excel</a>
@@ -100,7 +100,7 @@ function ResultsReport({ examId, cls, hidden, onClose }: { examId: string; cls?:
             <div className="truncate text-[14px] font-semibold text-white">{data ? `${data.exam.title} · ${data.classFilter ?? "All classes"}${hidden ? " · scores hidden" : ""}` : "Loading…"}</div>
           </div>
           <button onClick={() => window.print()} disabled={!data}
-            className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/60 bg-violet-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-500/45 disabled:opacity-50">
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-400/60 bg-brand-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-500/45 disabled:opacity-50">
             <Printer className="h-4 w-4" /> Print / Save as PDF
           </button>
           <button onClick={onClose} className="rounded-full border border-white/15 p-2 text-neutral-300 hover:bg-white/10" aria-label="Close"><X className="h-4 w-4" /></button>
@@ -112,11 +112,11 @@ function ResultsReport({ examId, cls, hidden, onClose }: { examId: string; cls?:
         {!data && !error && <Loader2 className="mx-auto h-6 w-6 animate-spin text-neutral-400" />}
         {data && st && (
           <article className="rpt-sheet relative mx-auto w-full max-w-[210mm] bg-white px-4 pb-[22mm] pt-6 text-[10pt] leading-snug text-black shadow-2xl sm:min-h-[297mm] sm:w-[210mm] sm:px-[14mm] sm:pt-[12mm]">
-            <header className="flex items-center gap-4 border-b-[3px] border-[#3b2a8c] pb-3">
+            <header className="flex items-center gap-4 border-b-[3px] border-[#0c2454] pb-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably */}
               <img src="/idic-logo.jpg" alt="IDIC logo" className="h-[20mm] w-[20mm] shrink-0 object-contain" />
               <div className="min-w-0 flex-1">
-                <div className="text-[9pt] font-semibold uppercase tracking-[0.2em] text-[#3b2a8c]">{data.exam.kind === "exam" ? "Examination results" : "Quiz results"}</div>
+                <div className="text-[9pt] font-semibold uppercase tracking-[0.2em] text-[#0c2454]">{data.exam.kind === "exam" ? "Examination results" : "Quiz results"}</div>
                 <div className="text-[16pt] font-bold leading-tight">{data.exam.title}</div>
                 <div className="text-[9.5pt] text-neutral-600">{SUBJECT}</div>
               </div>
@@ -131,7 +131,7 @@ function ResultsReport({ examId, cls, hidden, onClose }: { examId: string; cls?:
               {([["Assigned", st.assigned], ["Handed in", st.submitted], ["Not taken", st.notTaken], ["Average", hidden ? "**" : st.average ?? "—"], ["Highest", hidden ? "**" : st.highest ?? "—"], ["Lowest", hidden ? "**" : st.lowest ?? "—"]] as const).map(([k, v]) => (
                 <div key={k} className="rounded border border-neutral-300 bg-neutral-50 px-2 py-1.5">
                   <div className="text-[8pt] uppercase tracking-wider text-neutral-500">{k}</div>
-                  <div className="text-[14pt] font-bold text-[#3b2a8c]">{v}</div>
+                  <div className="text-[14pt] font-bold text-[#0c2454]">{v}</div>
                 </div>
               ))}
             </section>
@@ -141,7 +141,7 @@ function ResultsReport({ examId, cls, hidden, onClose }: { examId: string; cls?:
 
             <table className="mt-3 w-full border-collapse text-[9.5pt]">
               <thead>
-                <tr className="bg-[#3b2a8c] text-left text-[8.5pt] uppercase tracking-wider text-white">
+                <tr className="bg-[#0c2454] text-left text-[8.5pt] uppercase tracking-wider text-white">
                   <th className="w-[9mm] px-2 py-1 text-center">No.</th>
                   <th className="px-2 py-1">Name</th>
                   <th className="px-2 py-1">Mobile number</th>

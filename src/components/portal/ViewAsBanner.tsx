@@ -39,7 +39,7 @@ export function ViewAsBanner() {
     <div className="fixed bottom-4 left-1/2 z-[100] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-full border border-amber-400/50 bg-[#1a1405]/95 px-4 py-2 text-[12.5px] text-amber-100 shadow-xl backdrop-blur">
       <Eye className="h-4 w-4 shrink-0 text-amber-300" />
       <span className="truncate">
-        Viewing as <b>{info.name}</b> · read-only
+        Acting as <b>{info.name}</b> · changes are saved to their account
       </span>
       <button
         onClick={exit}

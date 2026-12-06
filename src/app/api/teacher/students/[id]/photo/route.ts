@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { db, err, noDb } from "@/lib/api";
 import { getTeacher } from "@/lib/auth";
-import { MAX_PHOTO_BYTES, isJpeg, photoResponse } from "@/lib/photo";
+import { MAX_PHOTO_BYTES, isPhoto, photoResponse } from "@/lib/photo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   const buf = Buffer.from(await req.arrayBuffer());
   if (buf.length === 0) return err("No image received.");
   if (buf.length > MAX_PHOTO_BYTES) return err("That photo is too large. Try a smaller one.", 413);
-  if (!isJpeg(buf)) return err("Please choose a JPEG or PNG photo.", 415);
+  if (!isPhoto(buf)) return err("Please choose a JPEG or PNG photo.", 415);
   const r = await db.query<{ photo_updated_at: string }>(
     "update students set photo = $2, photo_updated_at = now(), updated_at = now() where id = $1 returning photo_updated_at",
     [id, buf],

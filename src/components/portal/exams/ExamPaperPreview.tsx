@@ -167,7 +167,7 @@ export function ExamPaperPreview({
           </label>
           <span className="flex-1" />
           <button onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/60 bg-violet-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-500/45">
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-400/60 bg-brand-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-500/45">
             <Printer className="h-4 w-4" /> Print / Save as PDF
           </button>
           <button onClick={onClose} className="rounded-full border border-white/15 p-2 text-neutral-300 hover:bg-white/10" aria-label="Close preview"><X className="h-4 w-4" /></button>

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
-/** Start a read-only "view as student" session (teacher only, audited). */
+/** Start an "act as student" session: full student powers, teacher only, every start is logged. */
 export async function POST(_: Request, ctx: { params: Promise<{ id: string }> }) {
   const teacher = await getTeacher();
   if (!teacher) return err("Teacher sign-in required.", 401);

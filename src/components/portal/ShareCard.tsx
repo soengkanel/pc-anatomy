@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Download, ImageIcon, Link2, Loader2, RefreshCw, Share2 } from "lucide-react";
 import { cardImage, downloadBlob } from "@/lib/card-image";
 import { exportName } from "@/lib/filename";
+import { copyImage as copyImageToClipboard, copyText } from "@/lib/clipboard";
 import { DigitalCard } from "@/components/lms/DigitalCard";
 
 export function ShareCard({
@@ -30,11 +31,13 @@ export function ShareCard({
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
   const [canShare, setCanShare] = useState(false);
+  const [isSecure, setIsSecure] = useState(true);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only values, read after mount
     setOrigin(window.location.origin);
-    setCanShare(typeof navigator.share === "function");
+    setCanShare(window.isSecureContext && typeof navigator.share === "function");
+    setIsSecure(window.isSecureContext);
     let alive = true;
     fetch("/api/student/card", { cache: "no-store" })
       .then((r) => r.json())
@@ -68,7 +71,7 @@ export function ShareCard({
 
   const url = token ? `${origin}/card/${token}` : "";
   const copy = async () => {
-    await navigator.clipboard?.writeText(url);
+    if (!(await copyText(url))) return setError("Couldn't copy. Press and hold the link to copy it.");
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
@@ -80,23 +83,15 @@ export function ShareCard({
     setImg("copying");
     setError(null);
     try {
-      const made = cardImage(imageOpts);
-      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-        // The promise goes in synchronously: Safari only allows the write inside the tap.
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": made })]);
-        setImg("copied");
-      } else {
-        downloadBlob(await made, fileName);
+      if (await copyImageToClipboard(cardImage(imageOpts))) setImg("copied");
+      else {
+        // This browser won't let us copy a picture: save it instead.
+        downloadBlob(await cardImage(imageOpts), fileName);
         setImg("saved");
       }
     } catch {
-      try {
-        downloadBlob(await cardImage(imageOpts), fileName);
-        setImg("saved");
-      } catch {
-        setImg(null);
-        setError("Couldn't make the image. Please try again.");
-      }
+      setImg(null);
+      setError("Couldn't make the image. Please try again.");
     }
     setTimeout(() => setImg(null), 2200);
   };
@@ -122,7 +117,7 @@ export function ShareCard({
 
       <div className="mt-3 flex gap-2">
         <button onClick={() => void copyImage()} disabled={img === "copying"}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-violet-400/60 bg-violet-500/40 text-[13.5px] font-semibold text-white hover:bg-violet-500/55 disabled:opacity-60">
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-brand-400/60 bg-brand-500/40 text-[13.5px] font-semibold text-white hover:bg-brand-500/55 disabled:opacity-60">
           {img === "copying" ? <Loader2 className="h-4 w-4 animate-spin" /> : img === "copied" || img === "saved" ? <Check className="h-4 w-4 text-emerald-300" /> : <ImageIcon className="h-4 w-4" />}
           {img === "copied" ? "Image copied" : img === "saved" ? "Image saved" : "Copy card as image"}
         </button>
@@ -131,20 +126,23 @@ export function ShareCard({
           <Download className="h-4 w-4" />
         </button>
       </div>
+      {img === "copied" && !isSecure && (
+        <p className="mt-2 text-center text-[12px] text-amber-300/90">Copied. Works in email and documents. For chat apps, use the download button and send the picture.</p>
+      )}
 
       <div className="mt-5">
         {token === undefined ? (
           <Loader2 className="mx-auto h-5 w-5 animate-spin text-neutral-400" />
         ) : token === null ? (
-          <p className="text-center text-[12.5px] text-neutral-500">{readOnly ? "This student's link isn't created yet." : "Couldn't create your link. Please reload the page."}</p>
+          readOnly ? null : <p className="text-center text-[12.5px] text-neutral-500">Couldn&rsquo;t create your link. Please reload the page.</p>
         ) : (
           <div className="space-y-3">
             <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-black/30 py-1.5 pl-3 pr-1.5">
-              <Link2 className="h-4 w-4 shrink-0 text-violet-300" />
+              <Link2 className="h-4 w-4 shrink-0 text-brand-300" />
               <input readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Your card link"
                 className="min-w-0 flex-1 bg-transparent px-1 font-mono text-[12.5px] text-neutral-200 outline-none" />
               <button onClick={() => void copy()} title={copied ? "Copied" : "Copy link"} aria-label="Copy link"
-                className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${copied ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-violet-400/50 bg-violet-500/25 text-violet-100 hover:bg-violet-500/40"}`}>
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${copied ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-brand-400/50 bg-brand-500/25 text-brand-100 hover:bg-brand-500/40"}`}>
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </button>
               {canShare && (
@@ -161,7 +159,6 @@ export function ShareCard({
           </div>
         )}
         {error && <p role="alert" className="mt-3 text-[12.5px] text-rose-300">{error}</p>}
-        <p className="mt-3 text-[11.5px] text-neutral-500">The card shows your photo, name, mobile number and class. Only people you send the link to can open it. If it gets passed around, make a new link and the old one stops working.</p>
       </div>
     </section>
   );

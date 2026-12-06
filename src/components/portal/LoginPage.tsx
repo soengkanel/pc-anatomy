@@ -92,7 +92,7 @@ export function LoginPage({ next }: { next?: string }) {
         <div role="tablist" className="mb-4 grid grid-cols-2 rounded-xl border border-white/10 bg-white/[0.03] p-1 text-[14px]">
           {([["signin", "Sign in"], ["register", "Create account"]] as const).map(([m, label]) => (
             <button key={m} role="tab" aria-selected={mode === m || (m === "signin" && mode === "forgot")} onClick={() => switchTo(m)}
-              className={`h-11 rounded-lg font-medium transition-colors ${mode === m || (m === "signin" && mode === "forgot") ? "bg-violet-500/30 text-white" : "text-neutral-400 hover:text-white"}`}>
+              className={`h-11 rounded-lg font-medium transition-colors ${mode === m || (m === "signin" && mode === "forgot") ? "bg-brand-500/30 text-white" : "text-neutral-400 hover:text-white"}`}>
               {label}
             </button>
           ))}
@@ -108,7 +108,7 @@ export function LoginPage({ next }: { next?: string }) {
                   Your teacher can see it now. Ask them for your new PIN, then sign in with your mobile number.
                 </p>
                 <button onClick={() => switchTo("signin")}
-                  className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-violet-400/60 bg-violet-500/40 text-[15px] font-semibold text-white hover:bg-violet-500/55">
+                  className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-brand-400/60 bg-brand-500/40 text-[15px] font-semibold text-white hover:bg-brand-500/55">
                   Back to sign in
                 </button>
               </div>
@@ -121,7 +121,7 @@ export function LoginPage({ next }: { next?: string }) {
                 </label>
                 {error && <div role="alert" className="rounded-xl border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-[13px] text-rose-200">{error}</div>}
                 <button disabled={busy || !id.trim()}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/60 bg-violet-500/40 text-[15px] font-semibold text-white hover:bg-violet-500/55 disabled:opacity-60">
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-brand-400/60 bg-brand-500/40 text-[15px] font-semibold text-white hover:bg-brand-500/55 disabled:opacity-60">
                   {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <KeyRound className="h-5 w-5" />} Ask my teacher to reset it
                 </button>
                 <button type="button" onClick={() => switchTo("signin")} className="block w-full text-center text-[13px] text-neutral-400 hover:text-white">Back to sign in</button>
@@ -145,15 +145,15 @@ export function LoginPage({ next }: { next?: string }) {
               </label>
               {error && <div role="alert" className="rounded-xl border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-[13px] text-rose-200">{error}</div>}
               <button disabled={busy}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/60 bg-violet-500/40 text-[15px] font-semibold text-white transition-colors hover:bg-violet-500/55 disabled:opacity-60">
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-brand-400/60 bg-brand-500/40 text-[15px] font-semibold text-white transition-colors hover:bg-brand-500/55 disabled:opacity-60">
                 {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <LogIn className="h-5 w-5" />} Sign in
               </button>
-              <button type="button" onClick={() => switchTo("forgot", id)} className="block w-full text-center text-[13px] font-medium text-violet-300 hover:text-violet-200">
+              <button type="button" onClick={() => switchTo("forgot", id)} className="block w-full text-center text-[13px] font-medium text-brand-300 hover:text-brand-200">
                 Forgot your PIN?
               </button>
               <p className="text-center text-[13px] text-neutral-400">
                 New here?{" "}
-                <button type="button" onClick={() => switchTo("register")} className="font-semibold text-violet-300 hover:text-violet-200">Create an account</button>
+                <button type="button" onClick={() => switchTo("register")} className="font-semibold text-brand-300 hover:text-brand-200">Create an account</button>
               </p>
             </form>
           ) : (
@@ -175,4 +175,4 @@ export function LoginPage({ next }: { next?: string }) {
 }
 
 const field =
-  "w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3.5 text-base text-white outline-none transition-colors placeholder:text-neutral-600 focus:border-violet-400/70 focus:bg-black/40";
+  "w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3.5 text-base text-white outline-none transition-colors placeholder:text-neutral-600 focus:border-brand-400/70 focus:bg-black/40";
