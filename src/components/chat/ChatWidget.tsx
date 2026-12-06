@@ -119,7 +119,7 @@ function Typewriter({
 /** The sign-in / sign-up page ("/") stays clear: the bubble would cover the form on phones. */
 export function ChatWidget() {
   const pathname = usePathname();
-  return pathname === "/" ? null : <ChatWidgetInner />;
+  return pathname === "/" || pathname?.startsWith("/card/") ? null : <ChatWidgetInner />;
 }
 
 function ChatWidgetInner() {

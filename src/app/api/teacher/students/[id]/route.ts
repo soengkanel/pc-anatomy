@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { db, err, noDb, readJson } from "@/lib/api";
 import { isOfferedClass, normalizeClass } from "@/lib/classes";
 import { getTeacher } from "@/lib/auth";
+import { normalizePhone } from "@/lib/phone";
+import { properName } from "@/lib/names";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +33,29 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       [id, body.dropped],
     );
     return r.rowCount ? NextResponse.json({ droppedAt: r.rows[0].dropped_at }) : err("Student not found.", 404);
+  }
+  if (body?.edit && typeof body.edit === "object") {
+    // Teachers can correct anything about a student except the PIN (use Reset PIN) and the photo (own endpoint).
+    const e = body.edit as Record<string, unknown>;
+    const first = properName(typeof e.firstName === "string" ? e.firstName.trim().slice(0, 60) : "");
+    const last = properName(typeof e.lastName === "string" ? e.lastName.trim().slice(0, 60) : "");
+    if (!first || !last) return err("Enter the first and last name.");
+    const phone = normalizePhone(typeof e.studentId === "string" ? e.studentId : "");
+    if (!phone) return err("Enter a valid mobile number, e.g. 012 345 678.");
+    const cls = typeof e.classSection === "string" ? normalizeClass(e.classSection) : null;
+    if (!cls) return err("Class must look like T2-S1 (Team 1–9, Shift 1–3).");
+    try {
+      const r = await db.query(
+        "update students set first_name = $2, last_name = $3, student_id = $4, class_section = $5, updated_at = now() where id = $1 returning first_name, last_name, student_id, class_section",
+        [id, first, last, phone, cls],
+      );
+      if (!r.rowCount) return err("Student not found.", 404);
+      const x = r.rows[0];
+      return NextResponse.json({ firstName: x.first_name, lastName: x.last_name, studentId: x.student_id, classSection: x.class_section });
+    } catch (ex) {
+      if ((ex as { code?: string }).code === "23505") return err("Another student already has that mobile number.", 409);
+      throw ex;
+    }
   }
   const raw = body?.classSection;
   const classSection = typeof raw === "string" ? normalizeClass(raw) : null;

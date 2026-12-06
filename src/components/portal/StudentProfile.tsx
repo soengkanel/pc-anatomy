@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Check, KeyRound, Loader2, Trash2 } from "lucide-react";
 import { SHIFTS, TEAMS, classCode, parseClass } from "@/lib/classes";
 import type { StudentIdentity } from "@/lib/lms";
+import { ShareCard } from "./ShareCard";
 
 type Profile = StudentIdentity & { hasPhoto: boolean; photoVersion: number };
 
@@ -176,6 +177,15 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
         {note("photo")}
         <p className="mt-3 text-[11.5px] text-neutral-500">Your teacher can see your photo. It&rsquo;s cropped square and shrunk on your device before it&rsquo;s saved.</p>
       </section>
+
+      <ShareCard
+        firstName={p.firstName}
+        lastName={p.lastName}
+        classSection={p.classSection}
+        phone={p.studentId}
+        photoSrc={p.hasPhoto ? `/api/student/photo?v=${p.photoVersion}` : null}
+        readOnly={readOnly}
+      />
 
       <form onSubmit={saveDetails} className={card}>
         <h2 className="mb-3 text-[14px] font-semibold text-white">Details</h2>

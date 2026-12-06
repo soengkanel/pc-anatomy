@@ -11,6 +11,9 @@ import { exportName } from "@/lib/filename";
 import { usePrintTitle } from "@/lib/use-print-title";
 
 export type ReportStudent = {
+  id: string;
+  has_photo?: boolean;
+  photo_v?: number | null;
   student_id: string;
   first_name: string;
   last_name: string;
@@ -76,6 +79,13 @@ export function StudentsReport({
     return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [students]);
 
+  // Photos are lazy/async; make sure they have all loaded so none print blank.
+  const printWhenReady = async () => {
+    const imgs = [...document.querySelectorAll<HTMLImageElement>(".rpt-sheet img[data-photo]")];
+    await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((res) => { i.onload = i.onerror = () => res(null); }))));
+    window.print();
+  };
+
   if (!mounted) return null;
   let n = 0;
 
@@ -104,7 +114,7 @@ export function StudentsReport({
             <div className="text-[11px] uppercase tracking-widest text-neutral-500">Export student list</div>
             <div className="truncate text-[14px] font-semibold text-white">{students.length} student{students.length === 1 ? "" : "s"} · {filterLabel}</div>
           </div>
-          <button onClick={() => window.print()}
+          <button onClick={printWhenReady}
             className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/60 bg-violet-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-500/45">
             <Printer className="h-4 w-4" /> Print / Save as PDF
           </button>
@@ -154,6 +164,7 @@ export function StudentsReport({
                 <thead>
                   <tr className="bg-[#3b2a8c] text-left text-[8.5pt] uppercase tracking-wider text-white">
                     <th className="w-[9mm] px-2 py-1 text-center">No.</th>
+                    <th className="w-[19mm] px-2 py-1 text-center">Photo</th>
                     <th className="px-2 py-1">Name</th>
                     <th className="px-2 py-1">Mobile number</th>
                     <th className="px-2 py-1">Class</th>
@@ -166,6 +177,16 @@ export function StudentsReport({
                     return (
                       <tr key={s.student_id} className={i % 2 ? "bg-neutral-100" : ""}>
                         <td className="px-2 py-1 text-center text-neutral-500">{n}</td>
+                        <td className="px-2 py-1 text-center">
+                          <span className="relative mx-auto grid h-[20mm] w-[15mm] place-items-center overflow-hidden rounded-sm border border-neutral-400 bg-neutral-200 text-[12pt] font-bold text-neutral-500">
+                            {(s.first_name[0] ?? "?").toUpperCase()}
+                            {s.has_photo && (
+                              // eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably
+                              <img data-photo src={`/api/teacher/students/${s.id}/photo?v=${s.photo_v ?? 0}`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }}
+                                className="absolute inset-0 h-full w-full object-cover" />
+                            )}
+                          </span>
+                        </td>
                         <td className="px-2 py-1 font-semibold">
                           {s.first_name} {s.last_name}
                           {s.dropped_at && <span className="ml-2 rounded border border-red-700 px-1 text-[7.5pt] font-bold uppercase text-red-700">Dropped out</span>}

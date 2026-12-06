@@ -5,9 +5,10 @@ import { useKickOut } from "./PortalShell";
 import { TeacherPinsPanel } from "./TeacherPinsPanel";
 import { StudentsReport } from "./StudentsReport";
 import { ResetPinDialog } from "./ResetPinDialog";
+import { EditStudentDialog } from "./EditStudentDialog";
 import { useHash } from "@/lib/use-hash";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Copy, Download, Eye, FileText, LayoutGrid, Link2, List, KeyRound, Loader2, Trash2, UserMinus, UserPlus } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, Eye, FileText, LayoutGrid, Link2, List, KeyRound, Loader2, Pencil, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { formatPhone } from "@/lib/phone";
 import { SHIFTS, TEAMS, classCode, describeClass, isClassCode, parseClass } from "@/lib/classes";
 
@@ -26,6 +27,7 @@ export function TeacherStudentsTab() {
   const [msg, setMsg] = useState<string | null>(null);
   const [report, setReport] = useState(false);
   const [pinFor, setPinFor] = useState<S | null>(null);
+  const [editFor, setEditFor] = useState<S | null>(null);
   const [onlyAsks, setOnlyAsks] = useState(false);
   const [layout, setLayoutState] = useState<"list" | "grid">("list");
   useEffect(() => {
@@ -196,26 +198,34 @@ export function TeacherStudentsTab() {
     </span>
   );
 
-  const actions = (s: S) => (
-    <>
-    <button onClick={() => viewAs(s)} title="View the student portal as this student (read-only)"
-      className="mr-1.5 inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/15 px-2.5 py-1 text-[11.5px] text-violet-100 hover:bg-violet-500/25">
-      <Eye className="h-3 w-3" /> View as
-    </button>
-    <button onClick={() => setPinFor(s)} title="Set a new PIN for this student"
-      className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11.5px] text-neutral-300 hover:bg-white/10">
-      <KeyRound className="h-3 w-3" /> Reset PIN
-    </button>
-    <button onClick={() => dropOut(s, !s.dropped_at)} title={s.dropped_at ? "Let this student sign in again" : "Drop out: block sign-in, keep their history"}
-      className="ml-1.5 inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11.5px] text-neutral-300 hover:bg-white/10">
-      {s.dropped_at ? <><UserPlus className="h-3 w-3" /> Reinstate</> : <><UserMinus className="h-3 w-3" /> Drop out</>}
-    </button>
-    <button onClick={() => remove(s)} title="Delete this student permanently" aria-label={`Delete ${s.first_name} ${s.last_name}`}
-      className="ml-1.5 inline-flex items-center rounded-full border border-rose-400/30 p-1.5 text-rose-300 hover:bg-rose-500/15">
-      <Trash2 className="h-3 w-3" />
-    </button>
-    </>
-  );
+  const actions = (s: S, compact = false) => {
+    const base = compact ? "inline-flex h-7 w-7 items-center justify-center rounded-lg border" : "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px]";
+    const label = (text: string) => (compact ? <span className="sr-only">{text}</span> : text);
+    return (
+      <>
+        <button onClick={() => viewAs(s)} title="View the student portal as this student (read-only)"
+          className={`${base} ${compact ? "" : "mr-1.5"} border-violet-400/40 bg-violet-500/15 text-violet-100 hover:bg-violet-500/25`}>
+          <Eye className="h-3.5 w-3.5" /> {label("View as")}
+        </button>
+        <button onClick={() => setEditFor(s)} title="Edit name, mobile number, class and photo"
+          className={`${base} ${compact ? "" : "mr-1.5"} border-white/15 text-neutral-300 hover:bg-white/10`}>
+          <Pencil className="h-3.5 w-3.5" /> {label("Edit")}
+        </button>
+        <button onClick={() => setPinFor(s)} title="Set a new PIN for this student"
+          className={`${base} border-white/15 text-neutral-300 hover:bg-white/10`}>
+          <KeyRound className="h-3.5 w-3.5" /> {label("Reset PIN")}
+        </button>
+        <button onClick={() => dropOut(s, !s.dropped_at)} title={s.dropped_at ? "Reinstate: let this student sign in again" : "Drop out: block sign-in, keep their history"}
+          className={`${base} ${compact ? "" : "ml-1.5"} border-white/15 text-neutral-300 hover:bg-white/10`}>
+          {s.dropped_at ? <><UserPlus className="h-3.5 w-3.5" /> {label("Reinstate")}</> : <><UserMinus className="h-3.5 w-3.5" /> {label("Drop out")}</>}
+        </button>
+        <button onClick={() => remove(s)} title="Delete this student permanently" aria-label={`Delete ${s.first_name} ${s.last_name}`}
+          className={`${base} ${compact ? "" : "ml-1.5 !px-1.5"} border-rose-400/30 text-rose-300 hover:bg-rose-500/15`}>
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      </>
+    );
+  };
 
   const badges = (s: S) => (
     <>
@@ -269,6 +279,18 @@ export function TeacherStudentsTab() {
           <FileText className="h-3.5 w-3.5" /> Export PDF
         </button>
       </div>
+      {editFor && (
+        <EditStudentDialog
+          key={editFor.id}
+          student={editFor}
+          onClose={() => setEditFor(null)}
+          onSaved={(patch) => {
+            setRows((cur) => cur?.map((x) => (x.id === editFor.id ? { ...x, ...patch } : x)) ?? null);
+            setMsg(`${patch.first_name ?? editFor.first_name} ${patch.last_name ?? editFor.last_name} was updated.`);
+          }}
+          onPhoto={(has, v) => setRows((cur) => cur?.map((x) => (x.id === editFor.id ? { ...x, has_photo: has, photo_v: v } : x)) ?? null)}
+        />
+      )}
       {pinFor && (
         <ResetPinDialog
           student={pinFor}
@@ -323,25 +345,20 @@ export function TeacherStudentsTab() {
                 </span>
               </button>
               {!collapsed.has(g.team) && (
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,350px),1fr))] gap-3">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3">
                   {g.items.map((s) => (
-                    <article key={s.id} className={`relative overflow-hidden rounded-2xl border border-white/15 bg-[#10131c] shadow-lg shadow-black/30 ${s.dropped_at ? "opacity-60 grayscale-[40%]" : ""}`}>
-                      {/* ID card header */}
-                      <header className="flex items-center gap-2.5 bg-gradient-to-r from-[#3b2a8c] to-[#6d4fd6] px-4 py-2.5">
+                    <article key={s.id} className={`relative overflow-hidden rounded-xl border border-white/15 bg-[#10131c] ${s.dropped_at ? "opacity-60 grayscale-[40%]" : ""}`}>
+                      <header className="flex items-center gap-2 bg-gradient-to-r from-[#3b2a8c] to-[#6d4fd6] px-3 py-1.5">
                         {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-                        <img src="/idic-logo.jpg" alt="" className="h-8 w-8 rounded-full border border-white/40 object-cover" />
-                        <div className="min-w-0 flex-1 leading-tight">
-                          <div className="text-[10px] font-semibold uppercase tracking-[0.25em] text-white/70">IDIC</div>
-                          <div className="truncate text-[12px] font-bold uppercase tracking-wider text-white">Student ID card</div>
-                        </div>
-                        <span className="rounded bg-white/15 px-2 py-0.5 font-mono text-[11px] font-bold text-white">{s.class_section}</span>
+                        <img src="/idic-logo.jpg" alt="" className="h-5 w-5 rounded-full border border-white/40 object-cover" />
+                        <span className="flex-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/85">IDIC · Student ID</span>
+                        <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-white">{s.class_section}</span>
                       </header>
 
-                      {/* Photo + details */}
-                      <div className="flex gap-4 p-4">
-                        <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border-2 border-white/20 bg-white/[0.06]">
+                      <div className="flex items-center gap-3 p-3">
+                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border-2 border-white/20 bg-white/[0.06]">
                           <span className="grid h-full w-full place-items-center bg-gradient-to-b from-white/[0.06] to-white/[0.02]">
-                            <span className="text-5xl font-bold text-violet-300/80">{(s.first_name[0] ?? "?").toUpperCase()}</span>
+                            <span className="text-4xl font-bold text-violet-300/80">{(s.first_name[0] ?? "?").toUpperCase()}</span>
                           </span>
                           {s.has_photo && (
                             // eslint-disable-next-line @next/next/no-img-element -- private, authenticated image; falls back to the initial if it can't load
@@ -350,37 +367,25 @@ export function TeacherStudentsTab() {
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] uppercase tracking-widest text-neutral-500">Name</div>
-                          <div className="truncate text-[17px] font-bold leading-tight text-white">{s.first_name}</div>
-                          <div className="truncate text-[15px] font-semibold leading-tight text-neutral-300">{s.last_name}</div>
-                          <div className="mt-2 text-[10px] uppercase tracking-widest text-neutral-500">ID (mobile)</div>
-                          <div className="font-mono text-[13px] text-neutral-100">{formatPhone(s.student_id)}</div>
-                          <div className="mt-2 text-[11.5px] text-neutral-400">{describeClass(s.class_section) ?? "Class not set"}</div>
+                          <div className="truncate text-[15px] font-bold text-white" title={`${s.first_name} ${s.last_name}`}>{s.first_name} {s.last_name}</div>
+                          <div className="font-mono text-[12.5px] text-neutral-300">{formatPhone(s.student_id)}</div>
+                          <div className="mt-0.5 text-[11.5px] text-neutral-500">
+                            {(() => { const c = parseClass(s.class_section); return c ? `Team ${c.team} · ${SHIFTS[c.shift - 1].short} ${SHIFTS[c.shift - 1].time.split(" – ")[0]}` : "Class not set"; })()}
+                          </div>
+                          <div className="mt-1 flex flex-wrap gap-1">{badges(s)}</div>
                         </div>
                       </div>
 
-                      {/* Badges + barcode */}
-                      <div className="px-4 pb-3">
-                        <div className="flex min-h-[20px] flex-wrap gap-1">{badges(s)}</div>
-                        <div className="mt-2 flex h-6 items-stretch gap-[2px] overflow-hidden opacity-70" aria-hidden="true">
-                          {`${s.student_id}${s.student_id}`.split("").map((ch, i) => (
-                            <span key={i} className="bg-white" style={{ width: `${(Number(ch) % 3) + 1}px`, marginRight: `${(Number(ch) % 2) + 1}px` }} />
-                          ))}
-                        </div>
+                      <div className="flex items-center gap-1.5 border-t border-white/10 bg-white/[0.03] px-3 py-2">
+                        <div className="min-w-0 flex-1 [&>select]:w-full [&>select]:truncate">{classSelect(s)}</div>
+                        <div className="flex shrink-0 gap-1">{actions(s, true)}</div>
                       </div>
-
-                      {/* Management strip */}
-                      <div className="space-y-2.5 border-t border-dashed border-white/15 bg-white/[0.03] px-4 py-3">
-                        {classSelect(s)}
-                        <dl className="grid grid-cols-3 gap-2 text-center">
-                          <div className="rounded-lg bg-black/25 px-2 py-1"><dt className="text-[9.5px] uppercase tracking-wider text-neutral-500">Quiz</dt><dd className="font-mono text-[12.5px] text-violet-200">{s.quiz_pts}<span className="text-neutral-500">/{s.quiz_max}</span></dd></div>
-                          <div className="rounded-lg bg-black/25 px-2 py-1"><dt className="text-[9.5px] uppercase tracking-wider text-neutral-500">Subs</dt><dd className="text-[12.5px] text-neutral-200">{s.submissions}</dd></div>
-                          <div className="rounded-lg bg-black/25 px-2 py-1"><dt className="text-[9.5px] uppercase tracking-wider text-neutral-500">Active</dt><dd className="text-[11.5px] text-neutral-300">{s.last_activity ? new Date(s.last_activity).toLocaleDateString() : "—"}</dd></div>
-                        </dl>
-                        <div className="flex flex-wrap gap-1.5 [&>button]:!m-0">{actions(s)}</div>
+                      <div className="flex justify-between px-3 pb-2 text-[10.5px] text-neutral-500">
+                        <span>Quiz {s.quiz_pts}/{s.quiz_max} · {s.submissions} subs</span>
+                        <span>{s.last_activity ? `Active ${new Date(s.last_activity).toLocaleDateString()}` : "No activity"}</span>
                       </div>
                       {s.dropped_at && (
-                        <span className="pointer-events-none absolute right-[-34px] top-[58px] rotate-[35deg] bg-rose-600/90 px-10 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white">Dropped out</span>
+                        <span className="pointer-events-none absolute right-[-36px] top-[34px] rotate-[35deg] bg-rose-600/90 px-10 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white">Dropped out</span>
                       )}
                     </article>
                   ))}
