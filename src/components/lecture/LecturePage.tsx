@@ -23,6 +23,7 @@ import {
   Download,
   Globe,
   GraduationCap,
+  Home,
   Layers,
   ListChecks,
   Menu,
@@ -382,15 +383,20 @@ export function LecturePage() {
 
 function SidebarBrand() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 px-2 pb-4">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-accent-bright">
-        <GraduationCap className="h-5 w-5" />
-      </span>
-      <div className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-[13px] font-semibold text-white">IDIC Lecture</span>
-        <span className="truncate text-[11px] text-neutral-400">Computer Science &amp; IT</span>
-      </div>
-    </Link>
+    <div className="px-2 pb-4">
+      <Link href="/" className="flex items-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-accent-bright">
+          <GraduationCap className="h-5 w-5" />
+        </span>
+        <div className="flex min-w-0 flex-col leading-tight">
+          <span className="truncate text-[13px] font-semibold text-white">IDIC Lecture</span>
+          <span className="truncate text-[11px] text-neutral-400">Computer Science &amp; IT</span>
+        </div>
+      </Link>
+      <Link href="/home" className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-neutral-300 transition-colors hover:bg-white/10 hover:text-white">
+        <Home className="h-3.5 w-3.5" /> Home
+      </Link>
+    </div>
   );
 }
 
@@ -588,13 +594,18 @@ function MobileTopBar({
           </span>
         </div>
       </Link>
-      <button
-        type="button"
-        onClick={onOpen}
-        className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px] text-neutral-200"
-      >
-        <Menu className="h-3.5 w-3.5" /> Menu
-      </button>
+      <div className="flex items-center gap-2">
+        <Link href="/home" aria-label="Home" className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px] text-neutral-200">
+          <Home className="h-3.5 w-3.5" /> Home
+        </Link>
+        <button
+          type="button"
+          onClick={onOpen}
+          className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px] text-neutral-200"
+        >
+          <Menu className="h-3.5 w-3.5" /> Menu
+        </button>
+      </div>
     </div>
   );
 }
