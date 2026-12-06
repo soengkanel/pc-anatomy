@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { db, err, noDb, readJson, str } from "@/lib/api";
 import { studentContext, writableStudent } from "@/lib/auth";
 import { normalizeClass } from "@/lib/classes";
+import { properName } from "@/lib/names";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,12 +49,12 @@ export async function PATCH(req: Request) {
     sets.push(`${col} = $${args.length}`);
   };
   if ("firstName" in b) {
-    const v = str(b.firstName, 60);
+    const v = properName(str(b.firstName, 60) ?? "");
     if (!v) return err("First name is required.");
     set("first_name", v);
   }
   if ("lastName" in b) {
-    const v = str(b.lastName, 60);
+    const v = properName(str(b.lastName, 60) ?? "");
     if (!v) return err("Last name is required.");
     set("last_name", v);
   }

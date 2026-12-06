@@ -171,8 +171,8 @@ export function ExamPaperPreview({
       </div>
 
       {/* The sheet */}
-      <div className="exam-scroll flex-1 overflow-y-auto px-4 py-6">
-        <article className="exam-sheet relative mx-auto min-h-[297mm] w-[210mm] max-w-full bg-white px-[14mm] pb-[22mm] pt-[12mm] text-[11.5pt] leading-relaxed text-black shadow-2xl">
+      <div className="exam-scroll flex-1 overflow-y-auto px-2 py-3 sm:px-4 sm:py-6">
+        <article className="exam-sheet relative mx-auto w-full max-w-[210mm] bg-white px-4 pb-[22mm] pt-6 text-[11pt] sm:min-h-[297mm] sm:w-[210mm] sm:px-[14mm] sm:pt-[12mm] sm:text-[11.5pt] leading-relaxed text-black shadow-2xl">
           {/* National header */}
           <header className="text-center">
             <div className="text-[14pt] font-bold">ព្រះរាជាណាចក្រកម្ពុជា</div>
@@ -180,10 +180,10 @@ export function ExamPaperPreview({
             <div className="mt-0.5 text-[16pt] leading-none tracking-[0.3em]" aria-hidden="true">〰〰〰</div>
           </header>
 
-          <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+          <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
             <div className="text-[11pt]">{cls && <div>ថ្នាក់ / Class: <b>{cls}</b></div>}</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably */}
-            <img src="/idic-logo.jpg" alt="IDIC logo" className="h-[26mm] w-[26mm] object-contain" />
+            <img src="/idic-logo.jpg" alt="IDIC logo" className="h-[18mm] w-[18mm] object-contain sm:h-[26mm] sm:w-[26mm]" />
             <div className="text-right text-[10.5pt]">
               {s.year && <div>ឆ្នាំសិក្សា / Year: <b>{s.year}</b></div>}
               {(answered?.submittedAt ? new Date(answered.submittedAt).toLocaleDateString(undefined, { dateStyle: "medium" }) : s.date) && <div>កាលបរិច្ឆេទ / Date: <b>{answered?.submittedAt ? new Date(answered.submittedAt).toLocaleDateString(undefined, { dateStyle: "medium" }) : s.date}</b></div>}
@@ -206,11 +206,11 @@ export function ExamPaperPreview({
           </table>
 
           {/* Student fields */}
-          <div className="mt-3 grid grid-cols-[1.6fr_1fr_0.7fr_0.7fr] gap-x-3 gap-y-1 text-[10.5pt]">
-            <Blank label="ឈ្មោះ / Name" value={answered?.studentName} />
+          <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10.5pt] sm:grid-cols-[1.6fr_1fr_0.7fr_0.7fr]">
+            <Blank label="ឈ្មោះ / Name" value={answered?.studentName} className="col-span-2 sm:col-span-1" />
             <Blank label="អត្តលេខ / ID" value={answered?.studentId} />
             <Blank label="ភេទ / Sex" />
-            <div className="row-span-1 border-2 border-black px-2 py-0.5 text-center">
+            <div className="col-span-2 border-2 border-black px-2 py-0.5 text-center sm:col-span-1">
               <div className="text-[9pt]">ពិន្ទុ / Score</div>
               <div className="text-[14pt] leading-tight">{answered ? (answered.score ?? "—") : <>&nbsp;</>} / {total}</div>
             </div>
@@ -239,7 +239,7 @@ export function ExamPaperPreview({
                     </span>
                   )}
                 </div>
-                <div className={`mt-1 grid gap-x-4 gap-y-0.5 pl-6 ${q.options.every((o) => o.length < 28) ? "grid-cols-2" : "grid-cols-1"}`}>
+                <div className={`mt-1 grid gap-x-4 gap-y-0.5 pl-6 ${q.options.every((o) => o.length < 28) ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
                   {q.options.map((o, oi) => {
                     const right = s.answerKey && q.answer === oi;
                     const picked = answered && chosenOf(i) === oi;
@@ -290,9 +290,9 @@ export function ExamPaperPreview({
           )}
 
           {/* Footer: fixed on every printed page, pinned to the sheet bottom on screen */}
-          <footer className="exam-footer absolute inset-x-[14mm] bottom-[8mm] flex items-center justify-between gap-3 border-t border-black pt-1 text-[8.5pt] text-neutral-700">
-            <span>{subject}</span>
-            <span>{title} · {kindEn} · {questions.length} សំណួរ / questions · {total} pts</span>
+          <footer className="exam-footer absolute inset-x-4 bottom-[8mm] sm:inset-x-[14mm] flex items-center justify-between gap-3 border-t border-black pt-1 text-[8.5pt] text-neutral-700">
+            <span className="hidden sm:inline">{subject}</span>
+            <span className="min-w-0 truncate">{title} · {kindEn} · {questions.length} សំណួរ / questions · {total} pts</span>
             <span>បោះពុម្ព / Printed: {printed}</span>
           </footer>
         </article>
@@ -314,9 +314,9 @@ function Cell({ k, v, wide }: { k: string; v: string; wide?: boolean }) {
   );
 }
 
-function Blank({ label, value }: { label: string; value?: string }) {
+function Blank({ label, value, className = "" }: { label: string; value?: string; className?: string }) {
   return (
-    <div className="flex items-end gap-1">
+    <div className={`flex items-end gap-1 ${className}`}>
       <span className="shrink-0">{label}:</span>
       <span className="mb-0.5 block flex-1 border-b border-dotted border-black font-bold">{value ?? <>&nbsp;</>}</span>
     </div>

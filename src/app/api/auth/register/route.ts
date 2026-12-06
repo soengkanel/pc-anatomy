@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db, err, noDb, readJson, str, publicStudent, type StudentRow } from "@/lib/api";
 import { hashPin, setSession } from "@/lib/auth";
 import { normalizeClass } from "@/lib/classes";
+import { properName } from "@/lib/names";
 import { PHONE_HELP, normalizePhone } from "@/lib/phone";
 
 export const runtime = "nodejs";
@@ -11,8 +12,8 @@ export async function POST(req: Request) {
   if (!db) return noDb();
   const b = await readJson(req);
   const rawId = str(b?.studentId);
-  const firstName = str(b?.firstName);
-  const lastName = str(b?.lastName);
+  const firstName = properName(str(b?.firstName) ?? "");
+  const lastName = properName(str(b?.lastName) ?? "");
   const classSection = normalizeClass(str(b?.classSection) ?? "");
   const pin = typeof b?.pin === "string" ? b.pin : "";
   if (!rawId || !firstName || !lastName) return err("All fields are required.");
