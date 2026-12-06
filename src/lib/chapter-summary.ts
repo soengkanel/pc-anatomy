@@ -130,6 +130,7 @@ export const CHAPTER_SUMMARIES: Record<string, ChapterSummary> = {
       { label: "Malware", hint: "bad code" },
       { label: "DoS / DDoS", hint: "floods" },
       { label: "Phishing", hint: "fake urgency" },
+      { label: "Real hacks", hint: "2021 → 2026" },
       { label: "Defenses", hint: "layers" },
     ],
     takeaways: [
@@ -138,6 +139,8 @@ export const CHAPTER_SUMMARIES: Record<string, ChapterSummary> = {
       "Antivirus catches most malware; keep it updated.",
       "DDoS floods a service with fake traffic to lock real users out.",
       "Phishing exploits urgency — check the sender before you click.",
+      "Real attacks get in through people and patches, not broken maths — PHP 2021, MOVEit 2023, xz 2024.",
+      "Binance lost $6.36B in ~20 minutes in Oct 2026 because one engineer's laptop was taken over.",
       "One habit — 2FA on every important account — stops 99% of takeovers.",
       "Pirated software is where most malware hides in Cambodia.",
     ],

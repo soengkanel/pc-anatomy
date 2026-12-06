@@ -29,15 +29,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     view: [0, 0, 1],
     title: "Display Panel",
     description:
-      "The display panel is the monitor's front surface — millions of pixels that turn GPU frames into visible images. The model's panel is an IPS-style screen, where each pixel is a tiny liquid-crystal cell backlit from behind.",
+      "The panel is the screen itself — millions of tiny dots that turn the graphics card's output into a picture.",
     function:
-      "Refreshes millions of pixels in sync with the GPU to render the image you see.",
+      "Refreshes millions of dots in step with the graphics card to show the picture.",
     importance:
-      "The panel defines your whole experience — its resolution, refresh rate, and color accuracy are the difference between a good screen and a great one.",
+      "Sharpness, colour, and how often it redraws decide how good the monitor feels.",
     facts: [
-      "An IPS panel keeps colors accurate when viewed from an angle, unlike TN panels.",
-      "The pixels are individually addressable — a 1440p panel has about 3.7 million of them.",
-      "Backlight bleed at the edges is a common, mostly cosmetic panel flaw.",
+      "An IPS panel keeps colours true even when you look from the side.",
+      "A 1440p screen has about 3.7 million dots.",
     ],
   },
   {
@@ -50,15 +49,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     focusRadius: 0.12,
     title: "Power Button",
     description:
-      "The power button turns the monitor on and off. On this model it is a small joystick-style button on the lower-right edge, usually combined with the on-screen display (OSD) controls.",
+      "This small button turns the monitor on and off. On this model it doubles as the menu stick.",
     function:
-      "Cycles the monitor between powered and standby states, waking it to show signal.",
+      "Switches the monitor between on and standby.",
     importance:
-      "A failing power button is a common fault — if it sticks or breaks, the monitor may not wake from sleep.",
+      "If it sticks or breaks the monitor may not wake up — a common fault.",
     facts: [
-      "Many monitors combine the power switch with a menu joystick to save space.",
-      "Holding the button down for several seconds forces a full power cycle on many models.",
-      "When no signal is present, monitors usually enter a low-power standby automatically.",
+      "Many monitors combine the power switch with the menu stick to save space.",
+      "Holding it down for a few seconds forces a full restart.",
     ],
   },
   {
@@ -71,15 +69,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     focusRadius: 0.12,
     title: "OSD / Menu Button",
     description:
-      "The on-screen display (OSD) button opens the monitor's settings overlay. From here you adjust brightness, contrast, input source, and color profile without touching software.",
+      "This button opens the monitor's own settings menu, where you set brightness, contrast, and which input to show.",
     function:
-      "Opens and navigates the monitor's built-in menu to control display settings.",
+      "Opens and moves through the monitor's built-in menu.",
     importance:
-      "The OSD is how you switch between inputs (HDMI 1, HDMI 2…) and tune the picture — essential when the display looks too dim or washed out.",
+      "It is how you switch inputs and fix a picture that looks too dim or washed out.",
     facts: [
-      "Modern OSD menus can show real-time resolution and refresh-rate readouts.",
-      "Some models let you remap buttons to quick-switch between picture modes.",
-      "A stuck OSD button can leave menu artifacts overlaid on the image.",
+      "The menu can show the current resolution and refresh rate.",
+      "A stuck button can leave bits of the menu on screen.",
     ],
   },
   {
@@ -91,15 +88,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     view: [0, 0, 1],
     title: "Power / Status LED",
     description:
-      "The status LED sits on the lower bezel and reports the monitor's state — typically white or blue when on, amber when in standby, and off when powered down.",
+      "This small light shows the monitor's state: lit when on, amber when asleep, off when unplugged.",
     function:
-      "Gives a quick visual cue of whether the monitor is on, asleep, or powered off.",
+      "Tells you at a glance whether the monitor is on, asleep, or off.",
     importance:
-      "A flickering or wrong-colored LED can be the first hint of a failing power board or a signal problem.",
+      "A wrong colour or a flicker is often the first sign of a power or cable problem.",
     facts: [
-      "Many monitors allow you to disable the LED entirely through the OSD.",
-      "Some gaming monitors light the LED differently for different refresh-rate modes.",
-      "Amber or blinking LED usually means the panel is getting no video signal.",
+      "Amber or blinking usually means no picture is reaching the monitor.",
+      "Most monitors let you switch the light off in the menu.",
     ],
   },
   {
@@ -112,15 +108,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     focusRadius: 0.15,
     title: "AC Power Port",
     description:
-      "The AC power port takes mains power from the wall through the power brick or cable. It connects to the monitor's internal power board, which converts AC into the low voltages the panel and electronics need.",
+      "This is where the mains cable plugs in. Inside, the monitor turns that power into the low voltages the screen needs.",
     function:
-      "Feeds mains electricity into the monitor's power supply circuitry.",
+      "Brings mains power into the monitor.",
     importance:
-      "A loose or damaged power connector causes intermittent black screens — one of the most common monitor faults.",
+      "A loose or damaged plug here causes a screen that goes black at random.",
     facts: [
-      "Most desktop monitors use an internal power supply fed by a figure-eight or C14 cable.",
-      "The connector often holds a ferrite choke to filter electrical noise.",
-      "Never yank the cable by the wire — the connector pins bend easily.",
+      "Never pull the cable out by the wire — the pins bend easily.",
+      "Most desktop monitors use a figure-eight or kettle-style lead.",
     ],
   },
   {
@@ -133,15 +128,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     focusRadius: 0.15,
     title: "Audio Jack",
     description:
-      "The audio jack lets you plug headphones or speakers directly into the monitor. Audio arriving over HDMI or DisplayPort is passed through to this 3.5 mm output.",
+      "This 3.5 mm socket lets you plug headphones or speakers into the monitor. Sound arriving down the video cable comes out here.",
     function:
-      "Outputs monitor audio to headphones or external speakers.",
+      "Sends the monitor's sound out to headphones or speakers.",
     importance:
-      "It saves you running a separate audio cable to the PC when your GPU is connected by HDMI or DisplayPort.",
+      "It saves running a separate audio cable back to the PC.",
     facts: [
-      "Not all monitors pass audio through — it depends on the panel's audio board.",
-      "Some models mute their built-in speakers when the jack is plugged in.",
-      "The jack output volume is often tied to the monitor's own volume control.",
+      "Not every monitor passes sound through — it depends on the model.",
+      "The monitor's own volume control usually sets this output.",
     ],
   },
   {
@@ -154,15 +148,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     focusRadius: 0.15,
     title: "HDMI Port 1",
     description:
-      "HDMI (High-Definition Multimedia Interface) carries both video and audio over a single cable. This port connects your GPU, console, or laptop to the monitor's picture.",
+      "HDMI carries both picture and sound down one cable. This port connects your PC, console, or laptop.",
     function:
-      "Carries digital video and audio from a source device to the display.",
+      "Carries picture and sound from a device to the screen.",
     importance:
-      "HDMI is the most common connection in consumer displays — a damaged port means no signal from that input.",
+      "It is the most common connection, so a damaged port means no picture from that device.",
     facts: [
-      "HDMI 2.1 supports 4K at 120 Hz and beyond, while older 2.0 tops out at 4K/60.",
-      "HDMI can also carry Ethernet and CEC control commands on the same cable.",
-      "The connector is keyed so it only fits one way — check before inserting.",
+      "Newer HDMI handles 4K at 120 frames a second; older versions stop at 60.",
+      "The plug is shaped so it only fits one way.",
     ],
   },
   {
@@ -175,15 +168,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     focusRadius: 0.15,
     title: "HDMI Port 2",
     description:
-      "The second HDMI input lets a monitor handle two sources at once. Switch between your PC and a console, streaming box, or second laptop without unplugging cables.",
+      "A second HDMI input lets the monitor hold two devices at once — swap between your PC and a console without unplugging anything.",
     function:
-      "Provides an extra digital video/audio input for multi-source setups.",
+      "Adds a second picture-and-sound input.",
     importance:
-      "Multiple HDMI ports let you share one monitor between devices and switch instantly from the OSD.",
+      "More inputs mean one monitor can be shared between devices.",
     facts: [
-      "Most monitors label inputs so you can rename them (e.g. 'PC', 'Console').",
-      "The monitor usually auto-detects which input has a live signal.",
-      "Two HDMI ports often share the same internal video processor.",
+      "Most monitors let you rename inputs, like “PC” or “Console”.",
+      "The monitor usually finds the input with a live picture on its own.",
     ],
   },
   {
@@ -196,15 +188,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     focusRadius: 0.15,
     title: "HDMI Port 3",
     description:
-      "The third HDMI input adds even more flexibility — a true multi-input hub that can serve a work PC, a gaming console, and a media device all at once.",
+      "A third HDMI input adds more room still — a work PC, a console, and a media box can all stay plugged in.",
     function:
-      "Offers a third simultaneous HDMI input for connecting more source devices.",
+      "Adds a third picture-and-sound input.",
     importance:
-      "With three HDMI inputs you can keep every device plugged in and switch on demand — no cable swapping.",
+      "With three inputs you never have to swap cables.",
     facts: [
-      "Some models include a single DisplayPort or USB-C that doubles as a video input.",
-      "Input switching can be automated with CEC or auto-source detection.",
-      "High port count is common on office and professional monitors, not gaming ones.",
+      "Switching inputs can happen automatically when a device turns on.",
+      "Lots of inputs is more common on office monitors than gaming ones.",
     ],
   },
   {
@@ -216,15 +207,14 @@ export const MONITOR_PARTS: MonitorPart[] = [
     view: [0, 0.35, 1],
     title: "Stand & Base",
     description:
-      "The stand and base support the panel and let you adjust its height, tilt, and sometimes rotation. The arm holds the screen while the wide base keeps the whole monitor stable on a desk.",
+      "The stand holds the screen up and lets you set its height and tilt. The wide base keeps it steady.",
     function:
-      "Supports the panel securely and allows ergonomic positioning.",
+      "Holds the screen securely and lets you position it comfortably.",
     importance:
-      "A solid, adjustable stand reduces neck and eye strain — and a wobbly base can send a monitor toppling.",
+      "A good, adjustable stand saves your neck and eyes; a wobbly base can let the monitor fall.",
     facts: [
-      "Most stands support VESA mounting as an alternative to the stock base.",
-      "Height-adjustable stands let you line the screen top up with eye level.",
-      "Monitors weigh 3–7 kg; the base must be heavy enough to counterbalance the panel.",
+      "The comfortable height puts the top of the screen at eye level.",
+      "Most monitors can go on a wall or arm mount instead of the base.",
     ],
   },
 ];

@@ -18,10 +18,8 @@ export async function GET() {
                         where student_id = st.id and kind='quiz' and score is not null
                         group by course_id, chapter_key) b), 0)::int as quiz_max,
             (select count(*) from submissions where student_id = st.id)::int as submissions,
-            coalesce((select sum(score) from live_players where student_id = st.id), 0)::int as live_pts,
             greatest(
               (select max(submitted_at) from submissions where student_id = st.id),
-              (select max(joined_at) from live_players where student_id = st.id),
               st.registered_at
             ) as last_activity
        from students st

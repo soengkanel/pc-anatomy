@@ -1,5 +1,5 @@
 // This is the root layout. It wraps EVERY page in the app with the same outer HTML structure,
-// and defines the site-wide SEO metadata, social cards, favicons, and core structured data.
+// and defines the site-wide SEO metadata, social cards, and core structured data.
 
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Khmer } from "next/font/google";
@@ -43,7 +43,7 @@ export const viewport: Viewport = {
 };
 
 // Site-wide metadata: default tab title, template for page titles, description,
-// canonical base, robots directives, social cards, and icons.
+// canonical base, robots directives, and social cards.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -102,13 +102,6 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [absoluteUrl("/og-image.png")],
-  },
-  icons: {
-    icon: [{ url: "/logo.png", sizes: "any", type: "image/png" }],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
-    shortcut: [{ url: "/logo.png", type: "image/png" }],
   },
 };
 

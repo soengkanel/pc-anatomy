@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, err, noDb } from "@/lib/api";
 import { getTeacher } from "@/lib/auth";
-import { LESSONS } from "@/lib/lecture-data";
+import { QUESTION_BANK } from "@/lib/question-bank";
 import { COURSES, courseOfKey } from "@/lib/courses";
 
 export const runtime = "nodejs";
@@ -20,11 +20,11 @@ export async function GET() {
   const mine = new Map(owned.rows.map((r) => [r.slug, r.shared]));
 
   const content = new Map<string, { chapters: number; questions: number }>();
-  for (const [key, l] of Object.entries(LESSONS)) {
-    const slug = courseOfKey(key);
+  for (const ch of QUESTION_BANK) {
+    const slug = courseOfKey(ch.key);
     const c = content.get(slug) ?? { chapters: 0, questions: 0 };
     c.chapters++;
-    c.questions += l.quiz.length;
+    c.questions += ch.questions.length;
     content.set(slug, c);
   }
 

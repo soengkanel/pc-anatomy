@@ -17,7 +17,7 @@ function HotspotHint({ label }: { label: string }) {
   const prevHotspot = useExplorer((s) => s.prevHotspot);
 
   return (
-    <div className="absolute inset-x-0 bottom-[128px] z-20 flex items-center justify-center gap-2 lg:bottom-4">
+    <div className="absolute inset-x-0 bottom-4 z-20 flex items-center justify-center gap-2">
       <button
         type="button"
         aria-label="Previous hotspot"
@@ -127,8 +127,8 @@ const MonitorViewer = dynamic(
   }
 );
 
-// Main viewer. Renders the 3D model for whichever component is selected
-// in the explorer, choosing the right viewer + hotspot hint per component.
+// Main viewer. Renders the 3D model for whichever topic is selected,
+// choosing the right viewer + hotspot hint per component.
 export function Viewer() {
   // Read the currently selected component id from the global store.
   const selectedId = useExplorer((s) => s.selectedId);
@@ -179,11 +179,6 @@ export function Viewer() {
   return (
     <div className="relative h-full w-full overflow-hidden">
       <ComponentViewer component={path} mode="embedded" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-[128px] z-20 flex justify-center lg:bottom-4">
-        <span className="rounded-full border border-line bg-surface/70 px-3.5 py-2 text-[11.5px] text-muted backdrop-blur-sm lg:py-1.5">
-          Select a component from the sidebar to explore it.
-        </span>
-      </div>
     </div>
   );
 }

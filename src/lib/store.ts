@@ -5,9 +5,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { SidebarComponent } from "@/components/motherboard/Sidebar";
 
-// The tabs shown in the detail panel: an overview, the functions, and common issues.
-// (The "Why & When to Choose" guidance has moved to the Key Differences modal
-// so students can compare choices side by side.)
+// The tabs shown by ComponentTabs on the /components pages: an overview,
+// the functions, and common issues.
 export type TabId = "overview" | "functions" | "issues";
 
 // The hotspot navigation actions provided by the 3D viewer, so the store can trigger them.
@@ -22,13 +21,11 @@ type HotspotNav = {
 // tab, and the state of the motherboard "hotspots" (numbered dots on the board).
 type ExplorerState = {
   selectedId: string;
-  tab: TabId;
   hotspotActive: boolean;
   hotspotPart: SidebarComponent | null;
   hotspotIndex: number;
   hotspotTotal: number;
   select: (id: string) => void;
-  setTab: (tab: TabId) => void;
   openHotspot: (part: SidebarComponent, index: number, total: number) => void;
   closeHotspot: () => void;
   setHotspotNav: (nav: HotspotNav) => void;
@@ -45,18 +42,15 @@ export const useExplorer = create<ExplorerState>()(
       const navRef = { current: null as HotspotNav | null };
 
       return {
-        // Default state: the System Unit is selected, and the overview tab is open.
+        // Default state: the System Unit is the first topic.
         selectedId: "pc-case",
-        tab: "overview",
         hotspotActive: false,
         hotspotPart: null,
         hotspotIndex: 0,
         hotspotTotal: 0,
-        // Choose a component in the sidebar; this also clears any open hotspot.
+        // Choose a component; this also clears any open hotspot.
         select: (id) =>
           set({ selectedId: id, hotspotActive: false, hotspotPart: null }),
-        // Switch the visible tab of the detail panel.
-        setTab: (tab) => set({ tab }),
         // Open a hotspot on the motherboard diagram and remember which part it belongs to.
         openHotspot: (part, index, total) =>
           set({
@@ -87,10 +81,7 @@ export const useExplorer = create<ExplorerState>()(
     },
     {
       name: "pc-anatomy-explorer",
-      partialize: (state) => ({
-        selectedId: state.selectedId,
-        tab: state.tab,
-      }),
+      partialize: (state) => ({ selectedId: state.selectedId }),
     }
   )
 );

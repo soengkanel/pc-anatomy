@@ -1,30 +1,14 @@
 "use client";
 
-// A friendly, teacher-focused profile page.
-// Designed to be shown to students at the start of the course as an introduction.
+// Instructor profile — styled as a simple academic faculty page:
+// portrait, a short biography, then a CV-style run of education,
+// experience, expertise, and the course taught. Deliberately plain:
+// no decorative gradients or emoji, so the credentials carry the page.
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  BookOpen,
-  BrainCircuit,
-  Coffee,
-  Cpu,
-  GraduationCap,
-  Globe,
-  Heart,
-  Lightbulb,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Network,
-  Send,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { ArrowLeft, BookOpen, Mail } from "lucide-react";
 
 // lucide-react at this version doesn't ship a LinkedIn glyph, so use the
 // official brand mark inline. Simple, and no extra dependency surface.
@@ -41,72 +25,106 @@ function LinkedinIcon({ className }: { className?: string }) {
   );
 }
 
+const NAME = "Kanel Soeng";
+const INITIALS = "KS";
 const LINKEDIN_URL = "https://www.linkedin.com/in/kanel-soeng/";
 const EMAIL = "soengkanel@gmail.com";
 
-const TEACHES = [
-  { emoji: "⚙️", label: "Hardware", icon: Cpu },
-  { emoji: "🪄", label: "Software", icon: Sparkles },
-  { emoji: "🌐", label: "Networking", icon: Network },
-  { emoji: "🌍", label: "Web", icon: Globe },
-  { emoji: "🛡️", label: "Cybersecurity", icon: ShieldCheck },
-  { emoji: "🤖", label: "AI", icon: BrainCircuit },
+// Instructor portrait (public/my_photo.png, 800x800). If the file is ever
+// missing the portrait falls back to initials rather than a broken image.
+const PHOTO = "/my_photo.png";
+
+const EDUCATION = [
+  {
+    degree: "Engineer’s Degree in Computer Science",
+    year: "2007",
+  },
 ];
 
-const VALUES = [
+// Most recent first.
+const EXPERIENCE = [
   {
-    emoji: "👀",
+    role: "Technical Consultant & Team Lead",
+    org: "Next Generation Distribution",
+    period: "2024 — present",
+  },
+  {
+    role: "Big Data Engineer",
+    org: "AMK Bank",
+    period: "2018 — 2020",
+    note: "Olga Award for Excellence & Innovation, 2018",
+  },
+  {
+    role: "Dean, Faculty of IT",
+    org: "DUC",
+    period: "2018 — 2020",
+  },
+  {
+    role: "Professor Assistant",
+    org: "UTE",
+    period: "2018 — 2020",
+  },
+  {
+    role: "Technical Project Manager",
+    org: "KhmerDev",
+    period: "2015 — 2017",
+  },
+  {
+    role: "Software Engineer",
+    org: "Cegid — banking software",
+    period: "2007 — 2012",
+    place: "Paris, France",
+  },
+];
+
+const EXPERTISE = [
+  "Big data",
+  "Business intelligence",
+  "Machine learning",
+  "Banking systems",
+];
+
+const COURSE_TOPICS = [
+  "Hardware",
+  "Software",
+  "Networking",
+  "The Web",
+  "Cybersecurity",
+  "Artificial intelligence",
+];
+
+const TEACHING = [
+  {
     title: "Learn by seeing",
     text: "Big pictures, small words. If you can picture it, you understand it.",
   },
   {
-    emoji: "🙋",
     title: "No silly questions",
     text: "The question you're afraid to ask is usually the one everyone else has too.",
   },
   {
-    emoji: "🛠️",
     title: "Build things",
     text: "You learn IT by touching keyboards, not by memorising slides.",
   },
   {
-    emoji: "🤝",
     title: "Learn together",
     text: "We move at the pace of the class — nobody gets left behind.",
   },
 ];
 
-const FUN_FACTS = [
-  { emoji: "☕", text: "Runs on coffee and curiosity" },
-  { emoji: "🧩", text: "Loves taking things apart to see how they work" },
-  { emoji: "🎓", text: "Believes anyone can learn tech — really, anyone" },
-  { emoji: "🇰🇭", text: "Proud to teach the next generation of Cambodian tech talent" },
-];
-
 export function ProfilePage() {
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      {/* Ambient background wash — matches the lecture page */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10"
-        style={{
-          background:
-            "radial-gradient(1200px 700px at 15% 10%, rgba(77, 141, 255, 0.14), transparent 60%)," +
-            "radial-gradient(900px 600px at 85% 60%, rgba(125, 211, 252, 0.10), transparent 60%)," +
-            "radial-gradient(700px 500px at 50% 100%, rgba(77, 141, 255, 0.08), transparent 60%)",
-        }}
-      />
-
+    <div className="min-h-screen bg-background text-foreground">
       <TopBar />
 
-      <main className="mx-auto max-w-5xl px-5 pb-24 pt-24 sm:px-8">
-        <Hero />
-        <About />
-        <Teaches />
-        <Values />
-        <FunFacts />
-        <NoteToStudents />
+      <main className="mx-auto max-w-3xl px-5 pb-24 pt-24 sm:px-8">
+        <Header />
+        <Biography />
+        <Education />
+        <Experience />
+        <Expertise />
+        <Course />
+        <Teaching />
         <Contact />
         <Footer />
       </main>
@@ -119,7 +137,7 @@ export function ProfilePage() {
 function TopBar() {
   return (
     <div className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0a0d14]/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3 sm:px-8">
+      <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3 sm:px-8">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-[13px] text-neutral-300 transition-colors hover:text-white"
@@ -141,289 +159,230 @@ function TopBar() {
 
 /* ─────────────────────────────────────────────────────────── */
 
-function Hero() {
+// Portrait photo. Falls back to initials if public/profile.jpg isn't there yet.
+function Portrait() {
+  const [failed, setFailed] = useState(false);
+
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 backdrop-blur-md sm:p-10"
-    >
-      {/* Sparkle accents */}
-      <div
-        aria-hidden="true"
-        className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/20 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -left-16 bottom-0 h-40 w-40 rounded-full bg-sky-400/10 blur-3xl"
-      />
-
-      <div className="relative flex flex-col items-center gap-8 sm:flex-row sm:items-start sm:gap-10">
-        {/* Avatar */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="relative shrink-0"
+    <div className="h-44 w-36 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] sm:h-52 sm:w-40">
+      {failed ? (
+        <div
+          aria-hidden="true"
+          className="flex h-full w-full items-center justify-center font-serif text-4xl text-neutral-500"
         >
-          <div className="absolute inset-0 -m-1 rounded-full bg-gradient-to-tr from-accent via-sky-300 to-accent-bright opacity-70 blur-md" />
-          <div className="relative h-36 w-36 overflow-hidden rounded-full border-4 border-white/15 bg-white/[0.06] shadow-[0_10px_40px_rgba(0,0,0,0.5)] sm:h-40 sm:w-40">
-            {/* Placeholder avatar — swap /public/profile.jpg to use a real photo */}
-            <Image
-              src="/idic-logo.jpg"
-              alt="Kanel Soeng"
-              width={200}
-              height={200}
-              className="h-full w-full object-cover"
-              priority
-            />
-          </div>
-          {/* Small "hi" badge */}
-          <div className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0a0d14] bg-accent text-lg shadow-lg">
-            👋
-          </div>
-        </motion.div>
+          {INITIALS}
+        </div>
+      ) : (
+        <Image
+          src={PHOTO}
+          alt={`Portrait of ${NAME}`}
+          width={400}
+          height={400}
+          className="h-full w-full object-cover object-top"
+          onError={() => setFailed(true)}
+          priority
+        />
+      )}
+    </div>
+  );
+}
 
-        {/* Intro copy */}
-        <div className="text-center sm:text-left">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-accent-bright">
-            <GraduationCap className="h-3.5 w-3.5" />
-            IDIC · Instructor
-          </div>
+function Header() {
+  return (
+    <header className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-end sm:gap-8 sm:text-left">
+      <Portrait />
 
-          <h1 className="mt-5 text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl">
-            Hi class, I&rsquo;m <br className="hidden sm:block" />
-            <span className="hero-gradient">Kanel Soeng.</span>
-          </h1>
+      <div>
+        <h1 className="font-serif text-4xl font-normal leading-tight tracking-tight text-white sm:text-[2.75rem]">
+          {NAME}
+        </h1>
+        <p className="mt-2 text-[15px] text-neutral-300">
+          Instructor, Introduction to Information Technology
+        </p>
+        <p className="text-[14px] text-neutral-400">
+          IDIC · Phnom Penh, Cambodia
+        </p>
 
-          <p className="mt-4 max-w-xl text-balance text-[15px] leading-relaxed text-neutral-300 sm:text-base">
-            I&rsquo;ll be your guide through the world of Information Technology — from
-            the parts you can touch, all the way to the machines that learn. I&rsquo;m
-            genuinely excited to teach you.
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[12.5px] text-neutral-400 sm:justify-start">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1">
-              <MapPin className="h-3.5 w-3.5 text-accent-bright" />
-              Phnom Penh, Cambodia
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1">
-              <BookOpen className="h-3.5 w-3.5 text-accent-bright" />
-              Introduction to IT
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1">
-              <Users className="h-3.5 w-3.5 text-accent-bright" />
-              IDIC students
-            </span>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="group inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all hover:scale-[1.02] hover:border-accent/50 hover:bg-white/10"
-            >
-              <LinkedinIcon className="h-4 w-4" />
-              LinkedIn
-            </a>
-            <a
-              href={`mailto:${EMAIL}`}
-              className="group inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-accent px-4 py-2 text-[13px] font-medium text-white shadow-[0_6px_20px_rgba(77,141,255,0.35)] transition-all hover:scale-[1.02] hover:bg-accent-bright"
-            >
-              <Mail className="h-4 w-4" />
-              Say hi
-            </a>
-          </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] sm:justify-start">
+          <a
+            href={`mailto:${EMAIL}`}
+            className="inline-flex items-center gap-1.5 text-neutral-300 underline decoration-accent/30 underline-offset-4 transition-colors hover:text-white hover:decoration-accent"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            {EMAIL}
+          </a>
+          <a
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-neutral-300 underline decoration-accent/30 underline-offset-4 transition-colors hover:text-white hover:decoration-accent"
+          >
+            <LinkedinIcon className="h-3.5 w-3.5" />
+            LinkedIn
+          </a>
         </div>
       </div>
-    </motion.section>
+    </header>
   );
 }
 
 /* ─────────────────────────────────────────────────────────── */
 
+// Every section below the header shares this shape: a small label in the
+// left gutter on wide screens, content on the right.
 function Section({
-  title,
-  eyebrow,
-  icon: Icon,
+  label,
   children,
 }: {
-  title: string;
-  eyebrow?: string;
-  icon: React.ComponentType<{ className?: string }>;
+  label: string;
   children: React.ReactNode;
 }) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="mt-12 sm:mt-16"
-    >
-      <div className="mb-5 flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-accent-bright">
-          <Icon className="h-4 w-4" />
-        </span>
-        <div>
-          {eyebrow && (
-            <div className="text-[10.5px] font-mono uppercase tracking-widest text-neutral-500">
-              {eyebrow}
-            </div>
-          )}
-          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {title}
-          </h2>
-        </div>
-      </div>
-      {children}
-    </motion.section>
+    <section className="border-t border-white/10 py-8 sm:grid sm:grid-cols-[150px_1fr] sm:gap-8">
+      <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500 sm:mb-0 sm:pt-1">
+        {label}
+      </h2>
+      <div>{children}</div>
+    </section>
   );
 }
 
 /* ─────────────────────────────────────────────────────────── */
 
-function About() {
+function Biography() {
   return (
-    <Section eyebrow="A little about me" title="Who I am" icon={Heart}>
-      <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 leading-relaxed text-neutral-300 sm:p-8">
-        <p className="text-[15px]">
-          I&rsquo;m a teacher, a lifelong tinkerer, and honestly still a student myself —
-          technology moves fast and I love learning right alongside my classes.
-          What started as curiosity about how computers actually work turned into
-          a career of helping other people fall in love with the same questions.
+    <div className="mt-10">
+      <Section label="Biography">
+        <p className="text-[15px] leading-relaxed text-neutral-300">
+          I have spent nearly 20 years in software engineering, data engineering
+          and technology leadership — building banking software, running data
+          platforms, and leading technical teams. Alongside that I have worked in
+          higher education, as Dean of the Faculty of IT at DUC and as a
+          professor assistant at UTE. What began as curiosity about how computers
+          actually work became a career, and then a reason to teach.
         </p>
-        <p className="mt-4 text-[15px]">
-          At <span className="text-white">IDIC</span>, I teach{" "}
-          <span className="text-white">Introduction to Information Technology</span> — a
-          course designed for students who&rsquo;ve never opened a computer case
-          before, and finish the semester talking confidently about CPUs,
-          networks, and AI. My goal for every class: you leave less afraid of
-          technology, and a little more excited by it.
+        <p className="mt-4 text-[15px] leading-relaxed text-neutral-300">
+          At <span className="text-white">IDIC</span> I teach{" "}
+          <span className="text-white">
+            Introduction to Information Technology
+          </span>
+          , a course written for students who have never opened a computer case
+          and who finish the semester talking confidently about processors,
+          networks, and AI. My aim for every class is simple: you leave less
+          afraid of technology, and a little more excited by it.
         </p>
-      </div>
-    </Section>
+      </Section>
+    </div>
   );
 }
 
 /* ─────────────────────────────────────────────────────────── */
 
-function Teaches() {
+function Education() {
   return (
-    <Section eyebrow="What we'll cover together" title="What I teach" icon={BookOpen}>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        {TEACHES.map((t, i) => (
-          <motion.div
-            key={t.label}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.05 }}
-            className="group rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white/[0.06]"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-2xl">
-                {t.emoji}
-              </div>
-              <div className="text-[15px] font-semibold text-white">{t.label}</div>
-            </div>
-          </motion.div>
+    <Section label="Education">
+      <ul className="space-y-4">
+        {EDUCATION.map((e) => (
+          <li key={e.degree} className="sm:flex sm:gap-4">
+            <span className="block font-mono text-[12.5px] text-neutral-500 sm:w-24 sm:shrink-0 sm:pt-0.5">
+              {e.year}
+            </span>
+            <span className="block text-[15px] text-white">{e.degree}</span>
+          </li>
         ))}
-      </div>
-      <div className="mt-4 flex justify-center">
-        <Link
-          href="/lecture"
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-[13px] font-medium text-white transition-all hover:border-accent/50 hover:bg-white/10"
-        >
-          Peek at the full outline
-          <Send className="h-3.5 w-3.5" />
-        </Link>
-      </div>
+      </ul>
     </Section>
   );
 }
 
 /* ─────────────────────────────────────────────────────────── */
 
-function Values() {
+function Experience() {
   return (
-    <Section eyebrow="How my class works" title="How I teach" icon={Lightbulb}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-        {VALUES.map((v, i) => (
-          <motion.div
-            key={v.title}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.06 }}
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
-          >
-            <div className="flex items-start gap-3">
-              <div className="text-3xl leading-none">{v.emoji}</div>
-              <div>
-                <div className="text-[15px] font-semibold text-white">{v.title}</div>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-neutral-400">
-                  {v.text}
-                </p>
-              </div>
-            </div>
-          </motion.div>
+    <Section label="Experience">
+      <ul className="space-y-5">
+        {EXPERIENCE.map((job) => (
+          <li key={`${job.org}-${job.period}`} className="sm:flex sm:gap-4">
+            <span className="block font-mono text-[12.5px] text-neutral-500 sm:w-24 sm:shrink-0 sm:pt-0.5">
+              {job.period}
+            </span>
+            <span className="block">
+              <span className="block text-[15px] text-white">{job.role}</span>
+              <span className="block text-[13.5px] text-neutral-400">
+                {job.org}
+                {job.place && (
+                  <span className="text-neutral-500"> · {job.place}</span>
+                )}
+              </span>
+              {job.note && (
+                <span className="mt-1 block text-[13px] italic text-accent-bright">
+                  {job.note}
+                </span>
+              )}
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
     </Section>
   );
 }
 
 /* ─────────────────────────────────────────────────────────── */
 
-function FunFacts() {
+function Expertise() {
   return (
-    <Section eyebrow="Off the clock" title="A few fun things" icon={Coffee}>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {FUN_FACTS.map((f, i) => (
-          <motion.div
-            key={f.text}
-            initial={{ opacity: 0, x: -12 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.06 }}
-            className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3"
-          >
-            <span className="text-2xl">{f.emoji}</span>
-            <span className="text-[13.5px] text-neutral-300">{f.text}</span>
-          </motion.div>
+    <Section label="Expertise">
+      <p className="text-[15px] leading-relaxed text-neutral-300">
+        {EXPERTISE.join(" · ")}
+      </p>
+    </Section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────── */
+
+function Course() {
+  return (
+    <Section label="Course taught">
+      <div className="text-[15px] text-white">
+        Introduction to Information Technology
+      </div>
+      <ol className="mt-3 space-y-1.5 text-[14px] text-neutral-300">
+        {COURSE_TOPICS.map((topic, i) => (
+          <li key={topic} className="flex gap-3">
+            <span className="font-mono text-[12.5px] text-neutral-500">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            {topic}
+          </li>
         ))}
-      </div>
+      </ol>
+      <Link
+        href="/lecture"
+        className="mt-4 inline-block text-[13px] text-accent-bright underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
+      >
+        See the full outline
+      </Link>
     </Section>
   );
 }
 
 /* ─────────────────────────────────────────────────────────── */
 
-function NoteToStudents() {
+function Teaching() {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.7 }}
-      className="mt-14 rounded-3xl border border-accent/30 bg-accent-soft p-6 sm:p-8"
-    >
-      <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-accent-bright">
-        <MessageCircle className="h-4 w-4" />
-        A little note to my class
-      </div>
-      <blockquote className="mt-4 text-balance text-lg italic leading-relaxed text-white sm:text-xl">
-        &ldquo;You don&rsquo;t need to be a genius to understand computers. You just need
-        someone to explain them clearly, patiently, and with pictures. That&rsquo;s my
-        job — and I take it seriously. See you in class.&rdquo;
-      </blockquote>
-      <div className="mt-4 text-[13px] text-neutral-300">
-        — Kanel
-      </div>
-    </motion.section>
+    <Section label="Teaching approach">
+      <dl className="space-y-4">
+        {TEACHING.map((t) => (
+          <div key={t.title}>
+            <dt className="text-[14.5px] text-white">{t.title}</dt>
+            <dd className="mt-0.5 text-[13.5px] leading-relaxed text-neutral-400">
+              {t.text}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
   );
 }
 
@@ -431,38 +390,33 @@ function NoteToStudents() {
 
 function Contact() {
   return (
-    <Section eyebrow="Say hello" title="Get in touch" icon={Send}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <a
-          href={LINKEDIN_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white/[0.06]"
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-[#0A66C2]/20 text-[#6ea6f0]">
-            <LinkedinIcon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-[15px] font-semibold text-white">LinkedIn</div>
-            <div className="truncate text-[12.5px] text-neutral-400">
+    <Section label="Contact">
+      <dl className="space-y-2 text-[14px]">
+        <div className="flex gap-3">
+          <dt className="w-20 shrink-0 text-neutral-500">Email</dt>
+          <dd>
+            <a
+              href={`mailto:${EMAIL}`}
+              className="text-neutral-300 underline decoration-accent/30 underline-offset-4 transition-colors hover:text-white hover:decoration-accent"
+            >
+              {EMAIL}
+            </a>
+          </dd>
+        </div>
+        <div className="flex gap-3">
+          <dt className="w-20 shrink-0 text-neutral-500">LinkedIn</dt>
+          <dd>
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-neutral-300 underline decoration-accent/30 underline-offset-4 transition-colors hover:text-white hover:decoration-accent"
+            >
               linkedin.com/in/kanel-soeng
-            </div>
-          </div>
-        </a>
-
-        <a
-          href={`mailto:${EMAIL}`}
-          className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white/[0.06]"
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-accent-soft text-accent-bright">
-            <Mail className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-[15px] font-semibold text-white">Email</div>
-            <div className="truncate text-[12.5px] text-neutral-400">{EMAIL}</div>
-          </div>
-        </a>
-      </div>
+            </a>
+          </dd>
+        </div>
+      </dl>
     </Section>
   );
 }
@@ -471,9 +425,8 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="mt-16 border-t border-white/10 pt-6 text-center text-[12.5px] text-neutral-500">
-      Made with <span className="text-accent-bright">♥</span> for IDIC students —
-      learn by seeing, not just reading.
+    <footer className="border-t border-white/10 pt-6 text-[12.5px] text-neutral-500">
+      IDIC · Introduction to Information Technology
     </footer>
   );
 }

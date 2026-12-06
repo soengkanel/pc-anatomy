@@ -8,7 +8,7 @@ import { SHIFTS, TEAMS, classCode, describeClass, isClassCode } from "@/lib/clas
 
 type S = {
   id: string; student_id: string; first_name: string; last_name: string; class_section: string;
-  has_pin: boolean; quiz_pts: number; quiz_max: number; submissions: number; live_pts: number;
+  has_pin: boolean; quiz_pts: number; quiz_max: number; submissions: number;
   last_activity: string | null;
 };
 
@@ -94,7 +94,7 @@ export function TeacherStudentsTab() {
           <thead className="bg-white/[0.04] text-left text-[11px] uppercase tracking-widest text-neutral-500">
             <tr>
               <th className="px-3 py-2.5">Student</th><th className="px-3 py-2.5">Class</th>
-              <th className="px-3 py-2.5 text-right">Quiz</th><th className="px-3 py-2.5 text-right">Live</th>
+              <th className="px-3 py-2.5 text-right">Quiz</th>
               <th className="px-3 py-2.5 text-right">Subs</th><th className="px-3 py-2.5">Last active</th>
               <th className="px-3 py-2.5" />
             </tr>
@@ -133,7 +133,6 @@ export function TeacherStudentsTab() {
                   </select>
                 </td>
                 <td className="px-3 py-2 text-right font-mono text-violet-200">{s.quiz_pts}<span className="text-neutral-500">/{s.quiz_max}</span></td>
-                <td className="px-3 py-2 text-right font-mono text-amber-200">{s.live_pts}</td>
                 <td className="px-3 py-2 text-right text-neutral-300">{s.submissions}</td>
                 <td className="px-3 py-2 text-[12px] text-neutral-500">{s.last_activity ? new Date(s.last_activity).toLocaleDateString() : "—"}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-right">

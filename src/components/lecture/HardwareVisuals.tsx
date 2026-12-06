@@ -5,7 +5,7 @@
 // it shows what the real part looks like, not just an abstract icon.
 
 import { motion } from "framer-motion";
-import { VisualFrame } from "@/components/lecture/Visuals";
+import { GrowFrame, VisualFrame } from "@/components/lecture/Visuals";
 
 /* ─────────────────────────────────────────────────────────────────
  * 1 — CPU (Processor)
@@ -528,85 +528,221 @@ function RamStick({ label, delayOffset }: { label: string; delayOffset: number }
  * 4 — Cache & ROM (memory hierarchy with latency + a physical ROM chip)
  * ────────────────────────────────────────────────────────────── */
 
-export function CacheRomRealisticVisual() {
-  const levels = [
-    { name: "L1", size: "64 KB", ns: "1 ns", color: "bg-accent", w: 40 },
-    { name: "L2", size: "1 MB", ns: "3 ns", color: "bg-sky-500", w: 60 },
-    { name: "L3", size: "32 MB", ns: "10 ns", color: "bg-emerald-500", w: 90 },
-    { name: "RAM", size: "32 GB", ns: "100 ns", color: "bg-amber-500", w: 130 },
-    { name: "SSD", size: "1 TB", ns: "0.1 ms", color: "bg-neutral-500", w: 170 },
-  ];
+// How far the CPU has to go for a piece of data, in time a person can feel.
+// A 3 GHz CPU takes about a third of a nanosecond per step, so scaling one
+// step up to one second turns the real gaps into walking distances — which
+// is the whole reason cache exists.
+const DISTANCES = [
+  {
+    place: "L1 cache",
+    where: "in its hand",
+    human: "1 second",
+    bar: 4,
+    tone: "bg-accent",
+    text: "text-accent-bright",
+  },
+  {
+    place: "L2 cache",
+    where: "in the drawer",
+    human: "10 seconds",
+    bar: 10,
+    tone: "bg-sky-500",
+    text: "text-sky-300",
+  },
+  {
+    place: "L3 cache",
+    where: "on the shelf",
+    human: "40 seconds",
+    bar: 20,
+    tone: "bg-emerald-500",
+    text: "text-emerald-300",
+  },
+  {
+    place: "RAM",
+    where: "the next room",
+    human: "4 minutes",
+    bar: 38,
+    tone: "bg-violet-500",
+    text: "text-violet-300",
+  },
+  {
+    place: "SSD",
+    where: "across town",
+    human: "4 days",
+    bar: 64,
+    tone: "bg-amber-500",
+    text: "text-amber-300",
+  },
+  {
+    place: "Hard drive",
+    where: "by ship, overseas",
+    human: "about a year",
+    bar: 100,
+    tone: "bg-rose-500",
+    text: "text-rose-300",
+  },
+];
+
+// Ties a part back to something students already live with, and then says
+// plainly what it is for. The idea first, the purpose second.
+function RealLife({
+  icon,
+  tone,
+  children,
+  purpose,
+}: {
+  icon: string;
+  tone: string;
+  children: React.ReactNode;
+  purpose: React.ReactNode;
+}) {
   return (
-    <VisualFrame>
-      <div className="flex h-full w-full items-center justify-center gap-6">
-        {/* Memory pyramid */}
-        <div className="flex flex-col items-center gap-1">
-          <div className="mb-1 text-[10px] font-mono uppercase tracking-widest text-accent-bright">
-            Cache hierarchy
+    <div className={`mt-3 rounded-xl border bg-white/[0.03] p-3 ${tone}`}>
+      <div className="flex items-start gap-2.5">
+        <span className="shrink-0 text-base leading-none">{icon}</span>
+        <div className="min-w-0">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+            In real life
           </div>
-          {levels.map((l, i) => (
-            <motion.div
-              key={l.name}
-              initial={{ opacity: 0, y: -8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className={`flex items-center justify-between rounded-md px-3 py-1.5 text-white shadow ${l.color}/80 border border-white/20`}
-              style={{ width: `${100 + i * 22}px` }}
-            >
-              <span className="text-[11px] font-bold">{l.name}</span>
-              <span className="text-[9px] opacity-80">{l.size}</span>
-              <span className="text-[9px] font-mono">{l.ns}</span>
-            </motion.div>
-          ))}
-          <div className="mt-1 text-[9px] text-neutral-400">↑ smaller · faster</div>
-        </div>
-
-        {/* Data packet traveling through the levels */}
-        <div className="flex items-center gap-2">
-          <motion.div
-            className="text-2xl"
-            animate={{ x: [0, 10, 0], y: [-40, 0, 40, 0, -40] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          >
-            📦
-          </motion.div>
-        </div>
-
-        {/* ROM chip (DIP-8) */}
-        <div className="flex flex-col items-center gap-2">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-accent-bright">
-            ROM chip
-          </div>
-          <svg viewBox="0 0 100 60" className="h-16 w-24">
-            {/* Chip body */}
-            <rect x="20" y="10" width="60" height="40" rx="2" fill="#1a1a1a" stroke="#000" strokeWidth="0.6" />
-            <rect x="21" y="11" width="58" height="38" rx="1.5" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.4" />
-            {/* Notch */}
-            <circle cx="50" cy="14" r="2" fill="#333" />
-            {/* Text */}
-            <text x="50" y="28" textAnchor="middle" fontSize="4.5" fill="#7dd3fc" fontFamily="ui-monospace, monospace" fontWeight="700">
-              IDIC ROM
-            </text>
-            <text x="50" y="36" textAnchor="middle" fontSize="3.5" fill="#666" fontFamily="ui-monospace, monospace">
-              27C256 · 32K
-            </text>
-            <text x="50" y="43" textAnchor="middle" fontSize="3.5" fill="#666" fontFamily="ui-monospace, monospace">
-              Read-Only
-            </text>
-            {/* Pins (DIP-8) */}
-            {[0, 1, 2, 3].map((i) => (
-              <g key={i}>
-                <rect x={15} y={16 + i * 8} width="6" height="4" fill="#c9c9c9" />
-                <rect x={79} y={16 + i * 8} width="6" height="4" fill="#c9c9c9" />
-              </g>
-            ))}
-          </svg>
-          <div className="text-center text-[9px] text-neutral-400">
-            Permanent<br />never forgets
-          </div>
+          <p className="mt-1 text-[12px] leading-snug text-neutral-200">{children}</p>
+          <p className="mt-1.5 text-[11.5px] leading-snug text-neutral-400">
+            <span className="font-semibold text-white">So what is it for? </span>
+            {purpose}
+          </p>
         </div>
       </div>
-    </VisualFrame>
+    </div>
+  );
+}
+
+export function CacheRomRealisticVisual() {
+  return (
+    <GrowFrame>
+      <div className="flex flex-col gap-5">
+        {/* ── Cache: the point is distance, not nanoseconds ─────────── */}
+        <div>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-accent-bright">
+            Cache · how far must the CPU go?
+          </div>
+          <p className="mt-1 text-[12px] leading-snug text-neutral-300">
+            If one step of the CPU took{" "}
+            <span className="font-semibold text-white">one second</span>, this
+            is how far away each place would feel.
+          </p>
+
+          <div className="mt-3 flex flex-col gap-1.5">
+            {DISTANCES.map((d, i) => (
+              <motion.div
+                key={d.place}
+                initial={{ opacity: 0, x: -8 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.07 }}
+                className="flex items-center gap-2"
+              >
+                <span className={`w-[68px] shrink-0 text-[11.5px] font-bold ${d.text}`}>
+                  {d.place}
+                </span>
+                <span className="hidden w-[96px] shrink-0 text-[11px] text-neutral-400 sm:inline">
+                  {d.where}
+                </span>
+                {/* The bar is the gap made visible */}
+                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+                  <motion.span
+                    className={`block h-full rounded-full ${d.tone}`}
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${d.bar}%` }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.2 + i * 0.07, duration: 0.5 }}
+                  />
+                </span>
+                <span className="w-[76px] shrink-0 text-right font-mono text-[11px] text-neutral-300">
+                  {d.human}
+                </span>
+              </motion.div>
+            ))}
+          </div>
+
+          <p className="mt-2.5 text-[11.5px] leading-snug text-neutral-400">
+            So the CPU keeps a copy of whatever it uses most{" "}
+            <span className="text-white">right next to itself</span>. That copy
+            is the cache — tiny, but it saves the journey almost every time.
+          </p>
+
+          <RealLife icon="🍳" tone="border-accent/30" purpose={<>
+            Cache is not about holding <span className="text-white">more</span>.
+            It is about <span className="text-white">not making the journey</span>.
+            It is why opening the same app a second time is quicker than the
+            first.
+          </>}>
+            A cook keeps the salt and the oil within arm&rsquo;s reach on the
+            counter, the rest of the ingredients in the cupboard, and the sacks
+            of rice at the market. Nobody walks to the market for a pinch of
+            salt.
+          </RealLife>
+        </div>
+
+        <div className="h-px w-full bg-white/10" />
+
+        {/* ── ROM: the only memory with something already in it ─────── */}
+        <div>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300">
+            ROM · the memory that is never empty
+          </div>
+          <p className="mt-1 text-[12px] leading-snug text-neutral-300">
+            The moment you press power,{" "}
+            <span className="font-semibold text-white">nothing is loaded yet</span>
+            . So where does the very first instruction come from?
+          </p>
+
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {/* RAM, empty at switch-on */}
+            <div className="rounded-xl border border-violet-400/40 bg-white/[0.03] p-3">
+              <div className="text-[11.5px] font-bold text-violet-200">
+                RAM at switch-on
+              </div>
+              <div className="mt-2 flex h-11 items-center justify-center rounded-lg border border-dashed border-white/15 bg-black/20 text-[11px] text-neutral-500">
+                empty
+              </div>
+              <div className="mt-2 text-[11px] leading-snug text-neutral-400">
+                Wiped every time the power goes. It cannot hold the first
+                instruction, because it is holding nothing at all.
+              </div>
+            </div>
+
+            {/* ROM, already written */}
+            <div className="rounded-xl border border-amber-400/40 bg-white/[0.03] p-3">
+              <div className="text-[11.5px] font-bold text-amber-200">
+                ROM at switch-on
+              </div>
+              <motion.div
+                className="mt-2 flex h-11 items-center justify-center rounded-lg border border-amber-400/40 bg-amber-400/10 font-mono text-[11px] text-amber-200"
+                animate={{ opacity: [0.55, 1, 0.55] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                &ldquo;start here…&rdquo;
+              </motion.div>
+              <div className="mt-2 text-[11px] leading-snug text-neutral-400">
+                Written at the factory and still there years later. This is the
+                one place the machine can always begin.
+              </div>
+            </div>
+          </div>
+
+          <RealLife icon="🔌" tone="border-amber-400/30" purpose={<>
+            ROM holds the instructions a machine needs{" "}
+            <span className="text-white">before anything is loaded</span>. It is
+            why a brand-new computer, with an empty SSD and no Windows on it at
+            all, can still put a screen in front of you when you press power.
+          </>}>
+            A microwave left unplugged for a year still knows how to be a
+            microwave the second you plug it back in. Nobody installs software
+            into a microwave — those instructions were written in at the factory
+            and never leave.
+          </RealLife>
+        </div>
+      </div>
+    </GrowFrame>
   );
 }
 
@@ -1536,5 +1672,176 @@ export function MotherboardRealisticVisual() {
         </text>
       </svg>
     </VisualFrame>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * 8 — Memory workflow
+ *     What happens from the moment power arrives: the firmware wakes
+ *     the machine, storage hands the system over to RAM, and the CPU
+ *     works through it. Drawn as a stack read top to bottom, with a
+ *     highlight walking down it, so a class sees memory as a relay
+ *     rather than one box — and each stop names something real.
+ * ────────────────────────────────────────────────────────────── */
+
+// One stop on the journey, with an example students can picture.
+const MEMORY_FLOW = [
+  {
+    key: "start",
+    icon: "⏻",
+    title: "Computer starts",
+    detail: "Power reaches the board",
+    example: "You press the power button",
+    band: "bg-neutral-300",
+    ring: "border-neutral-400/40",
+    glow: "bg-neutral-300/15",
+    text: "text-neutral-100",
+    badge: "bg-neutral-300/20 text-neutral-200",
+  },
+  {
+    key: "rom",
+    icon: "🔒",
+    title: "ROM / Firmware",
+    detail: "Initial startup instructions",
+    example: "The BIOS / UEFI chip — called ROM by tradition, but really flash you can update. CMOS keeps its settings, its battery keeps the clock",
+    band: "bg-amber-400",
+    ring: "border-amber-400/40",
+    glow: "bg-amber-300/15",
+    text: "text-amber-200",
+    badge: "bg-amber-400/20 text-amber-200",
+  },
+  {
+    key: "ssd",
+    icon: "💾",
+    title: "Storage (SSD)",
+    detail: "Loads the operating system into RAM",
+    example: "Windows is copied across when you boot; Chrome follows when you open it — both still live on the SSD with the power off",
+    band: "bg-sky-400",
+    ring: "border-sky-400/40",
+    glow: "bg-sky-300/15",
+    text: "text-sky-200",
+    badge: "bg-sky-400/20 text-sky-200",
+  },
+  {
+    key: "ram",
+    icon: "⚡",
+    title: "RAM",
+    detail: "Holds active programs and working data",
+    example: "The tabs and the document open right now — unsaved work lives only here",
+    band: "bg-violet-400",
+    ring: "border-violet-400/40",
+    glow: "bg-violet-300/15",
+    text: "text-violet-200",
+    badge: "bg-violet-400/20 text-violet-200",
+  },
+  {
+    key: "cpu",
+    icon: "🧠",
+    title: "CPU",
+    detail: "Processes the instructions",
+    example: "A Ryzen or Core chip working through them, billions of times a second",
+    band: "bg-emerald-400",
+    ring: "border-emerald-400/40",
+    glow: "bg-emerald-300/15",
+    text: "text-emerald-200",
+    badge: "bg-emerald-400/20 text-emerald-200",
+  },
+];
+
+// Seconds the highlight spends on each stop, and so the length of one pass.
+const FLOW_STEP = 1.1;
+const FLOW_LOOP = MEMORY_FLOW.length * FLOW_STEP;
+
+export function MemoryWorkflowVisual() {
+  return (
+    // A stack this tall cannot sit in the usual 16:9 VisualFrame.
+    <GrowFrame>
+      <div className="flex flex-col gap-2">
+        <div className="text-center text-[10px] font-mono uppercase tracking-widest text-accent-bright">
+          Computer memory workflow
+        </div>
+
+        {MEMORY_FLOW.map((stop, i) => (
+          <div key={stop.key}>
+            {/* The stop */}
+            <div
+              className={`relative overflow-hidden rounded-xl border bg-white/[0.03] ${stop.ring}`}
+            >
+              {/* The colour band down the edge */}
+              <span className={`absolute inset-y-0 left-0 w-1 ${stop.band}`} />
+
+              {/* The highlight, walking down the stack one stop at a time */}
+              <motion.span
+                aria-hidden
+                className={`pointer-events-none absolute inset-0 ${stop.glow}`}
+                animate={{ opacity: [0, 1, 1, 0] }}
+                transition={{
+                  duration: FLOW_LOOP,
+                  times: [
+                    (i * FLOW_STEP) / FLOW_LOOP,
+                    (i * FLOW_STEP + 0.2) / FLOW_LOOP,
+                    (i * FLOW_STEP + 0.8) / FLOW_LOOP,
+                    (i * FLOW_STEP + 1.1) / FLOW_LOOP,
+                  ],
+                  repeat: Infinity,
+                  ease: "linear",
+                }}
+              />
+
+              <div className="relative flex items-start gap-3 py-2.5 pl-4 pr-3">
+                {/* Where this stop sits in the order */}
+                <span
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${stop.badge}`}
+                >
+                  {i + 1}
+                </span>
+                <span className="mt-0.5 shrink-0 text-base leading-none">{stop.icon}</span>
+
+                <div className="min-w-0">
+                  <div className={`text-[13.5px] font-bold leading-tight ${stop.text}`}>
+                    {stop.title}
+                  </div>
+                  <div className="mt-0.5 text-[12px] leading-snug text-neutral-300">
+                    {stop.detail}
+                  </div>
+                  {/* Something real to picture */}
+                  <div className="mt-1 text-[11.5px] leading-snug text-neutral-400">
+                    <span className="font-semibold text-neutral-300">Example: </span>
+                    {stop.example}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* The hand-off to the next stop */}
+            {i < MEMORY_FLOW.length - 1 && (
+              <motion.div
+                aria-hidden
+                className="py-0.5 pl-7 text-[14px] leading-none text-neutral-500"
+                animate={{ opacity: [0.25, 1, 0.25] }}
+                transition={{
+                  duration: FLOW_LOOP,
+                  times: [
+                    (i * FLOW_STEP + 0.6) / FLOW_LOOP,
+                    (i * FLOW_STEP + 0.9) / FLOW_LOOP,
+                    (i * FLOW_STEP + 1.2) / FLOW_LOOP,
+                  ],
+                  repeat: Infinity,
+                  ease: "linear",
+                }}
+              >
+                ↓
+              </motion.div>
+            )}
+          </div>
+        ))}
+
+        <div className="mt-1 text-center text-[11px] leading-snug text-neutral-400">
+          Each one hands the work to the next. Everything inside the CPU and in
+          RAM forgets when the power goes — only the SSD and the firmware chip
+          remember.
+        </div>
+      </div>
+    </GrowFrame>
   );
 }

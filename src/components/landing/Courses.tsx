@@ -5,11 +5,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  BarChart3,
-  BrainCircuit,
   Boxes,
   LayoutGrid,
-  Rocket,
   Rows3,
   Sparkle,
   type LucideIcon,
@@ -45,39 +42,6 @@ const COURSES: Course[] = [
     bullets: ["9 chapters", "Bilingual key terms (KH · EN)", "20-question quiz per chapter"],
     status: "Available",
     accent: "accent",
-  },
-  {
-    href: "/statistics",
-    icon: BarChart3,
-    label: "Statistics",
-    title: "Statistics with Cambodian data",
-    tagline:
-      "Descriptive stats, probability, sampling, hypothesis tests, correlation and regression — every example uses Cambodian rice, ABA, Angkor and market data.",
-    bullets: ["8 chapters", "Runnable Python exercises", "Boxplots, bell curves, CIs"],
-    status: "New",
-    accent: "emerald",
-  },
-  {
-    href: "/ml",
-    icon: BrainCircuit,
-    label: "Machine Learning",
-    title: "Machine Learning, Cambodia-flavoured",
-    tagline:
-      "From what ML is, to regression, classification, neural nets, LLMs and RAG — with worked examples on rice yields, moto prices and Khmer OCR.",
-    bullets: ["8 chapters", "scikit-learn, pandas, numpy", "Real-life visuals per lesson"],
-    status: "Available",
-    accent: "fuchsia",
-  },
-  {
-    href: "/rust",
-    icon: Rocket,
-    label: "Programming · Rust",
-    title: "Rust Programming",
-    tagline:
-      "Ownership, structs, enums, collections, traits and a real CLI project — every lesson pairs an animated visual with a runnable exercise.",
-    bullets: ["8 chapters", "Live code exercises", "Bilingual glossary + quiz"],
-    status: "Available",
-    accent: "orange",
   },
 ];
 
@@ -156,10 +120,10 @@ export function Courses() {
             IDIC Courses
           </p>
           <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            Learn IT, Stats, ML, and Rust — with Cambodian data.
+            Introduction to IT — from zero, with Cambodian examples.
           </h2>
           <p className="mt-5 text-pretty text-base leading-relaxed text-muted sm:text-lg">
-            Four structured courses, each with bilingual key terms, real-life visuals,
+            A structured course with bilingual key terms, real-life visuals,
             and end-of-chapter quizzes. Free, open, and taught with examples
             students can actually recognise.
           </p>

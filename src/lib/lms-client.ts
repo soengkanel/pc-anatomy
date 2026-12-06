@@ -6,11 +6,7 @@
 //   • POST a submission to /api/lms/submissions and return the receipt
 
 import { useEffect, useState } from "react";
-import type {
-  StudentIdentity,
-  SubmissionRequest,
-  SubmissionReceipt,
-} from "@/lib/lms";
+import type { StudentIdentity } from "@/lib/lms";
 
 /** React hook — current signed-in student (from the session cookie). */
 export function useStudentIdentity(): {
@@ -69,28 +65,4 @@ export async function authRequest(
   };
   if (!res.ok || !j.student) throw new Error(j.error || "Something went wrong. Try again.");
   return j.student;
-}
-
-/** POST a submission to the LMS API. Returns the receipt or throws. */
-export async function submitToLms(
-  body: SubmissionRequest,
-): Promise<SubmissionReceipt> {
-  const res = await fetch("/api/lms/submissions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const json = (await res.json().catch(() => ({}))) as {
-    error?: string;
-    submissionId?: string;
-    submittedAt?: string;
-  };
-  if (!res.ok || !json.submissionId || !json.submittedAt) {
-    throw new Error(json.error || "Submission failed. Please try again.");
-  }
-  return {
-    submissionId: json.submissionId,
-    submittedAt: json.submittedAt,
-    status: "submitted",
-  };
 }

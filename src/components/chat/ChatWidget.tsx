@@ -304,7 +304,12 @@ export function ChatWidget() {
 
   return (
     // Fixed launcher + window anchored to the bottom-right corner.
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    // The data attribute lets Teach Mode hide the widget during a lecture
+    // (see the [data-teaching] rule in globals.css).
+    <div
+      data-chat-widget
+      className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3"
+    >
       <AnimatePresence>
         {open && (
           <motion.div

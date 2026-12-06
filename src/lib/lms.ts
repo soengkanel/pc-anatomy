@@ -9,46 +9,6 @@ export type StudentIdentity = {
   classSection: string;
 };
 
-export type QuizAnswer = {
-  questionIndex: number;
-  selectedOption: number;
-};
-
-export type ChapterMeta = {
-  courseSlug: "it-intro" | "rust" | "ml";
-  chapterKey: string;      // e.g. "welcome-introduction", "rust-values", "ml-regression"
-  chapterNumber: string;   // "1".."9"
-  chapterTitle: string;    // human-readable
-};
-
-export type QuizSubmissionRequest = {
-  student: StudentIdentity;
-  chapter: ChapterMeta;
-  kind: "quiz";
-  answers: QuizAnswer[];
-  startedAt: string;       // ISO
-  timeSpentSeconds?: number;
-};
-
-export type HomeworkSubmissionRequest = {
-  student: StudentIdentity;
-  chapter: ChapterMeta;
-  kind: "homework";
-  codeContent: string;
-  codeLanguage?: string;   // default 'rust'
-  notes?: string;
-  startedAt?: string;
-  timeSpentSeconds?: number;
-};
-
-export type SubmissionRequest = QuizSubmissionRequest | HomeworkSubmissionRequest;
-
-export type SubmissionReceipt = {
-  submissionId: string;
-  submittedAt: string;
-  status: "submitted";
-};
-
 /** Validates a StudentIdentity — throws with a specific message on failure. */
 export function validateStudent(s: unknown): asserts s is StudentIdentity {
   if (!s || typeof s !== "object") throw new Error("Missing student info.");

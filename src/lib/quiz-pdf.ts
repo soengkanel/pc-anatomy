@@ -1,4 +1,4 @@
-// Turns a Lesson's quiz into a printable / fillable PDF exam paper using jsPDF.
+// Turns an exam (title + multiple-choice questions) into a printable / fillable PDF paper using jsPDF.
 // The generated PDF has:
 //  · A letterhead with the IDIC circular logo, institution name, and the
 //    auto-generated print date.
@@ -15,7 +15,14 @@ import {
   AcroFormTextField,
   jsPDF,
 } from "jspdf";
-import type { Lesson } from "@/lib/lecture-data";
+/** What the paper needs: no answer keys, so the browser never sees one. */
+export type Paper = {
+  title: string;
+  /** Short label for the header/footer, e.g. "Quiz" or "Exam". */
+  tag: string;
+  points: number;
+  questions: { q: string; options: string[] }[];
+};
 
 /* ─────────────────────────────────────────────────────────────────
  * Page + palette constants
@@ -41,7 +48,7 @@ const COLOR_ACCENT_SOFT = "#e6ecff";
  * Main entry
  * ────────────────────────────────────────────────────────────── */
 
-export async function buildQuizPdf(lesson: Lesson): Promise<jsPDF> {
+export async function buildQuizPdf(lesson: Paper): Promise<jsPDF> {
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
 
   const logoDataUrl = await loadLogoDataUrl().catch(() => null);
@@ -63,7 +70,7 @@ export async function buildQuizPdf(lesson: Lesson): Promise<jsPDF> {
  * Letterhead
  * ────────────────────────────────────────────────────────────── */
 
-function drawLetterhead(doc: jsPDF, lesson: Lesson, logo: string | null) {
+function drawLetterhead(doc: jsPDF, lesson: Paper, logo: string | null) {
   // Colored top accent band
   doc.setFillColor(COLOR_ACCENT);
   doc.rect(0, 0, PAGE_W, 5, "F");
@@ -118,7 +125,7 @@ function drawLetterhead(doc: jsPDF, lesson: Lesson, logo: string | null) {
   doc.setFont("helvetica", "normal");
   doc.setTextColor(COLOR_MUTED);
   doc.text(
-    `Chapter ${lesson.chapterNumber} · ${lesson.quiz.length} questions`,
+    `${lesson.tag} · ${lesson.questions.length} questions`,
     PAGE_W - MARGIN_X,
     MARGIN_TOP + 17,
     { align: "right" }
@@ -138,7 +145,7 @@ function drawLetterhead(doc: jsPDF, lesson: Lesson, logo: string | null) {
  * Chapter title band
  * ────────────────────────────────────────────────────────────── */
 
-function drawChapterTitle(doc: jsPDF, y: number, lesson: Lesson): number {
+function drawChapterTitle(doc: jsPDF, y: number, lesson: Paper): number {
   doc.setFillColor(COLOR_ACCENT_SOFT);
   doc.rect(MARGIN_X, y, PAGE_W - 2 * MARGIN_X, 14, "F");
   doc.setDrawColor(COLOR_ACCENT);
@@ -149,7 +156,7 @@ function drawChapterTitle(doc: jsPDF, y: number, lesson: Lesson): number {
   doc.setFontSize(13);
   doc.setTextColor(COLOR_ACCENT);
   doc.text(
-    `Chapter ${lesson.chapterNumber} — ${lesson.chapterTitle}`,
+    lesson.title,
     MARGIN_X + 4,
     y + 9
   );
@@ -158,14 +165,14 @@ function drawChapterTitle(doc: jsPDF, y: number, lesson: Lesson): number {
   doc.setFontSize(9);
   doc.setTextColor(COLOR_INK);
   doc.text(
-    `Total: ${lesson.quiz.length * 2} points`,
+    `Total: ${lesson.questions.length * lesson.points} points`,
     PAGE_W - MARGIN_X - 4,
     y + 6,
     { align: "right" }
   );
   doc.setTextColor(COLOR_MUTED);
   doc.text(
-    `${lesson.quiz.length} questions × 2 pts each`,
+    `${lesson.questions.length} questions × ${lesson.points} pts each`,
     PAGE_W - MARGIN_X - 4,
     y + 11,
     { align: "right" }
@@ -269,7 +276,7 @@ function drawLabel(doc: jsPDF, text: string, x: number, y: number) {
  * Instructions
  * ────────────────────────────────────────────────────────────── */
 
-function drawInstructions(doc: jsPDF, y: number, lesson: Lesson): number {
+function drawInstructions(doc: jsPDF, y: number, lesson: Paper): number {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.5);
   doc.setTextColor(COLOR_INK);
@@ -279,8 +286,8 @@ function drawInstructions(doc: jsPDF, y: number, lesson: Lesson): number {
   doc.setFontSize(8.5);
   doc.setTextColor(COLOR_MUTED);
   const lines = [
-    `• Answer all ${lesson.quiz.length} multiple-choice questions. Pick ONE option (A, B, C, or D) per question.`,
-    "• Each correct answer = 2 points. Wrong or blank = 0 points.",
+    `• Answer all ${lesson.questions.length} multiple-choice questions. Pick ONE option per question.`,
+    `• Each correct answer = ${lesson.points} point${lesson.points === 1 ? "" : "s"}. Wrong or blank = 0 points.`,
     "• You may fill this on paper, or tick the boxes in any PDF reader, save, and send back.",
   ];
   let ly = y + 4.5;
@@ -295,12 +302,12 @@ function drawInstructions(doc: jsPDF, y: number, lesson: Lesson): number {
  * Quiz body — 20 questions with interactive radio-button groups
  * ────────────────────────────────────────────────────────────── */
 
-function drawQuiz(doc: jsPDF, y: number, lesson: Lesson) {
-  const optLetter = ["A", "B", "C", "D"];
+function drawQuiz(doc: jsPDF, y: number, lesson: Paper) {
+  const optLetter = ["A", "B", "C", "D", "E", "F"];
   const contentW = PAGE_W - 2 * MARGIN_X;
   const bottomLimit = PAGE_H - MARGIN_BOTTOM - FOOTER_H;
 
-  lesson.quiz.forEach((q, i) => {
+  lesson.questions.forEach((q, i) => {
     const wrapped = doc.splitTextToSize(q.q, contentW - 12) as string[];
     const optionLines = q.options.map(
       (o) => doc.splitTextToSize(o, contentW - 22) as string[]
@@ -331,7 +338,7 @@ function drawQuiz(doc: jsPDF, y: number, lesson: Lesson) {
     doc.setDrawColor("#e0b040");
     doc.setFillColor("#fff5d6");
     doc.roundedRect(PAGE_W - MARGIN_X - 12, y - 3.4, 12, 4.4, 1, 1, "FD");
-    doc.text("2 pts", PAGE_W - MARGIN_X - 6, y - 0.4, { align: "center" });
+    doc.text(`${lesson.points} pts`, PAGE_W - MARGIN_X - 6, y - 0.4, { align: "center" });
 
     y += wrapped.length * 4.6 + 1;
 
@@ -375,7 +382,7 @@ function drawQuiz(doc: jsPDF, y: number, lesson: Lesson) {
   doc.setFontSize(10);
   doc.setTextColor(COLOR_INK);
   doc.text(
-    `Score:  ______  /  ${lesson.quiz.length * 2}`,
+    `Score:  ______  /  ${lesson.questions.length * lesson.points}`,
     MARGIN_X + 4,
     y + 14
   );
@@ -387,7 +394,7 @@ function drawQuiz(doc: jsPDF, y: number, lesson: Lesson) {
  * Per-page footer (added after all content so we know page count)
  * ────────────────────────────────────────────────────────────── */
 
-function applyPageChrome(doc: jsPDF, lesson: Lesson, logo: string | null) {
+function applyPageChrome(doc: jsPDF, lesson: Paper, logo: string | null) {
   const pageCount = doc.getNumberOfPages();
   const printed = formatDate(new Date());
 
@@ -435,7 +442,7 @@ function applyPageChrome(doc: jsPDF, lesson: Lesson, logo: string | null) {
     doc.setFontSize(7.5);
     doc.setTextColor(COLOR_MUTED);
     doc.text(
-      `Chapter ${lesson.chapterNumber} · ${lesson.chapterTitle} · Quiz`,
+      `${lesson.title} · ${lesson.tag}`,
       PAGE_W / 2,
       PAGE_H - MARGIN_BOTTOM + 6,
       { align: "center" }

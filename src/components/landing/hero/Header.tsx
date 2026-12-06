@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -16,7 +15,7 @@ const NAV_LINKS = [
   { label: "GitHub", href: "https://github.com/brickshow/pc-anatomy", external: true },
 ];
 
-// Header: the fixed top navigation bar with a logo, section links, and a
+// Header: the fixed top navigation bar with the brand name, section links, and a
 // hamburger menu for small screens.
 export function Header() {
   // True once the user has scrolled a little, to style the bar
@@ -47,11 +46,8 @@ export function Header() {
             : "border-white/10 bg-white/[0.04]"
         )}
       >
-        {/* Brand logo and name, linking back to the top of the page */}
-        <a href="#" className="flex items-center gap-2.5" aria-label="Computer Anatomy home">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5">
-            <Image src="/logo.png" alt="Computer Anatomy logo" width={28} height={28} className="rounded-md" />
-          </span>
+        {/* Brand name, linking back to the top of the page */}
+        <a href="#" className="flex items-center" aria-label="Computer Anatomy home">
           <span className="text-[14px] font-semibold tracking-tight text-white">
             Computer Anatomy
           </span>

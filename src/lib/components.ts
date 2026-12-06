@@ -46,16 +46,16 @@ export const COMPONENTS: ComponentInfo[] = [
     id: "pc-case",
     index: "01",
     name: "PC Case",
-    tagline: "The Complete System Chassis",
-    short: "The shell that houses, cools, and protects every internal component.",
+    tagline: "The Case That Holds It All",
+    short: "The box that holds, cools, and protects every part.",
     icon: "Box",
     overview: {
       description:
-        "The PC case (also called the system unit or chassis) is the structural home of the computer. Beyond looks, it provides mounting for every component, guided airflow, cable management, and protection from dust, static, and physical damage.",
+        "The case is the box that holds every part of the computer. It keeps them in place, lets air flow through to cool them, and protects them from dust and knocks.",
       realWorld:
-        "Chassis choice shapes the whole build: an airy mesh front feeds the fans, tempered glass shows off the interior, and drive bays determine how much storage you can install.",
+        "A mesh front lets the fans breathe. The case size decides how big a graphics card and how many drives will fit.",
       fact:
-        "Some enthusiast cases are designed with negative-pressure layouts and dedicated channels for motherboard cable routing to keep airflow entirely unobstructed.",
+        "Air should move one way only: cool air in at the front, hot air out at the back and top.",
     },
     specs: [
       { label: "Form Factor", value: "Mid-Tower" },
@@ -65,16 +65,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Drive Bays", value: "2× 3.5\" + 3× 2.5\"" },
     ],
     functions: [
-      "Mount the motherboard, PSU, drives, and fans.",
-      "Direct airflow from intake to exhaust.",
-      "Route and hide cables for clean, cool builds.",
-      "Protect components from dust, ESD, and damage.",
+      "Holds the motherboard, power supply, drives, and fans.",
+      "Guides cool air in and hot air out.",
+      "Hides cables so air can move freely.",
+      "Shields the parts from dust and damage.",
     ],
     issues: [
-      "Restrictive front panels suffocating intake fans.",
-      "Dust filters clogging and reducing airflow.",
-      "Standoff misalignment shorting the motherboard.",
-      "Insufficient clearance for oversized GPUs or coolers.",
+      "A closed front panel starves the fans of air.",
+      "Clogged dust filters block airflow.",
+      "A wrong screw mount can short the motherboard.",
+      "Big graphics cards or coolers don't fit.",
     ],
     whyWhen: {
       why:
@@ -97,15 +97,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "02",
     name: "CPU",
     tagline: "Central Processing Unit",
-    short: "The brain of the computer — executes instructions and coordinates every task.",
+    short: "The brain — runs the instructions behind every task.",
     icon: "Cpu",
     overview: {
       description:
-        "The Central Processing Unit is the silicon brain of the computer. It decodes and executes billions of instructions every second, from arithmetic to logic and memory access, orchestrating everything your operating system and applications ask it to do.",
+        "The CPU is the brain of the computer. It reads instructions and does the calculations that make everything else happen.",
       realWorld:
-        "Inside your laptop or phone, the CPU decides how smoothly your apps respond. When you press a key or open a browser tab, the CPU schedules the work, checks the data, and delegates rendering to the GPU — all within microseconds.",
+        "When you press a key or open an app, the CPU works out what happens next — in millionths of a second.",
       fact:
-        "A modern CPU contains more than 8 billion transistors packed into a chip smaller than a postage stamp. The first Intel 4004 from 1971 had just 2,300.",
+        "A modern CPU packs over 8 billion tiny switches onto a chip smaller than a stamp. The first one, in 1971, had 2,300.",
     },
     specs: [
       { label: "Socket", value: "LGA 1700 / AM5" },
@@ -115,16 +115,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Cache", value: "24 MB L3" },
     ],
     functions: [
-      "Fetch, decode, and execute instructions from RAM.",
-      "Perform arithmetic and logic operations (ALU).",
-      "Coordinate data flow between memory, storage, and peripherals.",
-      "Manage scheduling of tasks across cores and threads.",
+      "Runs the instructions that programs are made of.",
+      "Does the maths and logic behind every task.",
+      "Moves data between memory, storage, and devices.",
+      "Splits work across its cores to run many apps at once.",
     ],
     issues: [
-      "Overheating under sustained load without adequate cooling.",
-      "Bent pins or damaged socket contacts preventing boot.",
-      "Degraded or incorrectly applied thermal paste.",
-      "Silicon degradation from excessive overclocking voltages.",
+      "Gets too hot without a good cooler.",
+      "Bent socket pins stop the PC from starting.",
+      "Old, dried thermal paste traps heat.",
+      "Pushing it too hard for years wears the chip out.",
     ],
     whyWhen: {
       why:
@@ -146,16 +146,16 @@ export const COMPONENTS: ComponentInfo[] = [
     id: "motherboard",
     index: "03",
     name: "Motherboard",
-    tagline: "The Main System Board",
-    short: "The backbone that connects every component into one working computer.",
+    tagline: "The Board Everything Plugs Into",
+    short: "The board that connects every part into one computer.",
     icon: "CircuitBoard",
     overview: {
       description:
-        "The motherboard is the main printed circuit board that physically and electrically connects every component. Power, data, and signals all travel through its traces, slots, and headers, making it the nervous system of the PC.",
+        "The motherboard is the big board everything plugs into. Power and data travel through it, so it ties every part into one working computer.",
       realWorld:
-        "Choosing a motherboard determines which CPU, RAM, and storage you can install — its socket and chipset define your upgrade path. Builders match boards to cases so ports and standoffs line up.",
+        "It decides which CPU, memory, and drives you can use — so it also decides how far you can upgrade later.",
       fact:
-        "A motherboard can contain over a dozen layers of copper traces stacked like a sandwich, all engineered so signals arrive within picoseconds of each other.",
+        "A motherboard stacks ten or more layers of copper wiring, arranged so signals all arrive at the same moment.",
     },
     specs: [
       { label: "Form Factor", value: "ATX / mATX / ITX" },
@@ -165,16 +165,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Expansion Slots", value: "PCIe 5.0 ×16" },
     ],
     functions: [
-      "Distribute power from the PSU to every component.",
-      "Route data between CPU, RAM, GPU, and storage.",
-      "Host expansion slots, ports, and headers.",
-      "Report system status and manage power states via the BIOS.",
+      "Connects the CPU, memory, graphics card, and drives.",
+      "Shares power from the power supply to every part.",
+      "Holds the slots and ports you plug things into.",
+      "Starts the PC and checks the parts are working.",
     ],
     issues: [
-      "Failed BIOS updates leaving the board unable to boot.",
-      "Bent CPU socket pins or damaged traces.",
-      "Capacitor swelling or VRM overheating on budget boards.",
-      "Standoff shorts when the board is mounted incorrectly.",
+      "A failed firmware update stops it starting.",
+      "Bent pins in the CPU socket.",
+      "Swollen or burnt parts on cheap boards.",
+      "Mounted wrong, it can short out.",
     ],
     whyWhen: {
       why:
@@ -197,15 +197,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "04",
     name: "RAM",
     tagline: "Random Access Memory",
-    short: "High-speed working memory that holds data the CPU is actively using.",
+    short: "Fast short-term memory for whatever you're working on now.",
     icon: "MemoryStick",
     overview: {
       description:
-        "RAM is the computer's short-term working memory. It stores the data and instructions the CPU needs right now, trading capacity for speed so that the processor never has to wait for slower storage.",
+        "RAM is the computer's short-term memory. It holds whatever you are working on right now so the CPU can reach it instantly.",
       realWorld:
-        "When you edit a document, it lives in RAM until you save it to the SSD. More RAM lets you keep dozens of browser tabs and heavy applications open at once without slowdown.",
+        "The document you're typing lives in RAM until you save it. More RAM means more tabs and apps open at once without slowing down.",
       fact:
-        "RAM is volatile — everything stored in it vanishes the instant power is cut. That's why you can lose unsaved work on a sudden shutdown.",
+        "RAM forgets everything the moment power is cut — that's why unsaved work disappears in a blackout.",
     },
     specs: [
       { label: "Type", value: "DDR5" },
@@ -215,16 +215,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Channels", value: "Dual" },
     ],
     functions: [
-      "Hold active programs and data for instant CPU access.",
-      "Act as the high-speed staging area between CPU and storage.",
-      "Support multitasking by keeping many processes resident.",
-      "Provide memory for shared GPU access (shared VRAM setups).",
+      "Holds open apps and files for instant access.",
+      "Keeps the CPU fed so it never waits on storage.",
+      "Lets you run many programs at the same time.",
+      "Shares memory with built-in graphics.",
     ],
     issues: [
-      "Incorrectly seated modules causing no-post beeps.",
-      "Mixing incompatible speeds forcing slower operation.",
-      "Failing DIMMs producing random crashes and blue screens.",
-      "Dust or corrosion on the gold contacts.",
+      "Not pushed in fully, so the PC won't start.",
+      "Mixing different sticks makes them all run slower.",
+      "A faulty stick causes random crashes.",
+      "Dust or dirt on the gold contacts.",
     ],
     whyWhen: {
       why:
@@ -247,15 +247,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "05",
     name: "GPU",
     tagline: "Graphics Processing Unit",
-    short: "The parallel powerhouse that renders visuals and accelerates AI workloads.",
+    short: "Draws everything on screen, and powers video and AI work.",
     icon: "Layers",
     overview: {
       description:
-        "The Graphics Processing Unit is a massively parallel processor designed for graphics and compute. It renders frames for your display and accelerates workloads like machine learning and video encoding using thousands of small cores.",
+        "The graphics card draws everything you see on screen. It does thousands of small calculations at the same time, which also makes it good at video and AI work.",
       realWorld:
-        "Every image on your screen is computed by the GPU — from a 3D game at 240 fps to scrolling a webpage. Modern GPUs also power the AI features in apps and games through tensor and ray-tracing hardware.",
+        "Games, video editing, and AI tools all lean on the graphics card. For those jobs it matters more than the CPU.",
       fact:
-        "A flagship GPU can have over 16,000 cores and perform more than 80 trillion floating-point operations per second — roughly a million times a 1980s supercomputer.",
+        "A top graphics card has over 16,000 small processors working side by side. A CPU has about eight.",
     },
     specs: [
       { label: "VRAM", value: "16 GB" },
@@ -265,16 +265,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Power Draw", value: "320 W" },
     ],
     functions: [
-      "Render 3D scenes, UI, and video at high frame rates.",
-      "Offload parallel compute for AI and scientific workloads.",
-      "Encode and decode video streams with dedicated hardware.",
-      "Drive multiple displays simultaneously.",
+      "Draws games, video, and the desktop on screen.",
+      "Runs AI and other heavy parallel maths.",
+      "Speeds up video playback and exporting.",
+      "Drives several monitors at once.",
     ],
     issues: [
-      "Overheating from dried-out thermal pads on the heatsink.",
-      "GPU sag stressing the PCIe slot over time.",
-      "Power connector seating failures under high load.",
-      "Driver conflicts causing crashes or artifacts.",
+      "Overheats when dust blocks the fans.",
+      "Heavy cards sag and strain their slot.",
+      "A loose power cable causes sudden shutdowns.",
+      "Bad drivers cause crashes or strange visuals.",
     ],
     whyWhen: {
       why:
@@ -297,15 +297,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "06",
     name: "SSD",
     tagline: "2.5\" SATA Solid State Drive",
-    short: "Silent, lightning-fast storage with no moving parts, over a SATA link.",
+    short: "Fast, silent storage that plugs in like an old hard drive.",
     icon: "HardDrive",
     overview: {
       description:
-        "A Solid State Drive stores data on flash memory chips instead of spinning disks. With no moving parts, it delivers near-instant boot times, snappy application loading, and extreme durability against drops.",
+        "An SSD stores your files on memory chips instead of a spinning disc. Nothing moves inside, so it starts up and opens files almost instantly.",
       realWorld:
-        "The classic 2.5-inch SATA SSD is the go-to upgrade for laptops and older desktops — it drops into any drive bay and over the same cable as a hard drive while being dramatically faster and quieter.",
+        "The 2.5-inch SSD is the easiest upgrade for an older PC or laptop. It uses the same cable as a hard drive but feels far faster.",
       fact:
-        "A 2.5\" SATA SSD tops out at about 550 MB/s, roughly ten times faster than a spinning hard drive — yet still trails the fastest NVMe drives.",
+        "An SSD is about ten times faster than a spinning hard drive, and silent, because nothing inside it moves.",
     },
     specs: [
       { label: "Interface", value: "SATA III" },
@@ -315,16 +315,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Write Speed", value: "520 MB/s" },
     ],
     functions: [
-      "Persist the operating system, programs, and files.",
-      "Provide fast random access with no moving parts.",
-      "Dramatically speed up aging systems in a straight swap.",
-      "Operate silently and resist shock and vibration.",
+      "Keeps the system, apps, and files when the power is off.",
+      "Opens files and programs almost instantly.",
+      "Makes an old PC feel new in one swap.",
+      "Runs silently and survives bumps.",
     ],
     issues: [
-      "Firmware bugs causing drives to drop offline.",
-      "Trim not enabled, degrading write performance.",
-      "SATA bandwidth capping performance below NVMe.",
-      "NAND wear on heavily written budget drives.",
+      "Buggy firmware makes the drive disappear.",
+      "Slows down over time if upkeep is switched off.",
+      "The older cable caps how fast it can go.",
+      "Cheap drives wear out after heavy writing.",
     ],
     whyWhen: {
       why:
@@ -347,15 +347,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "07",
     name: "M.2 SSD",
     tagline: "NVMe Solid State Drive",
-    short: "A gumstick-sized NVMe drive that mounts directly onto the motherboard.",
+    short: "A tiny storage stick that screws onto the motherboard.",
     icon: "MemoryStick",
     overview: {
       description:
-        "The M.2 SSD is a slim, board-mounted solid state drive. It plugs straight into a slot on the motherboard and connects over PCIe lanes, bypassing SATA to reach multi-gigabyte-per-second speeds.",
+        "An M.2 SSD is a small stick of storage that screws straight onto the motherboard. No cables, and it is the fastest storage a normal PC can use.",
       realWorld:
-        "M.2 NVMe drives are why modern PCs boot in seconds and games load in the blink of an eye — no cables, no drive bays, just a tiny screw and the fastest consumer storage available.",
+        "This is why modern PCs start in seconds. It is the best home for the system and your biggest games.",
       fact:
-        "A top NVMe M.2 drive can read over 7 GB/s — fast enough to copy a full-length 4K movie in under a second.",
+        "A fast M.2 drive reads over 7 GB every second — a whole 4K movie in about a second.",
     },
     specs: [
       { label: "Interface", value: "PCIe 4.0 NVMe" },
@@ -365,16 +365,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Write Speed", value: "5,000 MB/s" },
     ],
     functions: [
-      "Host the operating system for near-instant boot.",
-      "Transfer data over dedicated PCIe lanes.",
-      "Provide extreme random and sequential throughput.",
-      "Mount flush on the board with a single screw.",
+      "Holds the system so the PC starts in seconds.",
+      "Loads big games and video projects fast.",
+      "Connects straight to the motherboard, no cables.",
+      "Sits flat on the board under one screw.",
     ],
     issues: [
-      "Overheating throttling on high-speed M.2 drives.",
-      "Slot and drive key mismatches (M vs B+M).",
-      "Bandwidth sharing with the GPU on some boards.",
-      "Firmware bugs causing drives to drop offline.",
+      "Slows itself down when it gets too hot.",
+      "The wrong type of stick won't fit the slot.",
+      "On some boards it shares speed with the graphics card.",
+      "Buggy firmware makes the drive disappear.",
     ],
     whyWhen: {
       why:
@@ -397,15 +397,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "08",
     name: "HDD",
     tagline: "Hard Disk Drive",
-    short: "High-capacity magnetic storage built from spinning platters.",
+    short: "Cheap, high-capacity storage on spinning discs.",
     icon: "Disc3",
     overview: {
       description:
-        "The Hard Disk Drive stores data magnetically on spinning platters, read by a tiny arm moving over the surface. It offers the lowest cost per gigabyte, making it ideal for archives and bulk storage.",
+        "A hard drive stores data on spinning magnetic discs. It is slower than an SSD, but far cheaper for large amounts of data.",
       realWorld:
-        "HDDs keep the world's archives alive — NAS boxes, surveillance recorders, and backup servers still rely on them for terabytes of cheap, dependable storage that SSDs would make prohibitively expensive.",
+        "Hard drives are for the things you keep but rarely open: movies, photo libraries, and backups.",
       fact:
-        "Platters spin at up to 7,200 RPM, and the read arm hovers mere nanometers above the surface — thinner than a single wavelength of light.",
+        "The discs spin 7,200 times a minute while the reading arm floats above them, closer than a speck of dust.",
     },
     specs: [
       { label: "Interface", value: "SATA III" },
@@ -415,16 +415,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Cache", value: "256 MB" },
     ],
     functions: [
-      "Store large amounts of data at low cost.",
-      "Persist files across power cycles.",
-      "Serve as backup and archival tiers in storage systems.",
-      "Buffer and batch writes for efficiency.",
+      "Stores huge amounts of data cheaply.",
+      "Keeps files when the power is off.",
+      "Holds backups and archives.",
+      "Works as a second drive beside an SSD.",
     ],
     issues: [
-      "Physical shock causing head crashes and data loss.",
-      "Mechanical wear from continuous spinning.",
-      "Bad sectors appearing as the platters age.",
-      "Vibration degrading performance in multi-drive setups.",
+      "A knock while it spins can destroy the discs.",
+      "Moving parts wear out over the years.",
+      "Damaged spots appear as the drive ages.",
+      "Vibration from other drives slows it down.",
     ],
     whyWhen: {
       why:
@@ -447,15 +447,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "09",
     name: "PSU",
     tagline: "Power Supply Unit",
-    short: "Converts wall power into clean, regulated DC for every component.",
+    short: "Turns wall power into the steady power the parts need.",
     icon: "Zap",
     overview: {
       description:
-        "The Power Supply Unit takes mains AC power and converts it into stable, low-voltage DC for the system. Its quality determines not just wattage, but how safely and quietly your entire PC runs.",
+        "The power supply turns the high voltage from the wall socket into the low, steady power that the parts inside need.",
       realWorld:
-        "A good PSU delivers consistent power under load spikes — critical when a GPU transitions from idle to full 3D load in milliseconds. Budget units fail under these transients and can take other parts with them.",
+        "A good one stays steady when a graphics card suddenly demands much more power. A cheap one can fail and take other parts with it.",
       fact:
-        "A high-end 80+ Titanium PSU is over 94% efficient, wasting less than 6 watts of heat for every 100 watts delivered.",
+        "A good power supply wastes under a tenth of the power it draws. A bad one turns far more of it into heat.",
     },
     specs: [
       { label: "Wattage", value: "850 W" },
@@ -465,16 +465,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Form Factor", value: "ATX" },
     ],
     functions: [
-      "Convert AC mains power to regulated DC voltages.",
-      "Protect components with OVP, OCP, and short-circuit safeguards.",
-      "Deliver clean, stable power during load transients.",
-      "Power devices when the PC is asleep or off (standby rail).",
+      "Converts wall power into the voltages parts need.",
+      "Cuts out to protect the parts if something goes wrong.",
+      "Holds power steady when demand jumps.",
+      "Keeps a trickle of power running while the PC is off.",
     ],
     issues: [
-      "Capacitor aging reducing delivered wattage over years.",
-      "Insufficient wattage causing random shutdowns under load.",
-      "Fan bearing noise and dust build-up restricting airflow.",
-      "Poor transient response on budget power supplies.",
+      "Delivers less power as it gets old.",
+      "Too weak, and the PC shuts off under load.",
+      "A noisy or dusty fan lets it overheat.",
+      "Cheap units can't handle sudden spikes in demand.",
     ],
     whyWhen: {
       why:
@@ -496,16 +496,16 @@ export const COMPONENTS: ComponentInfo[] = [
     id: "cpu-cooler",
     index: "10",
     name: "CPU Cooler",
-    tagline: "Thermal Management for the CPU",
-    short: "Keeps the processor in its safe operating window under any load.",
+    tagline: "Keeps the CPU Cool",
+    short: "Carries heat away so the CPU stays fast.",
     icon: "Fan",
     overview: {
       description:
-        "The CPU cooler removes the immense heat generated by the processor, transferring it from the silicon through a base plate and heat pipes into a heatsink, where fans push it out of the case.",
+        "The cooler carries heat away from the CPU. Metal pulls the heat out and a fan blows it into the case air.",
       realWorld:
-        "Air towers and liquid AIO coolers both let CPUs sustain boost clocks for hours of gaming. Without them, a modern chip would throttle within seconds — or shut down to protect itself.",
+        "Without a cooler, a modern CPU would slow itself right down within seconds to avoid damage.",
       fact:
-        "A CPU can generate over 250 W of heat — enough to boil water — and coolers move that energy through heat pipes using the same physics as a refrigerator.",
+        "A busy CPU gives off as much heat as a small kettle element — all from a chip the size of a stamp.",
     },
     specs: [
       { label: "Type", value: "Tower Air" },
@@ -515,16 +515,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Noise", value: "≤ 28 dBA" },
     ],
     functions: [
-      "Transfer heat from the CPU die to a large surface area.",
-      "Dissipate heat into the case airflow via fans.",
-      "Let the CPU sustain high clocks without throttling.",
-      "Keep temperatures safe for years of operation.",
+      "Pulls heat off the CPU.",
+      "Blows that heat into the case airflow.",
+      "Lets the CPU stay fast during long jobs.",
+      "Keeps temperatures safe for years.",
     ],
     issues: [
-      "Dried-out thermal paste cracking and losing conductivity.",
-      "Dust clogging fins and blocking airflow.",
-      "Pump failures on liquid coolers causing instant spikes.",
-      "Incorrect mounting pressure warping or overheating.",
+      "Dried thermal paste stops heat getting out.",
+      "Dust between the fins blocks airflow.",
+      "A dead water pump makes temperatures spike.",
+      "Fitted too loose or crooked, it cools badly.",
     ],
     whyWhen: {
       why:
@@ -546,16 +546,16 @@ export const COMPONENTS: ComponentInfo[] = [
     id: "case-fans",
     index: "11",
     name: "Case Fans",
-    tagline: "Airflow Management",
-    short: "Pull cool air in and push hot air out to regulate case temperature.",
+    tagline: "Airflow Through the Case",
+    short: "Pull cool air in and push hot air out.",
     icon: "Wind",
     overview: {
       description:
-        "Case fans establish airflow through the chassis — pulling cool air over components and exhausting heat. Balanced positive and negative pressure keeps dust out and temperatures in check.",
+        "Case fans move air through the computer: cool air in at the front, hot air out at the back and top.",
       realWorld:
-        "Modern cases use front intake fans feeding cool air straight to the CPU and GPU, with a rear or top exhaust completing the loop. Good airflow often matters more than an expensive cooler.",
+        "Good airflow often helps more than an expensive cooler, because every part breathes the same case air.",
       fact:
-        "A single 140 mm fan moves almost twice the air of a 120 mm fan at the same noise level, which is why large, slow fans are quieter.",
+        "A bigger fan moves more air at the same noise level, which is why large slow fans are the quiet choice.",
     },
     specs: [
       { label: "Size", value: "120 mm" },
@@ -565,16 +565,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Noise", value: "≤ 26 dBA" },
     ],
     functions: [
-      "Draw cool air into the chassis from the front.",
-      "Exhaust warm air from the rear and top.",
-      "Maintain pressure balance to deter dust.",
-      "Target airflow toward the CPU and GPU intakes.",
+      "Pull cool air into the case.",
+      "Push warm air out the back and top.",
+      "Keep slight pressure inside so less dust gets in.",
+      "Aim fresh air at the CPU and graphics card.",
     ],
     issues: [
-      "Bearing wear causing grinding or rattle noise.",
-      "Dust accumulation unbalancing fan blades.",
-      "Loose screws transferring vibration to the case.",
-      "Failing to connect to fan headers, leaving them silent.",
+      "Worn bearings start to rattle or grind.",
+      "Dust on the blades makes them wobble.",
+      "Loose screws pass buzzing into the case.",
+      "Not plugged in, so they never spin.",
     ],
     whyWhen: {
       why:
@@ -596,16 +596,16 @@ export const COMPONENTS: ComponentInfo[] = [
     id: "keyboard",
     index: "12",
     name: "Keyboard",
-    tagline: "Primary Input Device",
-    short: "The main way you type, command, and control your computer.",
+    tagline: "Typing and Commands",
+    short: "The main way you type and control the computer.",
     icon: "Keyboard",
     overview: {
       description:
-        "The keyboard is the primary text and command input device. Each key press closes a switch that the keyboard controller converts into a scancode, which the operating system translates into characters, shortcuts, and actions.",
+        "The keyboard is how you type and give commands. Every key press is turned into a letter or a shortcut by the computer.",
       realWorld:
-        "From writing documents to controlling games, the keyboard is where most computer work begins. Mechanical boards offer tactile feedback, while low-profile membranes keep laptops thin and quiet.",
+        "Most computer work starts here. Mechanical keyboards feel firm and clicky; flat membrane ones are quieter and thinner.",
       fact:
-        "A mechanical keyboard can register over 100 simultaneous key presses — known as full N-key rollover — which is why gamers and typists prefer them for speed and accuracy.",
+        "A good mechanical keyboard reads every key you hold at once, so fast typing never drops a letter.",
     },
     specs: [
       { label: "Layout", value: "Full / TKL / 75%" },
@@ -615,16 +615,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Key Count", value: "104" },
     ],
     functions: [
-      "Enter text and characters through key presses.",
-      "Trigger shortcuts and macros for speed.",
-      "Provide input for gaming and navigation.",
-      "Support accessibility features like sticky keys and remapping.",
+      "Types letters, numbers, and symbols.",
+      "Runs shortcuts that save time.",
+      "Controls movement in games.",
+      "Supports accessibility options like sticky keys.",
     ],
     issues: [
-      "Sticky or unresponsive switches from dust and debris.",
-      "Failed key switches on high-use letters.",
-      "Wireless input lag or dropped connections.",
-      "Liquid spills shorting the controller circuit.",
+      "Dust and crumbs make keys stick.",
+      "The most-used keys wear out first.",
+      "Wireless keyboards lag or drop out.",
+      "A spilled drink kills the electronics.",
     ],
     whyWhen: {
       why:
@@ -646,16 +646,16 @@ export const COMPONENTS: ComponentInfo[] = [
     id: "mouse",
     index: "13",
     name: "Mouse",
-    tagline: "Pointing & Cursor Control",
-    short: "The precision tool that moves your cursor and drives interactions.",
+    tagline: "Pointing and Clicking",
+    short: "Moves the cursor and handles your clicks.",
     icon: "MousePointer2",
     overview: {
       description:
-        "The mouse translates hand motion into cursor movement. An optical sensor captures surface movement thousands of times per second, while buttons and the scroll wheel trigger clicks, drags, and navigation.",
+        "The mouse turns hand movement into cursor movement. A light sensor underneath reads the surface thousands of times a second.",
       realWorld:
-        "The mouse is the natural way to point, select, and navigate. High-DPI sensors track tiny wrist movements for precise aim in games and pixel-level work in design tools.",
+        "A good sensor follows tiny wrist movements, which matters for aiming in games and detailed design work.",
       fact:
-        "Modern gaming mice report position at up to 8,000 times per second and can track speeds of 650 inches per second without losing accuracy.",
+        "A gaming mouse checks its position up to 8,000 times a second — far faster than your eye can follow.",
     },
     specs: [
       { label: "Sensor", value: "Optical" },
@@ -665,16 +665,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Weight", value: "58 g" },
     ],
     functions: [
-      "Move the cursor with optical tracking.",
-      "Select, click, and drag with primary and secondary buttons.",
-      "Scroll through pages and documents.",
-      "Switch sensitivity on the fly for precision tasks.",
+      "Moves the cursor around the screen.",
+      "Clicks, selects, and drags.",
+      "Scrolls through pages.",
+      "Switches to finer movement for precise work.",
     ],
     issues: [
-      "Dust on the sensor causing erratic cursor jumps.",
-      "Double-clicking from worn micro switches.",
-      "Worn skates dragging on the mousepad.",
-      "Wireless interference causing lag or disconnects.",
+      "Dust on the sensor makes the cursor jump.",
+      "Worn switches cause unwanted double-clicks.",
+      "Worn feet make it drag on the mat.",
+      "Wireless interference causes lag.",
     ],
     whyWhen: {
       why:
@@ -696,16 +696,16 @@ export const COMPONENTS: ComponentInfo[] = [
     id: "monitor",
     index: "14",
     name: "Monitor",
-    tagline: "Visual Output Display",
-    short: "The display that turns rendered frames into the images you see.",
+    tagline: "The Screen You Look At",
+    short: "The screen that shows what the computer draws.",
     icon: "Monitor",
     overview: {
       description:
-        "The monitor is the computer's visual output. The GPU renders a frame, the display panel refreshes millions of pixels in sync, and what you see is the final product of everything the system computes.",
+        "The monitor shows the result of everything the computer works out. The graphics card draws each picture and the screen redraws it many times a second.",
       realWorld:
-        "Refresh rate, resolution, and panel type define how smooth and sharp your experience is. A 144 Hz panel redraws twice as often as a standard 60 Hz screen, making motion feel dramatically smoother.",
+        "Size, sharpness, and how often it redraws decide how comfortable the PC feels. A 144 Hz screen redraws over twice as often as a basic one, so motion looks smoother.",
       fact:
-        "An 8K display contains roughly 33 million individually addressable pixels, each of which must update up to 144 times every second without visible tearing.",
+        "A 4K screen updates over 8 million dots up to 144 times a second, without you ever seeing it happen.",
     },
     specs: [
       { label: "Panel", value: "IPS" },
@@ -715,16 +715,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Ports", value: "HDMI 2.1 / DP 1.4 / USB-C" },
     ],
     functions: [
-      "Display the frames rendered by the GPU.",
-      "Present color-accurate images for design and media.",
-      "Support adaptive sync to eliminate tearing.",
-      "Act as a hub for USB and video connections.",
+      "Shows the picture the graphics card draws.",
+      "Displays true colour for photo and video work.",
+      "Matches the graphics card's pace so the image never tears.",
+      "Acts as a hub for USB and video cables.",
     ],
     issues: [
-      "Dead or stuck pixels from manufacturing defects.",
-      "Backlight bleed around the panel edges.",
-      "Input lag from heavy image processing.",
-      "Screen burn-in on OLED panels from static content.",
+      "Dead dots from manufacturing faults.",
+      "Light leaking around the panel edges.",
+      "Extra picture processing adds delay.",
+      "OLED screens can keep a faint ghost of still images.",
     ],
     whyWhen: {
       why:
@@ -747,15 +747,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "15",
     name: "UPS",
     tagline: "Uninterruptible Power Supply",
-    short: "Battery backup that keeps your PC alive through outages and power dips.",
+    short: "A battery that keeps the PC alive through power cuts.",
     icon: "BatteryCharging",
     overview: {
       description:
-        "An Uninterruptible Power Supply sits between your wall socket and your PC. Its battery constantly monitors the incoming mains and switches to battery power the instant the grid drops, giving you time to save work and shut down cleanly.",
+        "A UPS is a battery between the wall socket and your PC. When the power cuts out it takes over instantly, so you can save your work and shut down properly.",
       realWorld:
-        "A UPS also cleans the power feeding your hardware, clamping surges and filtering brownouts — the dirty power that silently stresses PSUs, boards, and drives. For anyone working on documents or running servers, it's the cheapest insurance in computing.",
+        "It also smooths out surges and dips — the rough power that slowly wears down power supplies and drives.",
       fact:
-        "A UPS can switch to battery in under 10 milliseconds — far faster than a PC would even notice, and the reason your screen never flickers during a blip.",
+        "A UPS switches to its battery in under a hundredth of a second, so the PC never notices the blackout.",
     },
     specs: [
       { label: "Capacity", value: "700 VA / 420 W" },
@@ -765,16 +765,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Surge Protection", value: "480 J" },
     ],
     functions: [
-      "Bridge power gaps so the PC never drops mid-write.",
-      "Clamp surges and filter noise from the mains.",
-      "Give time to save work and shut down safely.",
-      "Regulate voltage for equipment in unstable grids.",
+      "Keeps the PC running through a power cut.",
+      "Blocks surges and smooths rough power.",
+      "Gives you time to save and shut down safely.",
+      "Steadies the voltage where the grid is unreliable.",
     ],
     issues: [
-      "Aging batteries losing runtime over 2–3 years.",
-      "Rechargeable cells overheating if the vents are blocked.",
-      "UPS click-over failures during rapid power cycling.",
-      "Passive units letting brownouts through to the PSU.",
+      "Batteries hold less charge after a few years.",
+      "Blocked vents let the battery overheat.",
+      "Fails to switch over when the power flickers fast.",
+      "Basic models still let dips through.",
     ],
     whyWhen: {
       why:
@@ -797,15 +797,15 @@ export const COMPONENTS: ComponentInfo[] = [
     index: "16",
     name: "AVR",
     tagline: "Automatic Voltage Regulator",
-    short: "Smooths unstable mains voltage to protect your PC from dips and spikes.",
+    short: "Keeps the mains voltage steady to protect your PC.",
     icon: "Zap",
     overview: {
       description:
-        "An Automatic Voltage Regulator sits between the wall outlet and your PC, constantly monitoring the incoming mains. When voltage sags or surges, it corrects the supply in real time so your hardware always receives clean, stable power — no matter how rough the grid is.",
+        "An AVR sits between the wall socket and your PC and keeps the voltage steady. When the mains dips or spikes, it corrects it straight away.",
       realWorld:
-        "In areas with fluctuating power, an AVR is the first line of defense for a desktop. Brownouts and voltage spikes quietly stress PSUs, motherboards, and drives — an AVR smooths those swings so the PSU only ever has to handle well-behaved input.",
+        "Where the power is unreliable this is the first line of defence. Dips and spikes quietly damage power supplies and boards over time.",
       fact:
-        "Unlike a UPS, an AVR does not supply backup power — it only stabilizes voltage. It corrects over a typical range of ±25% and reacts within milliseconds, far faster than a human would notice a flicker.",
+        "An AVR does not store power like a UPS — it only steadies it. For a blackout you still need a battery.",
     },
     specs: [
       { label: "Input Voltage", value: "140 – 280 VAC" },
@@ -815,16 +815,16 @@ export const COMPONENTS: ComponentInfo[] = [
       { label: "Surge Protection", value: "Built-in" },
     ],
     functions: [
-      "Regulate incoming voltage during brownouts and surges.",
-      "Clamp voltage spikes before they reach your components.",
-      "Deliver stable power to the PSU under unstable grids.",
-      "Protect against polarity and phase irregularities.",
+      "Steadies the voltage when the mains dips or spikes.",
+      "Stops spikes before they reach your parts.",
+      "Feeds the power supply steady power.",
+      "Protects against faulty wiring.",
     ],
     issues: [
-      "Worn relays clicking repeatedly during voltage swings.",
-      "Overheating when operating at the edge of its range.",
-      "Output sag under high continuous load.",
-      "Worn contacts reducing surge protection over time.",
+      "Worn relays click over and over.",
+      "Overheats when pushed to its limit.",
+      "Voltage sags under a heavy, constant load.",
+      "Surge protection weakens with age.",
     ],
     whyWhen: {
       why:

@@ -10,7 +10,7 @@ export async function GET() {
   const s = await studentContext();
   if (!s) return err("Please sign in.", 401);
 
-  const [quizzes, homework, live] = await Promise.all([
+  const [quizzes, homework] = await Promise.all([
     db.query(
       `select s.chapter_key, max(s.chapter_title) as title, max(s.chapter_number) as num,
               c.slug as course, max(s.score)::int as best, max(s.max_score)::int as max,
@@ -28,14 +28,6 @@ export async function GET() {
         where s.student_id = $1 and s.kind = 'homework' order by s.submitted_at desc limit 50`,
       [s.sid],
     ),
-    db.query(
-      `select ls.title, ls.created_at, p.score,
-              (select count(*)+1 from live_players q where q.session_id = p.session_id and q.score > p.score)::int as rank,
-              (select count(*) from live_players q where q.session_id = p.session_id)::int as players
-         from live_players p join live_sessions ls on ls.id = p.session_id
-        where p.student_id = $1 order by ls.created_at desc limit 50`,
-      [s.sid],
-    ),
   ]);
-  return NextResponse.json({ quizzes: quizzes.rows, homework: homework.rows, live: live.rows });
+  return NextResponse.json({ quizzes: quizzes.rows, homework: homework.rows });
 }

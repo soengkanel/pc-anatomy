@@ -1007,3 +1007,14 @@ a[href*="get-a-license"] {
   display: none !important;
 }
 
+
+/* ============================================================
+ * Teach Mode
+ * While the Explore page is being presented to a class, the
+ * floating chat launcher is hidden: it sits in the same corner
+ * as the lesson's Next button and is a self-study feature, not
+ * something to project. Set by Explorer.tsx on <body>.
+ * ============================================================ */
+body[data-teaching="true"] [data-chat-widget] {
+  display: none !important;
+}

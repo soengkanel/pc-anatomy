@@ -1,7 +1,8 @@
-// The "Explore" page, shown at the /explore URL. It hosts the interactive 3D component explorer.
+// The teaching page, shown at the /explore URL. It presents the 3D component
+// models as a lecture: quick navigation across topics, the model, and slides.
 
 import type { Metadata } from "next";
-import { Explorer } from "@/components/explorer/Explorer";
+import { TeachPage } from "@/components/explorer/TeachPage";
 import { absoluteUrl } from "@/lib/site";
 
 // Next.js metadata for this page (tab title + search engine description).
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
   },
 };
 
-// The page component. It simply renders the Explorer UI.
+// The page component. It simply renders the teaching UI.
 export default function ExplorePage() {
-  return <Explorer />;
+  return <TeachPage />;
 }

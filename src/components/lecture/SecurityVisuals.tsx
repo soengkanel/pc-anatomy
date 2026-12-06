@@ -685,18 +685,154 @@ export function PhishingRealisticVisual() {
 }
 
 /* ═════════════════════════════════════════════════════════════════
- * 7.5 — Stuxnet: the perfect attack, as a 7-step kill-chain
+ * 7.5 — Real attacks, 2021 → 2025: six case cards students can name
  * ═════════════════════════════════════════════════════════════ */
 
-export function StuxnetRealisticVisual() {
+export function RecentHacksRealisticVisual() {
+  const cases = [
+    {
+      year: "2021",
+      icon: "🐘",
+      name: "PHP itself",
+      what: "A secret door hidden inside the PHP language.",
+      how: "Broke into PHP's own code server, added 2 lines.",
+      toll: "caught in hours · never shipped",
+      ring: "border-emerald-400/30",
+      tint: "bg-emerald-500/[0.07]",
+      label: "text-emerald-300",
+    },
+    {
+      year: "2022",
+      icon: "🌉",
+      name: "Binance Bridge",
+      what: "2 million BNB made out of thin air.",
+      how: "The proof checker never checked all the way down.",
+      toll: "$570M taken · $430M frozen",
+      ring: "border-amber-400/30",
+      tint: "bg-amber-500/[0.07]",
+      label: "text-amber-300",
+    },
+    {
+      year: "2023",
+      icon: "📂",
+      name: "MOVEit",
+      what: "One file-transfer app leaked the world's paperwork.",
+      how: "SQL injection — the same attack from the last slide.",
+      toll: "~2,700 companies · 96M people",
+      ring: "border-rose-400/30",
+      tint: "bg-rose-500/[0.07]",
+      label: "text-rose-300",
+    },
+    {
+      year: "2024",
+      icon: "🧅",
+      name: "xz · Linux",
+      what: "A helpful volunteer for 2 years, then a backdoor.",
+      how: "Earned maintainer trust, hid a door in SSH logins.",
+      toll: "found only because logins got 0.5s slower",
+      ring: "border-violet-400/30",
+      tint: "bg-violet-500/[0.07]",
+      label: "text-violet-300",
+    },
+    {
+      year: "2024",
+      icon: "🏥",
+      name: "Change Healthcare",
+      what: "US pharmacies could not fill prescriptions for weeks.",
+      how: "One remote login portal with no 2FA.",
+      toll: "192.7M people · $22M ransom paid",
+      ring: "border-rose-400/30",
+      tint: "bg-rose-500/[0.07]",
+      label: "text-rose-300",
+    },
+    {
+      year: "2025",
+      icon: "🪱",
+      name: "npm worm",
+      what: "A real worm — it copied itself, with no human help.",
+      how: "Stole developer keys, re-published their packages.",
+      toll: "~800 code packages infected",
+      ring: "border-fuchsia-400/30",
+      tint: "bg-fuchsia-500/[0.07]",
+      label: "text-fuchsia-300",
+    },
+  ];
+
+  return (
+    <VisualFrame>
+      <div className="flex h-full w-full flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-accent-bright">
+            Real attacks · 2021 → 2025 · how they actually got in
+          </div>
+          <div className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[9px] text-neutral-400">
+            not one of these broke the encryption
+          </div>
+        </div>
+
+        <div className="grid flex-1 grid-cols-3 gap-1.5">
+          {cases.map((c, i) => (
+            <motion.div
+              key={c.name}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.08 }}
+              className={`flex flex-col rounded-lg border ${c.ring} ${c.tint} p-1.5`}
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg leading-none">{c.icon}</span>
+                <span className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[8px] tracking-widest text-neutral-300">
+                  {c.year}
+                </span>
+                <span className={`text-[10.5px] font-bold ${c.label}`}>
+                  {c.name}
+                </span>
+              </div>
+
+              <div className="mt-1 text-[9px] font-semibold leading-tight text-white">
+                {c.what}
+              </div>
+
+              <div className="mt-auto space-y-0.5 pt-1">
+                <div className="flex gap-1 text-[8px] leading-tight">
+                  <span className="shrink-0 font-mono uppercase text-neutral-500">
+                    how
+                  </span>
+                  <span className="text-neutral-300">{c.how}</span>
+                </div>
+                <div className="flex gap-1 text-[8px] leading-tight">
+                  <span className="shrink-0 font-mono uppercase text-neutral-500">
+                    cost
+                  </span>
+                  <span className="text-neutral-400">{c.toll}</span>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="text-center text-[9.5px] italic text-neutral-400">
+          Every single one started with a{" "}
+          <span className="text-white">person, a password, or a patch</span> —
+          never with unbreakable maths.
+        </div>
+      </div>
+    </VisualFrame>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════
+ * 7.6 — Binance, Oct 2026: the biggest theft in history, in 6 steps
+ * ═════════════════════════════════════════════════════════════ */
+
+export function BinanceHackRealisticVisual() {
   const steps = [
-    { n: 1, icon: "🔌", title: "Hide in a USB", detail: "A worker plugs it in. The virus wakes up.", color: "text-amber-300", dot: "bg-amber-400" },
-    { n: 2, icon: "🪟", title: "Sneak into Windows", detail: "Uses 4 secret bugs nobody has fixed yet.", color: "text-rose-300", dot: "bg-rose-400" },
-    { n: 3, icon: "📜", title: "Fake ID", detail: "Signed with a stolen company badge.", color: "text-fuchsia-300", dot: "bg-fuchsia-400" },
-    { n: 4, icon: "🕸️", title: "Spread quietly", detail: "Jumps PC to PC. Only wakes up at the target.", color: "text-sky-300", dot: "bg-sky-400" },
-    { n: 5, icon: "🧠", title: "Find the machine", detail: "Looks for the chip that spins centrifuges.", color: "text-emerald-300", dot: "bg-emerald-400" },
-    { n: 6, icon: "🌀", title: "Spin too fast", detail: "Shakes the machines until they break.", color: "text-orange-300", dot: "bg-orange-400" },
-    { n: 7, icon: "🎭", title: "Lie to the screen", detail: "Workers see 'all normal' while machines break.", color: "text-violet-300", dot: "bg-violet-400" },
+    { n: 1, icon: "🕵️", title: "Watch quietly", detail: "Prepared at least 36 hours before the first move.", color: "text-sky-300", dot: "bg-sky-400" },
+    { n: 2, icon: "💻", title: "One laptop", detail: "An engineer's own computer gets taken over.", color: "text-amber-300", dot: "bg-amber-400" },
+    { n: 3, icon: "✍️", title: "Borrow the signature", detail: "Abuse the wallet's multi-signature setup.", color: "text-fuchsia-300", dot: "bg-fuchsia-400" },
+    { n: 4, icon: "🔥", title: "Open the hot wallet", detail: "The always-online wallet that pays withdrawals.", color: "text-rose-300", dot: "bg-rose-400" },
+    { n: 5, icon: "⏱️", title: "20 minutes", detail: "$6.36B leaves, across 10 blockchains at once.", color: "text-orange-300", dot: "bg-orange-400" },
+    { n: 6, icon: "🧊", title: "The freeze", detail: "Tether and Circle lock ~$3B. Binance covers the rest.", color: "text-emerald-300", dot: "bg-emerald-400" },
   ];
 
   return (
@@ -711,13 +847,13 @@ export function StuxnetRealisticVisual() {
               transition={{ duration: 1.1, repeat: Infinity }}
             />
             <div className="text-[10px] font-mono uppercase tracking-widest text-rose-200">
-              Case file · stuxnet.worm
+              Case file · binance · still developing
             </div>
           </div>
           <div className="flex gap-1.5 font-mono text-[9px]">
-            <span className="rounded bg-black/40 px-1.5 py-0.5 text-neutral-300">where: Iran nuclear factory</span>
-            <span className="rounded bg-black/40 px-1.5 py-0.5 text-neutral-300">when: 2010</span>
-            <span className="rounded bg-black/40 px-1.5 py-0.5 text-neutral-300">size: tiny · 500 KB</span>
+            <span className="rounded bg-black/40 px-1.5 py-0.5 text-neutral-300">where: world&rsquo;s biggest exchange</span>
+            <span className="rounded bg-black/40 px-1.5 py-0.5 text-neutral-300">when: 29 Oct 2026</span>
+            <span className="rounded bg-black/40 px-1.5 py-0.5 text-neutral-300">who: North Korea-linked crew</span>
           </div>
         </div>
 
@@ -731,10 +867,9 @@ export function StuxnetRealisticVisual() {
               transition={{ delay: i * 0.12 }}
               className="relative flex flex-1 flex-col rounded-lg border border-white/10 bg-black/40 p-1.5"
             >
-              {/* Phase pill */}
               <div className="mb-1 flex items-center justify-between">
                 <div className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-widest text-neutral-400">
-                  phase {s.n}
+                  step {s.n}
                 </div>
                 <motion.div
                   className={`h-1.5 w-1.5 rounded-full ${s.dot}`}
@@ -749,7 +884,6 @@ export function StuxnetRealisticVisual() {
                 {s.detail}
               </div>
 
-              {/* Arrow to next card */}
               {i < steps.length - 1 && (
                 <motion.div
                   className="pointer-events-none absolute -right-2 top-1/2 z-10 -translate-y-1/2 text-xs text-rose-300"
@@ -766,10 +900,10 @@ export function StuxnetRealisticVisual() {
         {/* Bottom result readout */}
         <div className="grid grid-cols-4 gap-1.5">
           {[
-            { k: "machines broken", v: "~1,000", color: "text-rose-300" },
-            { k: "set Iran back by", v: "2+ years", color: "text-amber-300" },
-            { k: "secret bugs used", v: "4", color: "text-fuchsia-300" },
-            { k: "hidden for", v: "17 months", color: "text-violet-300" },
+            { k: "stolen", v: "$6.36B", color: "text-rose-300" },
+            { k: "time taken", v: "~20 min", color: "text-orange-300" },
+            { k: "frozen back", v: "~$3B", color: "text-emerald-300" },
+            { k: "blockchains hit", v: "10", color: "text-sky-300" },
           ].map((m) => (
             <div key={m.k} className="rounded-md border border-white/10 bg-black/50 px-2 py-1">
               <div className="text-[8px] uppercase tracking-widest text-neutral-500">
@@ -783,7 +917,9 @@ export function StuxnetRealisticVisual() {
         </div>
 
         <div className="text-center text-[9.5px] italic text-neutral-400">
-          First virus in history to break <span className="text-white">real machines</span> — not just computers.
+          Nobody cracked any code. They took over{" "}
+          <span className="text-white">one person&rsquo;s laptop</span> — and
+          the money followed the signature.
         </div>
       </div>
     </VisualFrame>

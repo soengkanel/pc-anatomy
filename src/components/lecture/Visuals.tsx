@@ -30,6 +30,27 @@ export function VisualFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * The same look as VisualFrame, but free to grow. For visuals that are a
+ * list or a stack of text, where a fixed 16:9 box would crush them.
+ */
+export function GrowFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0d1220] via-[#0a1428] to-[#0b0f17]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            "radial-gradient(600px 400px at 30% 20%, rgba(77,141,255,0.18), transparent 60%)," +
+            "radial-gradient(500px 350px at 80% 80%, rgba(125,211,252,0.14), transparent 60%)",
+        }}
+      />
+      <div className="relative z-10 p-4 sm:p-5">{children}</div>
+    </div>
+  );
+}
+
 /* ═════════════════════════════════════════════════════════════════
  *  HARDWARE
  * ═════════════════════════════════════════════════════════════ */

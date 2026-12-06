@@ -3,13 +3,12 @@
 // This file is a client component (runs in the browser).
 // These components provide the tabbed info view in the DetailPanel:
 // a TabBar with the tab selector plus TabContent that renders the
-// Overview / Functions / Common Issues sections for a component.
+// Overview / What It Does / Problems sections for a component.
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   CheckCircle2,
   CircleDot,
-  Info,
   Lightbulb,
   TriangleAlert,
 } from "lucide-react";
@@ -20,8 +19,8 @@ import { cn } from "@/lib/utils";
 // Definitions of the available tabs: id and displayed label.
 export const TAB_DEFS: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
-  { id: "functions", label: "Functions" },
-  { id: "issues", label: "Common Issues" },
+  { id: "functions", label: "What It Does" },
+  { id: "issues", label: "Problems" },
 ];
 
 // Horizontal selector row showing the tab buttons.
@@ -99,7 +98,7 @@ function OverviewTab({ component }: { component: ComponentInfo }) {
       <p className="text-[13.5px] leading-relaxed text-muted">{component.overview.description}</p>
 
       <div>
-        <SectionTitle>Real-World Usage</SectionTitle>
+        <SectionTitle>In Real Life</SectionTitle>
         <p className="text-[13px] leading-relaxed text-foreground/90">
           {component.overview.realWorld}
         </p>
@@ -110,7 +109,7 @@ function OverviewTab({ component }: { component: ComponentInfo }) {
         <div className="mb-1.5 flex items-center gap-2">
           <Lightbulb className="h-3.5 w-3.5 text-accent" strokeWidth={1.8} />
           <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">
-            Interesting Fact
+            Good to Know
           </span>
         </div>
         <p className="text-[12.5px] leading-relaxed text-foreground/85">
@@ -121,13 +120,13 @@ function OverviewTab({ component }: { component: ComponentInfo }) {
   );
 }
 
-// Functions tab: list the component's responsibilities in checklist form.
+// What It Does tab: the component's main jobs as a short checklist.
 function FunctionsTab({ component }: { component: ComponentInfo }) {
   return (
     <div className="space-y-2.5">
       <SectionTitle>
         <CircleDot className="h-3 w-3" />
-        Responsibilities Inside a Computer
+        Its Main Jobs
       </SectionTitle>
       {component.functions.map((fn) => (
         <div
@@ -138,15 +137,11 @@ function FunctionsTab({ component }: { component: ComponentInfo }) {
           <span className="text-[13px] leading-relaxed text-foreground/90">{fn}</span>
         </div>
       ))}
-      <p className="pt-2 text-[11.5px] text-muted-2">
-        Works alongside every other part — the motherboard routes its signals, RAM feeds
-        it data, and the PSU keeps it powered.
-      </p>
     </div>
   );
 }
 
-// Common issues tab: list failure modes plus a closing maintenance note.
+// Problems tab: the short list of what usually goes wrong.
 function IssuesTab({ component }: { component: ComponentInfo }) {
   return (
     <div className="space-y-2.5">
@@ -163,14 +158,6 @@ function IssuesTab({ component }: { component: ComponentInfo }) {
           <span className="text-[13px] leading-relaxed text-foreground/90">{issue}</span>
         </div>
       ))}
-      {/* Closing information note. */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-line-strong bg-surface-2 px-4 py-3">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-2" strokeWidth={1.8} />
-        <p className="text-[11.5px] leading-relaxed text-muted">
-          Understanding these failure modes helps you diagnose, maintain, and upgrade
-          hardware with confidence.
-        </p>
-      </div>
     </div>
   );
 }

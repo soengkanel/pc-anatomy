@@ -6,18 +6,16 @@ import Link from "next/link";
 import { BookOpen, Loader2 } from "lucide-react";
 import { StudentIdentityForm } from "@/components/lms/StudentIdentityForm";
 import { useStudentIdentity } from "@/lib/lms-client";
-import { LiveJoin, Card } from "@/components/live/StudentLive";
-import { LeaderboardView } from "@/components/live/LeaderboardPage";
 import { PortalShell, hashTab } from "./PortalShell";
+import { StudentExams } from "./exams/StudentExams";
 
 const TABS = [
   { id: "home", label: "My results" },
+  { id: "exams", label: "Quizzes & exams" },
   { id: "courses", label: "Courses" },
-  { id: "live", label: "Join live quiz" },
-  { id: "leaderboard", label: "Leaderboard" },
 ];
 
-export function StudentPortal({ initialTab = "home", initialCode }: { initialTab?: string; initialCode?: string }) {
+export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) {
   const router = useRouter();
   const { student, loading, viewAs, save, clear } = useStudentIdentity();
   const signOut = async () => {
@@ -36,9 +34,9 @@ export function StudentPortal({ initialTab = "home", initialCode }: { initialTab
   const [tab, setTab] = useState(initialTab);
 
   useEffect(() => {
-    const t = setTimeout(() => setTab((cur) => (initialCode ? "live" : hashTab(TABS.map((x) => x.id), cur))), 0);
+    const t = setTimeout(() => setTab((cur) => hashTab(TABS.map((x) => x.id), cur)), 0);
     return () => clearTimeout(t);
-  }, [initialCode]);
+  }, []);
 
   const go = (id: string) => {
     setTab(id);
@@ -59,8 +57,7 @@ export function StudentPortal({ initialTab = "home", initialCode }: { initialTab
         <Card>
           <h1 className="text-lg font-bold text-white">Welcome, student 👋</h1>
           <p className="mb-4 mt-1 text-[13px] text-neutral-400">
-            Register once with your Student ID and a PIN, then sign in any time to see your scores
-            and join live quizzes.
+            Register once with your Student ID and a PIN, then sign in any time to see your scores.
           </p>
           <StudentIdentityForm onSaved={save} />
         </Card>
@@ -79,20 +76,8 @@ export function StudentPortal({ initialTab = "home", initialCode }: { initialTab
       signOutLabel={viewAs ? "Exit view" : "Sign out"}
     >
       {tab === "home" && <Results name={student.firstName} />}
+      {tab === "exams" && <StudentExams />}
       {tab === "courses" && <CourseList />}
-      {tab === "live" &&
-        (viewAs ? (
-          <Card>
-            <h2 className="text-[15px] font-semibold text-white">Live quizzes</h2>
-            <p className="mt-1 text-[13px] text-neutral-400">
-              Joining and answering are turned off in view-only mode, so you can&rsquo;t take part in this
-              student&rsquo;s name.
-            </p>
-          </Card>
-        ) : (
-          <LiveJoin initialCode={initialCode} />
-        ))}
-      {tab === "leaderboard" && <LeaderboardView />}
     </PortalShell>
   );
 }
@@ -100,7 +85,6 @@ export function StudentPortal({ initialTab = "home", initialCode }: { initialTab
 type Results = {
   quizzes: { chapter_key: string; title: string; num: string; course: string; best: number; max: number; attempts: number; last: string }[];
   homework: { id: string; title: string; course: string; submitted_at: string; status: string; teacher_score: number | null; teacher_notes: string | null }[];
-  live: { title: string; created_at: string; score: number; rank: number; players: number }[];
 };
 
 function Results({ name }: { name: string }) {
@@ -126,15 +110,13 @@ function Results({ name }: { name: string }) {
 
   const pts = data.quizzes.reduce((a, q) => a + q.best, 0);
   const max = data.quizzes.reduce((a, q) => a + q.max, 0);
-  const livePts = data.live.reduce((a, l) => a + l.score, 0);
 
   return (
     <>
       <h1 className="text-xl font-bold text-white">Hi {name}!</h1>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <Stat label="Quiz points" value={`${pts}`} sub={max ? `of ${max}` : "—"} />
         <Stat label="Quizzes done" value={`${data.quizzes.length}`} />
-        <Stat label="Live points" value={`${livePts}`} sub={`${data.live.length} games`} />
       </div>
 
       <Section title="Chapter quizzes">
@@ -163,12 +145,6 @@ function Results({ name }: { name: string }) {
         {data.homework.length === 0 && <Empty>No homework submitted yet.</Empty>}
       </Section>
 
-      <Section title="Live games">
-        {data.live.map((l, i) => (
-          <Row key={i} left={l.title} sub={new Date(l.created_at).toLocaleDateString()} right={`${l.score} pts · #${l.rank}/${l.players}`} />
-        ))}
-        {data.live.length === 0 && <Empty>You haven&rsquo;t played a live quiz yet.</Empty>}
-      </Section>
     </>
   );
 }
@@ -251,4 +227,8 @@ function CourseList() {
       </div>
     </>
   );
+}
+
+function Card({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">{children}</div>;
 }

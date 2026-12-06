@@ -141,9 +141,18 @@ const HARDWARE: ChapterDeck = {
     "RAM — short-term memory",
     "Cache & ROM",
     "CMOS & BIOS — the wake-up program",
+    "Memory workflow — ROM to SSD to RAM to CPU",
     "Motherboard — how it all connects",
   ],
-  visualIds: ["processor", "storage", "ram", "cache-rom", "cmos-bios", "motherboard"],
+  visualIds: [
+    "processor",
+    "storage",
+    "ram",
+    "cache-rom",
+    "cmos-bios",
+    "memory-workflow",
+    "motherboard",
+  ],
   flowSteps: [
     "BIOS wakes the machine",
     "CPU starts thinking",
@@ -623,6 +632,8 @@ const SECURITY: ChapterDeck = {
     "Malware and DoS attacks",
     "Common attacks and their defenses",
     "Phishing — spot the red flags",
+    "Real hacks, 2021 → 2025",
+    "Case study: the $6.3B Binance heist (Oct 2026)",
     "Layered defenses",
   ],
   visualIds: [
@@ -633,6 +644,8 @@ const SECURITY: ChapterDeck = {
     "dos",
     "common-attacks",
     "phishing-vishing",
+    "recent-hacks",
+    "binance-hack",
     "defenses",
   ],
   flowSteps: [
@@ -643,6 +656,8 @@ const SECURITY: ChapterDeck = {
     "Learn DoS / DDoS attacks",
     "Memorise common attack fixes",
     "Spot phishing red flags",
+    "Study real hacks 2021-25",
+    "Unpack the $6.3B Binance heist",
     "Layer many defenses",
   ],
   subtopics: [
@@ -725,6 +740,33 @@ const SECURITY: ChapterDeck = {
         "The 'ABA account verification' SMS is almost always a scam. Real banks never text you links. Teach your parents this — they'll thank you.",
     },
     {
+      title: "Real Hacks, 2021 → 2025",
+      caption: "Six attacks from the last five years — and the door each one walked through.",
+      bullets: [
+        "2021 PHP — a backdoor added to the language's own code server; code review caught it in hours.",
+        "2022 Binance Bridge — a proof-checking bug minted 2 million BNB ($570M) out of nothing.",
+        "2023 MOVEit — SQL injection in one file-transfer app exposed ~2,700 companies and 96M people.",
+        "2024 xz — a 'volunteer' spent 2 years earning trust, then hid an SSH backdoor in Linux.",
+        "2024 Change Healthcare — one remote portal with no 2FA; 192.7M people, $22M ransom paid.",
+        "2025 npm worm — stole developer keys and re-published ~800 packages by itself.",
+      ],
+      whyItMatters:
+        "Not one of these broke the encryption. They got in through a person, a password, or a missing patch — which means the fix is in your habits, not in buying a bigger firewall.",
+    },
+    {
+      title: "Case Study: Binance, 29 Oct 2026",
+      caption: "About $6.36 billion gone in ~20 minutes — the largest theft in history.",
+      bullets: [
+        "Binance says it started with one software engineer's laptop being taken over.",
+        "The attackers abused the wallet's multi-signature setup, so the hot wallet signed their transfers as normal work.",
+        "$6.36B left across ten blockchains in roughly twenty minutes; one transfer alone was over $2.5B.",
+        "Because the ledger is public, Tether and Circle froze about $3B within hours.",
+        "Binance halted withdrawals, said it would absorb the loss, and investigators linked it to a North Korea-backed crew.",
+      ],
+      whyItMatters:
+        "The biggest heist ever recorded did not beat any maths — it beat one human's computer. That is also why your own laptop hygiene is a security control, not a chore. Figures as of 1 November 2026 and still changing.",
+    },
+    {
       title: "Defenses in Depth",
       caption: "No single wall stops everything — layer many small defenses.",
       bullets: [
@@ -740,7 +782,7 @@ const SECURITY: ChapterDeck = {
     headline: "Security is a habit, not a product",
     body: "One weekly check — passwords, backups, updates — protects more than any single tool ever will.",
     bullets: [
-      "Turn on 2FA for your ABA or Wing account this week.",
+      "Turn on 2FA for your ABA or Wing account this week — one missing 2FA prompt cost Change Healthcare 192.7M records.",
       "Next chapter — the AI systems that are now part of security too.",
     ],
     charge:

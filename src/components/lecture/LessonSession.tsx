@@ -15,9 +15,23 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Lock, Pencil, Play, RotateCcw, Square, Volume2, VolumeX } from "lucide-react";
+import {
+  Boxes,
+  CalendarDays,
+  Lock,
+  Pencil,
+  Play,
+  RotateCcw,
+  Square,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FontSizeControl } from "@/components/lecture/FontSizeControl";
+import { ThemeToggle } from "@/components/lecture/ThemeToggle";
+import { LaserToggle } from "@/components/lecture/LaserPointer";
 
 /* ─────────────────────────────────────────────────────────────────
  * Context
@@ -194,6 +208,8 @@ function ClockBar({
 }) {
   const [now, setNow] = useState<Date | null>(null);
   const [mounted, setMounted] = useState(false);
+  // Which course page this bar is sitting on; some tools only belong on one.
+  const pathname = usePathname();
 
   // Update the wall clock every second, and flip a `mounted` flag on the same
   // tick. Everything the clock bar renders depends on time or interactive
@@ -380,6 +396,44 @@ function ClockBar({
             <Pencil className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Whiteboard</span>
           </Link>
+
+          {/* The 3D explorer and the class timetable. Both belong to the IT
+              course specifically — the Rust and Statistics pages share this
+              bar, but neither its hardware models nor its schedule. */}
+          {(pathname === "/lecture" || pathname.endsWith("/courses/it-intro")) && (
+            <>
+              {/* Opens in its own tab, like the whiteboard — the lecture
+                  keeps its scroll position and the running session clock. */}
+              <Link
+                href="/explore"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[12px] font-medium text-neutral-300 transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-bright"
+                aria-label="Explore the hardware in 3D, opens in a new tab"
+                title="Explore the hardware in 3D (new tab)"
+              >
+                <Boxes className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">3D</span>
+              </Link>
+              <Link
+                href="/timetable"
+                className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[12px] font-medium text-neutral-300 transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-bright"
+                aria-label="Class timetable"
+                title="Class timetable"
+              >
+                <CalendarDays className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Timetable</span>
+              </Link>
+            </>
+          )}
+
+          {/* Text size and light / dark switch. These live here rather than
+              in each course sidebar so they're reachable from every page
+              without opening a menu — on phones the sidebar is a drawer. */}
+          <FontSizeControl className="ml-1 h-8" />
+          {/* The teaching laser, right beside the other presenting controls. */}
+          <LaserToggle className="ml-1" />
+          <ThemeToggle className="h-8 rounded-full border-white/15 bg-white/[0.04] px-2.5" />
         </div>
       </div>
       )}

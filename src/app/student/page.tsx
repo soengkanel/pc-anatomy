@@ -1,4 +1,4 @@
-// Route: /student — the student portal (results, live quiz, leaderboard).
+// Route: /student — the student portal (results and courses).
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { StudentPortal } from "@/components/portal/StudentPortal";

@@ -25,15 +25,14 @@ export const MOUSE_PARTS: MousePart[] = [
     view: [-0.55, 0.35, 1.0],
     title: "Left Button",
     description:
-      "The primary left button is the mouse's main trigger — the one you click for almost every interaction. Under it, a micro switch closes an electrical contact that registers each press and releases with a satisfying click.",
+      "The left button is the one you click for almost everything. A tiny switch underneath registers each press.",
     function:
-      "Sends the primary click signal to the computer, driving selections, drags, and most interface actions.",
+      "Sends the main click: selecting, dragging, and most actions.",
     importance:
-      "It is the most-clicked input in computing — its switch durability (often rated in millions of clicks) determines how long a mouse lasts.",
+      "It is the most-pressed button in computing, so its switch decides how long the mouse lasts.",
     facts: [
-      "Most mice use Omron-style micro switches rated for 50–80 million clicks.",
-      "Double-clicking or missed clicks happen when switch contacts wear out or bounce.",
-      "Some gaming mice add adjustable actuation force to make clicks lighter or heavier.",
+      "The switches are rated for 50 to 80 million clicks.",
+      "When they wear out you start getting double-clicks you didn't ask for.",
     ],
   },
   {
@@ -44,15 +43,14 @@ export const MOUSE_PARTS: MousePart[] = [
     view: [0.55, 0.35, 1.0],
     title: "Right Button",
     description:
-      "The right button opens context menus and secondary actions. It uses the same micro-switch design as the left button, just wired to a different signal that the operating system maps to secondary functionality.",
+      "The right button opens menus and extra options. It uses the same kind of switch as the left one.",
     function:
-      "Triggers context menus, secondary actions, and app-specific shortcuts through the right-click signal.",
+      "Opens context menus and secondary actions.",
     importance:
-      "Right-click is central to everyday workflows — right-clicking is how you copy, paste, inspect, and manage nearly everything on a desktop.",
+      "Right-clicking is how you copy, paste, and manage almost anything.",
     facts: [
-      "Right-clicking originally shipped with the first Apple mouse in 2005.",
-      "On many mice the right button is mirrored in shape but otherwise identical to the left.",
-      "Trackpad gestures can emulate right-click, but a physical button remains faster for many users.",
+      "Its shape mirrors the left button, but the parts inside are the same.",
+      "A touchpad can copy the gesture, but the button is faster.",
     ],
   },
   {
@@ -63,15 +61,14 @@ export const MOUSE_PARTS: MousePart[] = [
     view: [0, 0.45, 1.0],
     title: "Scroll Wheel",
     description:
-      "The scroll wheel sits between the two main buttons. Its notched rotation sends scrolling pulses as you roll it, and the wheel itself is also a middle button — clicking it opens auto-scroll or middle-click functions.",
+      "The wheel sits between the two buttons. Rolling it scrolls the page, and pressing it acts as a third button.",
     function:
-      "Scrolls pages and documents smoothly, and acts as a third clickable button for middle-click actions.",
+      "Scrolls pages, and clicks as a middle button.",
     importance:
-      "The wheel is how you navigate long pages and timelines without moving the cursor — worn-out wheels make scrolling erratic or jumpy.",
+      "It is how you move down a long page without moving the cursor.",
     facts: [
-      "Magnetic and free-spinning scroll wheels can let you fling through 100 pages in a single spin.",
-      "The notches are created by a detent wheel or, on premium mice, a magnetic encoder.",
-      "Clicking the wheel often opens links in new tabs or enables panning in apps.",
+      "Free-spinning wheels can fly through a hundred pages in one flick.",
+      "Clicking the wheel usually opens a link in a new tab.",
     ],
   },
   {
@@ -82,15 +79,14 @@ export const MOUSE_PARTS: MousePart[] = [
     view: [0, 0.9, 0.6],
     title: "DPI Button",
     description:
-      "The DPI button sits just behind the scroll wheel. It cycles the sensor's sensitivity — dots per inch — letting you switch cursor speed on the fly for tasks like precise aiming or fast sweeping.",
+      "This button, just behind the wheel, changes how far the cursor moves for the same hand movement.",
     function:
-      "Adjusts the mouse sensor's resolution to change how far the cursor moves per inch of physical movement.",
+      "Switches the mouse between finer, slower movement and faster, broader movement.",
     importance:
-      "Being able to change DPI mid-session is essential for competitive games and precise design work without digging into software settings.",
+      "Switching mid-task helps in games and in detailed design work.",
     facts: [
-      "DPI stands for dots per inch — the number of pixels the cursor moves per inch of mouse travel.",
-      "High-end sensors track up to 26,000 DPI, though most people play under 1,600.",
-      "Some mice store multiple DPI steps so a single button press cycles through presets.",
+      "DPI means how many steps the cursor moves per inch of hand movement.",
+      "Top sensors reach 26,000 DPI, but most people stay under 1,600.",
     ],
   },
   {
@@ -101,15 +97,14 @@ export const MOUSE_PARTS: MousePart[] = [
     view: [0, 1.0, 0.35],
     title: "Body & Main Shell",
     description:
-      "The main shell is the mouse's outer housing and palm rest. It shapes the grip, channels the buttons, and protects the electronics inside while the rubberized or matte finish provides grip.",
+      "The shell is the outer body you rest your hand on. It holds the parts inside and shapes your grip.",
     function:
-      "Houses the sensor, switches, and controller, while giving the hand a comfortable, stable platform.",
+      "Houses the sensor, switches, and chip, and gives your hand a steady rest.",
     importance:
-      "Ergonomics decide comfort over hours of use — a poorly shaped shell causes fatigue, strain, and wrist pain.",
+      "Shape decides comfort over long hours — a bad one leaves your wrist aching.",
     facts: [
-      "Mouse shapes fall into categories like palm, claw, and fingertip grips.",
-      "Perforated 'honeycomb' shells shave grams off ultralight gaming mice.",
-      "Coating and texture matter more than most people think — sweaty palms degrade grip on glossy plastic.",
+      "People hold a mouse in three ways: palm, claw, and fingertip.",
+      "Ultra-light mice use shells full of holes to save weight.",
     ],
   },
   {
@@ -120,15 +115,14 @@ export const MOUSE_PARTS: MousePart[] = [
     view: [0, -1.0, 0.45],
     title: "Optical Sensor",
     description:
-      "On the underside, the optical sensor photographs the surface at thousands of frames per second. It tracks dust speckles and texture details to compute exactly how far and fast the mouse is moving.",
+      "Underneath, the sensor photographs the surface thousands of times a second and works out how far the mouse has moved.",
     function:
-      "Captures surface motion and converts it into precise cursor movement data sent to the computer.",
+      "Reads surface movement and turns it into cursor movement.",
     importance:
-      "Sensor quality defines accuracy — a good sensor tracks gliding motion without jitter, acceleration, or angle snapping.",
+      "A good sensor follows your hand exactly, with no jitter or drift.",
     facts: [
-      "Modern sensors track at up to 8,000 Hz, sampling movement 8,000 times per second.",
-      "Lift-off distance matters — gamers lift the mouse constantly, so low lift-off avoids cursor drift.",
-      "White paper and dark mousepads can fool weaker sensors; premium sensors handle almost any surface.",
+      "Fast sensors check their position 8,000 times a second.",
+      "Shiny glass and plain white paper confuse cheap sensors.",
     ],
   },
   {
@@ -139,15 +133,14 @@ export const MOUSE_PARTS: MousePart[] = [
     view: [0, 0.25, -1.0],
     title: "Cable & Connection",
     description:
-      "The cable carries the mouse's data and power back to the computer. Its flexible braided sheath reduces drag, and the connector plugs into a USB port — or, on wireless models, a dongle or Bluetooth replaces the cord entirely.",
+      "The cable carries the mouse's signals and power to the computer. Wireless models use a small USB plug or Bluetooth instead.",
     function:
-      "Transmits button presses and sensor data to the computer while powering the mouse's electronics.",
+      "Sends clicks and movement to the computer, and powers the mouse.",
     importance:
-      "Connection quality affects both latency and freedom of movement — a stiff cable drags, while a failing connection causes cursor stutters.",
+      "A stiff cable drags on the desk; a failing one makes the cursor stutter.",
     facts: [
-      "Wired gaming mice report as fast as 1 ms with USB polling.",
-      "Paracord-style cables are nearly drag-free and popular among esports players.",
-      "Wireless mice use 2.4 GHz dongles for low latency, while Bluetooth trades some speed for convenience.",
+      "A wired mouse reports its position in about a millisecond.",
+      "Soft, rope-like cables barely drag, which is why gamers prefer them.",
     ],
   },
 ];

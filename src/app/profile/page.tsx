@@ -1,20 +1,20 @@
 // Route: /profile
-// A warm, friendly introduction page for the instructor — designed so students
-// can quickly see who is teaching them, what they teach, and how to say hello.
+// The instructor's faculty profile — portrait, biography, education,
+// experience, expertise, and the course taught.
 
 import type { Metadata } from "next";
 import { ProfilePage } from "@/components/profile/ProfilePage";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Meet your instructor — Kanel Soeng",
+  title: "Kanel Soeng — Instructor",
   description:
-    "Hello class! I'm Kanel Soeng, your instructor for the Introduction to Information Technology course at IDIC. A friendly introduction, what I teach, and how to reach me.",
+    "Kanel Soeng, instructor for Introduction to Information Technology at IDIC. Nearly 20 years in software engineering, data engineering and technology leadership — biography, education, experience, and contact.",
   alternates: { canonical: absoluteUrl("/profile") },
   openGraph: {
-    title: "Meet your instructor — Kanel Soeng",
+    title: "Kanel Soeng — Instructor",
     description:
-      "A friendly introduction from your IDIC Introduction to IT instructor.",
+      "Instructor profile for IDIC's Introduction to Information Technology course.",
     url: absoluteUrl("/profile"),
     siteName: SITE_NAME,
     type: "profile",

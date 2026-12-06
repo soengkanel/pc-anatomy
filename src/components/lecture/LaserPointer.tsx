@@ -2,25 +2,96 @@
 
 // A virtual laser pointer for teaching. When enabled, a red dot follows the
 // cursor with a soft fading trail so the class can see where the professor is
-// looking. Toggle via the floating button or by pressing "L". Press "Esc" to
-// disable. The overlay is pointer-events:none, so it never blocks normal
-// interaction beneath it.
+// looking. Press "L" to toggle, "Esc" to hide. The overlay is
+// pointer-events:none, so it never blocks normal interaction beneath it.
+//
+// It comes in two pieces, because the button belongs in a page's top bar
+// while the drawing has to cover the whole window:
+//
+//   <LaserToggle />   the button — put it in the bar, beside the theme switch
+//   <LaserPointer />  the overlay — render once per page, anywhere
+//
+// They share one module-level flag rather than a context, so neither has to
+// be inside a provider.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Pointer } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Max number of trail points kept alive at once. Higher = longer tail.
 const TRAIL_LENGTH = 16;
 
+// ── The shared on/off flag ──────────────────────────────────────────────
+let laserOn = false;
+const listeners = new Set<() => void>();
+
+function emit() {
+  for (const l of listeners) l();
+}
+
+function setLaser(on: boolean) {
+  if (laserOn === on) return;
+  laserOn = on;
+  emit();
+}
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  return () => {
+    listeners.delete(onChange);
+  };
+}
+
+const getLaser = () => laserOn;
+// The server never has it on, and neither does the first client render.
+const getServerLaser = () => false;
+
+/** Whether the laser is on right now. */
+export function useLaser() {
+  return useSyncExternalStore(subscribe, getLaser, getServerLaser);
+}
+
+/**
+ * The toggle button. Sized and shaped to sit in a course top bar next to the
+ * theme switch; pass a className to adjust spacing for a particular bar.
+ */
+export function LaserToggle({ className }: { className?: string }) {
+  const active = useLaser();
+  return (
+    <button
+      type="button"
+      onClick={() => setLaser(!laserOn)}
+      aria-label={active ? "Turn off laser pointer" : "Turn on laser pointer"}
+      aria-pressed={active}
+      title={
+        active ? "Laser: on  (L to toggle, Esc to hide)" : "Laser pointer  (L to toggle)"
+      }
+      className={cn(
+        "relative inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
+        active
+          ? "border-red-400/60 bg-red-500/20 text-red-300"
+          : "border-white/15 bg-white/[0.04] text-neutral-300 hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-300",
+        className
+      )}
+    >
+      <Pointer className="h-3.5 w-3.5" strokeWidth={2.2} />
+      {active && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 animate-ping rounded-full border border-red-400/60"
+        />
+      )}
+    </button>
+  );
+}
+
+/** The drawing layer. Render one of these per page; the button is separate. */
 export function LaserPointer() {
-  const [active, setActive] = useState(false);
+  const active = useLaser();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const trailRef = useRef<{ x: number; y: number; t: number }[]>([]);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
-
-  const toggle = useCallback(() => setActive((v) => !v), []);
 
   // Keyboard shortcuts: "L" toggles, "Escape" disables. Skip when the user is
   // typing in an input/textarea/contenteditable so it doesn't hijack normal typing.
@@ -35,9 +106,9 @@ export function LaserPointer() {
       if (typing) return;
       if (e.key === "l" || e.key === "L") {
         e.preventDefault();
-        setActive((v) => !v);
+        setLaser(!laserOn);
       } else if (e.key === "Escape") {
-        setActive(false);
+        setLaser(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -137,29 +208,6 @@ export function LaserPointer() {
 
   return (
     <>
-      {/* Floating toggle button — bottom-right corner. */}
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={active ? "Turn off laser pointer" : "Turn on laser pointer"}
-        aria-pressed={active}
-        title={active ? "Laser: on  (L to toggle, Esc to hide)" : "Laser pointer  (L to toggle)"}
-        className={cn(
-          "fixed bottom-5 right-5 z-[100] flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition-colors",
-          active
-            ? "border-red-400/60 bg-red-500/20 text-red-300 shadow-red-500/30"
-            : "border-white/10 bg-black/50 text-neutral-300 hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-300"
-        )}
-      >
-        <Pointer className="h-5 w-5" strokeWidth={2.2} />
-        {active && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 animate-ping rounded-full border border-red-400/60"
-          />
-        )}
-      </button>
-
       {/* Overlay layer — pointer-events none so it never blocks clicks. */}
       <div
         aria-hidden="true"

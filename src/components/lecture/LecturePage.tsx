@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
-  BarChart3,
   BookMarked,
   Boxes,
   BrainCircuit,
@@ -19,6 +18,7 @@ import {
   ChevronDown,
   ClipboardList,
   Clock,
+  Compass,
   Cpu,
   Download,
   Globe,
@@ -28,7 +28,6 @@ import {
   Menu,
   Network,
   Presentation,
-  Rocket,
   ShieldCheck,
   Sparkles,
   X,
@@ -38,7 +37,6 @@ import { LessonPack } from "@/components/lecture/LessonPack";
 import { LessonSessionProvider } from "@/components/lecture/LessonSession";
 import { KeyLearning } from "@/components/lecture/KeyLearning";
 import { LaserPointer } from "@/components/lecture/LaserPointer";
-import { ThemeToggle } from "@/components/lecture/ThemeToggle";
 import { DECKS } from "@/lib/deck-data";
 import { LESSONS } from "@/lib/lecture-data";
 import {
@@ -86,6 +84,7 @@ import {
 } from "@/components/lecture/WebVisuals";
 import {
   AttacksRealisticVisual,
+  BinanceHackRealisticVisual,
   CiaTriadRealisticVisual,
   DdosRealisticVisual,
   DefensesRealisticVisual,
@@ -93,31 +92,23 @@ import {
   HackingRealisticVisual,
   MalwareScannerRealisticVisual,
   PhishingRealisticVisual,
-  StuxnetRealisticVisual,
+  RecentHacksRealisticVisual,
 } from "@/components/lecture/SecurityVisuals";
 import {
   BiosRealisticVisual,
   CacheRomRealisticVisual,
   MotherboardFlowVisual,
   ProcessorRealisticVisual,
+  MemoryWorkflowVisual,
   RamRealisticVisual,
   StorageRealisticVisual,
 } from "@/components/lecture/HardwareVisuals";
-import {
-  ChapterGate,
-  ChapterLockIcon,
-  ChapterLocksProvider,
-  useChapterLocks,
-  type ChapterLockProps,
-} from "@/components/lecture/ChapterLocks";
+import { FONT_SCALE_EVENT } from "@/components/lecture/FontSizeControl";
 
 /* ─────────────────────────────────────────────────────────────────
  * Outline — drives the sidebar tree and section anchor ids.
  * ────────────────────────────────────────────────────────────── */
 
-// Discrete text-size presets shown in the sidebar font-size dropdown.
-// Default is 100%; students can scale up to 300% for classroom display.
-const FONT_SCALE_OPTIONS = [1, 1.5, 2, 3] as const;
 
 type Sub = { id: string; label: string; kind?: "topic" | "terms" | "quiz" };
 type Chapter = {
@@ -126,6 +117,8 @@ type Chapter = {
   lessonKey: string;
   number: string;
   label: string;
+  /** Classroom hours for this chapter, totalled in the outline card. */
+  hours: number;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   subs: Sub[];
 };
@@ -145,6 +138,7 @@ const OUTLINE: Chapter[] = [
     id: "welcome",
     lessonKey: "welcome",
     number: "1",
+    hours: 1.5,
     label: "Welcome",
     icon: GraduationCap,
     subs: withPack("welcome", []),
@@ -153,6 +147,7 @@ const OUTLINE: Chapter[] = [
     id: "hardware",
     lessonKey: "hardware",
     number: "2",
+    hours: 3,
     label: "Hardware",
     icon: Cpu,
     subs: withPack("hardware", [
@@ -161,6 +156,7 @@ const OUTLINE: Chapter[] = [
       { id: "ram", label: "RAM" },
       { id: "cache-rom", label: "Cache & ROM" },
       { id: "cmos-bios", label: "CMOS & BIOS" },
+      { id: "memory-workflow", label: "Memory Workflow" },
       { id: "motherboard", label: "Motherboard" },
     ]),
   },
@@ -168,6 +164,7 @@ const OUTLINE: Chapter[] = [
     id: "software",
     lessonKey: "software",
     number: "3",
+    hours: 1.5,
     label: "Software",
     icon: Layers,
     subs: withPack("software", [
@@ -183,6 +180,7 @@ const OUTLINE: Chapter[] = [
     id: "networking",
     lessonKey: "networking",
     number: "4",
+    hours: 3,
     label: "Networking & Internet",
     icon: Network,
     subs: withPack("networking", [
@@ -202,6 +200,7 @@ const OUTLINE: Chapter[] = [
     id: "web",
     lessonKey: "web",
     number: "5",
+    hours: 3,
     label: "Web Technology",
     icon: Globe,
     subs: withPack("web", [
@@ -224,6 +223,7 @@ const OUTLINE: Chapter[] = [
     id: "security",
     lessonKey: "security",
     number: "6",
+    hours: 1.5,
     label: "Cybersecurity",
     icon: ShieldCheck,
     subs: withPack("security", [
@@ -234,7 +234,8 @@ const OUTLINE: Chapter[] = [
       { id: "dos", label: "DoS Attacks" },
       { id: "common-attacks", label: "Common Attacks" },
       { id: "phishing-vishing", label: "Phishing" },
-      { id: "stuxnet", label: "Case · Stuxnet" },
+      { id: "recent-hacks", label: "Real Hacks 2021–25" },
+      { id: "binance-hack", label: "Case · Binance $6.3B" },
       { id: "defenses", label: "Defenses" },
     ]),
   },
@@ -242,6 +243,7 @@ const OUTLINE: Chapter[] = [
     id: "ai",
     lessonKey: "ai",
     number: "7",
+    hours: 1.5,
     label: "Artificial Intelligence",
     icon: BrainCircuit,
     subs: withPack("ai", [
@@ -257,6 +259,7 @@ const OUTLINE: Chapter[] = [
     id: "conclusion",
     lessonKey: "conclusion",
     number: "8",
+    hours: 0,
     label: "Conclusion",
     icon: Award,
     subs: withPack("conclusion", []),
@@ -269,30 +272,23 @@ const ALL_ANCHORS: string[] = OUTLINE.flatMap((c) => [c.id, ...c.subs.map((s) =>
  * Main page
  * ────────────────────────────────────────────────────────────── */
 
-export function LecturePage({ locks }: { locks?: ChapterLockProps } = {}) {
+export function LecturePage() {
   const [activeId, setActiveId] = useState<string>("welcome");
   const [progress, setProgress] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [fontScale, setFontScale] = useState(1);
 
+  // Above 100% the lecture content needs the full width, so collapse the
+  // sidebar to its rail; dropping back to 100% brings it out again. The
+  // text-size control in the clock bar is what announces the change.
   useEffect(() => {
-    const stored = window.localStorage.getItem("idic-font-scale");
-    const v = stored ? Number(stored) : NaN;
-    if ((FONT_SCALE_OPTIONS as readonly number[]).includes(v)) setFontScale(v);
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem("idic-font-scale", String(fontScale));
-    // Apply zoom to <html> so BOTH sidebar and content (including
-    // fixed-width animation canvases) scale proportionally. Applying it
-    // to <main> alone would clip the visuals because main's flex slot
-    // stays a fixed logical width.
-    document.documentElement.style.zoom = String(fontScale);
-    return () => {
-      document.documentElement.style.zoom = "";
+    const onScale = (e: Event) => {
+      const scale = (e as CustomEvent<number>).detail;
+      setSidebarOpen(scale <= 1);
     };
-  }, [fontScale]);
+    window.addEventListener(FONT_SCALE_EVENT, onScale);
+    return () => window.removeEventListener(FONT_SCALE_EVENT, onScale);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -323,7 +319,6 @@ export function LecturePage({ locks }: { locks?: ChapterLockProps } = {}) {
   }, [activeId]);
 
   return (
-    <ChapterLocksProvider locks={locks}>
     <LessonSessionProvider>
       <div className="relative min-h-screen bg-background text-foreground">
         {/* Ambient background wash */}
@@ -354,27 +349,23 @@ export function LecturePage({ locks }: { locks?: ChapterLockProps } = {}) {
             activeChapterId={activeChapterId}
             open={sidebarOpen}
             onToggle={() => setSidebarOpen((v) => !v)}
-            fontScale={fontScale}
-            onFontChange={setFontScale}
           />
           <MobileDrawer
             open={drawerOpen}
             onClose={() => setDrawerOpen(false)}
             activeId={activeId}
             activeChapterId={activeChapterId}
-            fontScale={fontScale}
-            onFontChange={setFontScale}
           />
 
           <main className="min-w-0 flex-1 px-5 pb-24 pt-16 sm:px-10 lg:pt-6">
-            <Gated k="welcome"><Welcome /></Gated>
-            <Gated k="hardware"><Hardware /></Gated>
-            <Gated k="software"><Software /></Gated>
-            <Gated k="networking"><Networking /></Gated>
-            <Gated k="web"><Web /></Gated>
-            <Gated k="security"><Security /></Gated>
-            <Gated k="ai"><AI /></Gated>
-            <Gated k="conclusion"><Conclusion /></Gated>
+            <Welcome />
+            <Hardware />
+            <Software />
+            <Networking />
+            <Web />
+            <Security />
+            <AI />
+            <Conclusion />
             <PageFooter />
           </main>
         </div>
@@ -382,17 +373,6 @@ export function LecturePage({ locks }: { locks?: ChapterLockProps } = {}) {
         <LaserPointer />
       </div>
     </LessonSessionProvider>
-    </ChapterLocksProvider>
-  );
-}
-
-/** Wraps one chapter in the teacher-controlled lock (see ChapterLocks.tsx). */
-function Gated({ k, children }: { k: string; children: React.ReactNode }) {
-  const c = OUTLINE.find((x) => x.lessonKey === k)!;
-  return (
-    <ChapterGate chapterKey={k} anchorId={c.id} number={c.number} title={c.label}>
-      {children}
-    </ChapterGate>
   );
 }
 
@@ -400,33 +380,6 @@ function Gated({ k, children }: { k: string; children: React.ReactNode }) {
  * Sidebar (desktop) + Mobile drawer
  * ────────────────────────────────────────────────────────────── */
 
-function FontSizeControls({
-  fontScale,
-  onFontChange,
-}: {
-  fontScale: number;
-  onFontChange: (v: number) => void;
-}) {
-  return (
-    <label className="flex flex-1 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1">
-      <span className="font-mono text-[10.5px] uppercase tracking-widest text-neutral-500">
-        Text
-      </span>
-      <select
-        aria-label="Text size"
-        value={fontScale}
-        onChange={(e) => onFontChange(Number(e.target.value))}
-        className="flex-1 cursor-pointer rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[11.5px] font-medium text-neutral-200 outline-none transition-colors hover:border-accent/40 hover:text-accent-bright focus:border-accent/50"
-      >
-        {FONT_SCALE_OPTIONS.map((v) => (
-          <option key={v} value={v}>
-            {Math.round(v * 100)}%
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 function SidebarBrand() {
   return (
@@ -451,13 +404,10 @@ function SidebarTree({
   activeChapterId: string;
   onNavigate?: () => void;
 }) {
-  const lock = useChapterLocks();
   return (
     <nav className="space-y-0.5">
       {OUTLINE.map((chapter) => {
-        // Students shouldn't see inside a locked chapter, not even its topic list.
-        const hidden = lock.enabled && !lock.isOwner && !lock.isOpen(chapter.lessonKey);
-        const isOpen = activeChapterId === chapter.id && !hidden;
+        const isOpen = activeChapterId === chapter.id;
         const isChapterActive = activeId === chapter.id;
         return (
           <div key={chapter.id}>
@@ -492,8 +442,7 @@ function SidebarTree({
               >
                 {chapter.label}
               </span>
-              <ChapterLockIcon chapterKey={chapter.lessonKey} title={`Chapter ${chapter.number}: ${chapter.label}`} />
-              {chapter.subs.length > 0 && !hidden && (
+              {chapter.subs.length > 0 && (
                 <ChevronDown
                   className={cn(
                     "h-3.5 w-3.5 text-neutral-500 transition-transform",
@@ -562,15 +511,11 @@ function Sidebar({
   activeChapterId,
   open,
   onToggle,
-  fontScale,
-  onFontChange,
 }: {
   activeId: string;
   activeChapterId: string;
   open: boolean;
   onToggle: () => void;
-  fontScale: number;
-  onFontChange: (v: number) => void;
 }) {
   if (!open) {
     return (
@@ -606,58 +551,14 @@ function Sidebar({
           <SidebarTree activeId={activeId} activeChapterId={activeChapterId} />
         </div>
         <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
-          <div className="flex items-center gap-2">
-            <FontSizeControls fontScale={fontScale} onFontChange={onFontChange} />
-            <ThemeToggle className="shrink-0" />
-          </div>
           <Link
-            href="/explore"
-            className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-neutral-300 transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-bright"
+            href="/roadmap"
+            className="group flex items-center gap-2 rounded-lg border border-accent/30 bg-accent-soft px-2.5 py-2 text-[12px] text-accent-bright transition-colors hover:border-accent/60 hover:bg-accent/20"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-accent-bright">
-              <Boxes className="h-3.5 w-3.5" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-accent/30 bg-white/[0.04] text-accent-bright">
+              <Compass className="h-3.5 w-3.5" />
             </span>
-            <span className="flex-1 truncate font-medium">Computer Anatomy · 3D</span>
-            <ArrowRight className="h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-          <Link
-            href="/statistics"
-            className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-neutral-300 transition-colors hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-emerald-200"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-emerald-300">
-              <BarChart3 className="h-3.5 w-3.5" />
-            </span>
-            <span className="flex-1 truncate font-medium">Statistics course</span>
-            <ArrowRight className="h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-          <Link
-            href="/ml"
-            className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-neutral-300 transition-colors hover:border-fuchsia-400/40 hover:bg-fuchsia-400/10 hover:text-fuchsia-200"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-fuchsia-300">
-              <BrainCircuit className="h-3.5 w-3.5" />
-            </span>
-            <span className="flex-1 truncate font-medium">ML course</span>
-            <ArrowRight className="h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-          <Link
-            href="/rust"
-            className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-neutral-300 transition-colors hover:border-orange-400/40 hover:bg-orange-400/10 hover:text-orange-200"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-orange-300">
-              <Rocket className="h-3.5 w-3.5" />
-            </span>
-            <span className="flex-1 truncate font-medium">Rust course</span>
-            <ArrowRight className="h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-          <Link
-            href="/dsa"
-            className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-neutral-300 transition-colors hover:border-indigo-400/40 hover:bg-indigo-400/10 hover:text-indigo-200"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-indigo-300">
-              <span className="text-[11px]">🧩</span>
-            </span>
-            <span className="flex-1 truncate font-medium">DSA in Rust</span>
+            <span className="flex-1 truncate font-medium">Career roadmap</span>
             <ArrowRight className="h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <div className="text-[11px] text-neutral-500">IDIC · Introduction to IT</div>
@@ -704,15 +605,11 @@ function MobileDrawer({
   onClose,
   activeId,
   activeChapterId,
-  fontScale,
-  onFontChange,
 }: {
   open: boolean;
   onClose: () => void;
   activeId: string;
   activeChapterId: string;
-  fontScale: number;
-  onFontChange: (v: number) => void;
 }) {
   if (!open) return null;
   return (
@@ -746,12 +643,6 @@ function MobileDrawer({
             activeChapterId={activeChapterId}
             onNavigate={onClose}
           />
-        </div>
-        <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
-          <div className="flex items-center gap-2">
-            <FontSizeControls fontScale={fontScale} onFontChange={onFontChange} />
-            <ThemeToggle className="shrink-0" />
-          </div>
         </div>
       </motion.div>
     </div>
@@ -1003,13 +894,90 @@ function Section({
  * 1 — Welcome
  * ────────────────────────────────────────────────────────────── */
 
+/* The course runs as nine three-hour sessions — 27h of classroom contact.
+ * Five are teaching sessions, three are quizzes and one is the final exam;
+ * the schedule table in CourseInfoCard is the source for that split. Each
+ * chapter's `hours` above is its share of the teaching sessions, so these
+ * three figures always reconcile to the schedule. */
+const SESSION_HOURS = 3;
+const ASSESSMENT_SESSIONS = 4; // 3 quizzes + the final exam
+
+const TEACHING_HOURS = OUTLINE.reduce((sum, chapter) => sum + chapter.hours, 0);
+const ASSESSMENT_HOURS = ASSESSMENT_SESSIONS * SESSION_HOURS;
+const TOTAL_HOURS = TEACHING_HOURS + ASSESSMENT_HOURS;
+const TOTAL_SESSIONS = TEACHING_HOURS / SESSION_HOURS + ASSESSMENT_SESSIONS;
+
+// A table of contents for the whole course, read straight off OUTLINE so it
+// can never drift from the chapters actually on the page. Each row jumps to
+// its chapter.
+function OutlineCard() {
+  return (
+    <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+      <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500">
+        Course outline
+      </div>
+      <ol className="mt-3 divide-y divide-white/5">
+        {OUTLINE.map((chapter) => {
+          // withPack() appends Key Terms + Quiz to every chapter; only the
+          // untagged subs are real topics.
+          const topics = chapter.subs.filter((sub) => !sub.kind).length;
+          const Icon = chapter.icon;
+          return (
+            <li key={chapter.id}>
+              <a
+                href={`#${chapter.id}`}
+                className="group flex items-center gap-3 py-2.5"
+              >
+                <span className="w-3 shrink-0 font-mono text-[12px] text-neutral-500">
+                  {chapter.number}
+                </span>
+                <Icon className="h-4 w-4 shrink-0 text-accent-bright" />
+                <span className="min-w-0 flex-1 truncate text-[14px] text-white transition-colors group-hover:text-accent-bright">
+                  {chapter.label}
+                </span>
+                {topics > 0 && (
+                  <span className="hidden shrink-0 font-mono text-[11.5px] text-neutral-500 sm:inline">
+                    {topics} topics
+                  </span>
+                )}
+                <span className="w-10 shrink-0 text-right font-mono text-[11.5px] text-neutral-400">
+                  {chapter.hours > 0 ? `${chapter.hours}h` : "—"}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+
+      <dl className="border-t border-white/10 pt-2.5 text-[11.5px]">
+        <div className="flex items-center gap-3 py-0.5">
+          <dt className="flex-1 text-neutral-500">Teaching sessions</dt>
+          <dd className="w-10 shrink-0 text-right font-mono text-neutral-400">
+            {TEACHING_HOURS}h
+          </dd>
+        </div>
+        <div className="flex items-center gap-3 py-0.5">
+          <dt className="flex-1 text-neutral-500">
+            Quizzes &amp; final exam
+          </dt>
+          <dd className="w-10 shrink-0 text-right font-mono text-neutral-400">
+            {ASSESSMENT_HOURS}h
+          </dd>
+        </div>
+        <div className="mt-1.5 flex items-center gap-3 border-t border-white/10 pt-2">
+          <dt className="flex-1 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500">
+            Classroom contact
+          </dt>
+          <dd className="w-10 shrink-0 text-right font-mono text-[12.5px] font-semibold text-white">
+            {TOTAL_HOURS}h
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
 function Welcome() {
-  const objectives = [
-    { emoji: "💻", label: "See inside a computer" },
-    { emoji: "🌐", label: "Understand the internet" },
-    { emoji: "🔒", label: "Stay safe online" },
-    { emoji: "🤖", label: "Meet AI" },
-  ];
   return (
     <Section chapterId="welcome">
       <motion.div
@@ -1023,32 +991,15 @@ function Welcome() {
           IDIC — Course
         </div>
 
-        <h1 className="mt-6 text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
-          Hello, class! <br className="hidden sm:block" />
-          <span className="hero-gradient">Let&rsquo;s explore tech.</span>
+        <h1 className="mt-6 text-balance font-serif text-4xl font-normal leading-[1.1] tracking-tight text-white sm:text-5xl">
+          Introduction to Information Technology
         </h1>
 
-        <p className="mt-6 max-w-2xl text-balance text-lg leading-relaxed text-neutral-300">
-          Eight chapters. Simple words. Lots of pictures. By the end, technology
-          will feel less like magic and more like something you understand.
+        <p className="mt-4 text-[15px] text-neutral-400">
+          Eight chapters. Simple words. Lots of pictures.
         </p>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {objectives.map((o, i) => (
-            <motion.div
-              key={o.label}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 + i * 0.1 }}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
-            >
-              <div className="text-3xl">{o.emoji}</div>
-              <div className="mt-2 text-[13px] font-semibold text-white">
-                {o.label}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        <OutlineCard />
 
         <div className="mt-8 flex flex-wrap gap-3">
           <a
@@ -1077,33 +1028,47 @@ function Welcome() {
 }
 
 /* ─────────────────────────────────────────────────────────────────
+ * Grading schema — one source for the GPA breakdown, the scale table
+ * and the live calculator.
+ * ────────────────────────────────────────────────────────────── */
+
+const GPA_PARTS = [
+  { id: "attendance", label: "Attendance", weight: 10, color: "from-sky-400/70 to-sky-300/40", hint: "Show up. Stay on time." },
+  { id: "assignment", label: "Assignment", weight: 20, color: "from-emerald-400/70 to-emerald-300/40", hint: "Homework & projects." },
+  { id: "quiz", label: "Quiz", weight: 30, color: "from-amber-400/70 to-amber-300/40", hint: "In-class checks." },
+  { id: "term", label: "Term", weight: 40, color: "from-fuchsia-400/70 to-fuchsia-300/40", hint: "Midterm & final exam." },
+] as const;
+
+const TOTAL_WEIGHT = GPA_PARTS.reduce((sum, p) => sum + p.weight, 0);
+
+// Ordered high to low, so the first band a score clears is its grade.
+const GRADE_SCALE = [
+  { grade: "A", min: 85, max: 100, gpa: "4.0", note: "Excellent" },
+  { grade: "B+", min: 80, max: 84, gpa: "3.5", note: "Very Good" },
+  { grade: "B", min: 70, max: 79, gpa: "3.0", note: "Good" },
+  { grade: "C+", min: 65, max: 69, gpa: "2.5", note: "Fairly Good" },
+  { grade: "C", min: 50, max: 64, gpa: "2.0", note: "Fair" },
+  { grade: "D", min: 45, max: 49, gpa: "1.5", note: "Poor" },
+  { grade: "E", min: 40, max: 44, gpa: "1.0", note: "Very Poor" },
+  { grade: "F", min: 0, max: 39, gpa: "0.0", note: "Fail" },
+] as const;
+
+const PASS_MARK = 50;
+
+function gradeFor(score: number) {
+  return GRADE_SCALE.find((g) => score >= g.min) ?? GRADE_SCALE[GRADE_SCALE.length - 1];
+}
+
+/* ─────────────────────────────────────────────────────────────────
  * Course info — credits, hours, GPA breakdown, grading scale
  * ────────────────────────────────────────────────────────────── */
 
 function CourseInfoCard() {
   const stats = [
     { icon: BookMarked, label: "Credits", value: "3", hint: "credit hours" },
-    { icon: Clock, label: "Total Hours", value: "27h", hint: "classroom contact" },
+    { icon: Clock, label: "Total Hours", value: `${TOTAL_HOURS}h`, hint: "classroom contact" },
     { icon: ClipboardList, label: "Assessments", value: "4", hint: "weighted parts" },
     { icon: ListChecks, label: "Scale", value: "A–F", hint: "standard 4.0 GPA" },
-  ];
-
-  const gpaParts = [
-    { label: "Attendance", weight: 10, color: "from-sky-400/70 to-sky-300/40", hint: "Show up. Stay on time." },
-    { label: "Assignment", weight: 20, color: "from-emerald-400/70 to-emerald-300/40", hint: "Homework & projects." },
-    { label: "Quiz", weight: 30, color: "from-amber-400/70 to-amber-300/40", hint: "In-class checks." },
-    { label: "Term", weight: 40, color: "from-fuchsia-400/70 to-fuchsia-300/40", hint: "Midterm & final exam." },
-  ];
-
-  const scale = [
-    { grade: "A", range: "85 – 100", gpa: "4.0", note: "Excellent" },
-    { grade: "B+", range: "80 – 84", gpa: "3.5", note: "Very Good" },
-    { grade: "B", range: "70 – 79", gpa: "3.0", note: "Good" },
-    { grade: "C+", range: "65 – 69", gpa: "2.5", note: "Fairly Good" },
-    { grade: "C", range: "50 – 64", gpa: "2.0", note: "Fair" },
-    { grade: "D", range: "45 – 49", gpa: "1.5", note: "Poor" },
-    { grade: "E", range: "40 – 44", gpa: "1.0", note: "Very Poor" },
-    { grade: "F", range: "0 – 39", gpa: "0.0", note: "Fail" },
   ];
 
   return (
@@ -1127,8 +1092,8 @@ function CourseInfoCard() {
         Course at a glance
       </h2>
       <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-neutral-400">
-        Three credits, twenty-seven classroom hours, and a clear grading schema
-        so you always know where you stand.
+        Three credits, {TOTAL_HOURS} classroom hours, and a clear grading
+        schema so you always know where you stand.
       </p>
 
       {/* Quick stats */}
@@ -1156,14 +1121,14 @@ function CourseInfoCard() {
               GPA breakdown
             </h3>
             <span className="font-mono text-[11px] tracking-widest text-neutral-500">
-              100%
+              {TOTAL_WEIGHT}%
             </span>
           </div>
           <p className="mt-1 text-[12.5px] text-neutral-500">
             Your final grade comes from four parts. Each part has a fixed weight.
           </p>
           <div className="mt-4 space-y-3">
-            {gpaParts.map((p) => (
+            {GPA_PARTS.map((p) => (
               <div key={p.label}>
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="text-[13.5px] font-medium text-white">
@@ -1219,7 +1184,7 @@ function CourseInfoCard() {
                 </tr>
               </thead>
               <tbody>
-                {scale.map((row, i) => (
+                {GRADE_SCALE.map((row, i) => (
                   <tr
                     key={row.grade}
                     className={cn(
@@ -1232,7 +1197,9 @@ function CourseInfoCard() {
                     <td className="px-3 py-2 font-mono font-semibold">
                       {row.grade}
                     </td>
-                    <td className="px-3 py-2 text-neutral-300">{row.range}</td>
+                    <td className="px-3 py-2 text-neutral-300">
+                      {row.min} – {row.max}
+                    </td>
                     <td className="px-3 py-2 font-mono text-neutral-200">
                       {row.gpa}
                     </td>
@@ -1248,9 +1215,180 @@ function CourseInfoCard() {
         </div>
       </div>
 
+      <ScoreCalculator />
+
       {/* Exam timetable */}
       <ExamTimetable />
     </motion.div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * Live grade calculator — students type their own marks and watch the
+ * weighted total, letter grade and GPA update. Reads GPA_PARTS and
+ * GRADE_SCALE, so it always matches the tables above it.
+ * ────────────────────────────────────────────────────────────── */
+
+// Opens with a plausible set of marks so the demo shows a real result
+// rather than a row of zeros.
+const DEMO_SCORES: Record<string, number> = {
+  attendance: 100,
+  assignment: 80,
+  quiz: 70,
+  term: 60,
+};
+
+// One decimal, with a trailing ".0" trimmed — 71 not 71.0, but 76.4 intact.
+function fmt(n: number): string {
+  return String(Math.round(n * 10) / 10);
+}
+
+function ScoreCalculator() {
+  const [scores, setScores] = useState<Record<string, number>>(DEMO_SCORES);
+
+  const setScore = (id: string, raw: number) => {
+    const clamped = Math.min(100, Math.max(0, Number.isFinite(raw) ? raw : 0));
+    setScores((prev) => ({ ...prev, [id]: clamped }));
+  };
+
+  const contributions = GPA_PARTS.map((part) => ({
+    ...part,
+    score: scores[part.id] ?? 0,
+    points: ((scores[part.id] ?? 0) * part.weight) / 100,
+  }));
+
+  // Round before grading so the letter always matches the number on screen.
+  const total = Math.round(
+    contributions.reduce((sum, c) => sum + c.points, 0) * 10,
+  ) / 10;
+  const grade = gradeFor(total);
+  const passed = total >= PASS_MARK;
+
+  return (
+    <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-[15px] font-semibold text-white">
+          Try it: your own grade
+        </h3>
+        <button
+          type="button"
+          onClick={() => setScores(DEMO_SCORES)}
+          className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11.5px] text-neutral-400 transition-colors hover:border-accent/40 hover:text-accent-bright"
+        >
+          Reset
+        </button>
+      </div>
+      <p className="mt-1 text-[12.5px] text-neutral-500">
+        Drag a slider or type a mark out of 100. The weighted total updates as
+        you go &mdash; this is exactly how your final grade is worked out.
+      </p>
+
+      <div className="mt-4 space-y-3.5">
+        {contributions.map((c) => (
+          <div key={c.id}>
+            <div className="flex items-center gap-3">
+              <label
+                htmlFor={`score-${c.id}`}
+                className="w-[120px] shrink-0 text-[13.5px] text-white sm:w-[150px]"
+              >
+                {c.label}
+                <span className="ml-1.5 font-mono text-[11.5px] text-neutral-500">
+                  {c.weight}%
+                </span>
+              </label>
+
+              <input
+                id={`score-${c.id}`}
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={c.score}
+                onChange={(e) => setScore(c.id, Number(e.target.value))}
+                className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-white/10 accent-[var(--color-accent)]"
+              />
+
+              <input
+                type="number"
+                min={0}
+                max={100}
+                value={c.score}
+                onChange={(e) => setScore(c.id, Number(e.target.value))}
+                aria-label={`${c.label} mark out of 100`}
+                className="w-14 shrink-0 rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-right font-mono text-[12.5px] text-white outline-none transition-colors focus:border-accent/50"
+              />
+
+              <span className="w-12 shrink-0 text-right font-mono text-[12px] text-neutral-400">
+                {fmt(c.points)}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Result */}
+      <div className="mt-5 border-t border-white/10 pt-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500">
+              Final score
+            </div>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-white">{fmt(total)}</span>
+              <span className="text-[13px] text-neutral-500">/ 100</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div
+              className={cn(
+                "flex h-12 w-12 items-center justify-center rounded-xl border font-mono text-xl font-bold",
+                passed
+                  ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200"
+                  : "border-rose-400/40 bg-rose-400/10 text-rose-200",
+              )}
+            >
+              {grade.grade}
+            </div>
+            <div className="text-[13px] leading-tight">
+              <div className="text-white">GPA {grade.gpa}</div>
+              <div className="text-neutral-400">{grade.note}</div>
+              <div
+                className={cn(
+                  "mt-0.5 font-mono text-[11px] uppercase tracking-widest",
+                  passed ? "text-emerald-300" : "text-rose-300",
+                )}
+              >
+                {passed ? "Pass" : `Below ${PASS_MARK}`}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Where the total sits, with the pass mark called out */}
+        <div className="relative mt-4 h-2.5 overflow-hidden rounded-full border border-white/5 bg-white/[0.03]">
+          <div
+            className={cn(
+              "h-full rounded-full bg-gradient-to-r transition-[width] duration-200",
+              passed
+                ? "from-emerald-400/70 to-sky-300/50"
+                : "from-rose-400/70 to-amber-300/50",
+            )}
+            style={{ width: `${total}%` }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 w-px bg-white/40"
+            style={{ left: `${PASS_MARK}%` }}
+          />
+        </div>
+        <div className="mt-1.5 flex justify-between font-mono text-[10.5px] text-neutral-500">
+          <span>0</span>
+          <span>pass {PASS_MARK}</span>
+          <span>100</span>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -1379,8 +1517,8 @@ function ExamTimetable() {
         </div>
       </div>
       <p className="mt-1 text-[12.5px] text-neutral-500">
-        Nine sessions over 27 hours. Three quizzes along the way and one term
-        exam at the end.
+        {TOTAL_SESSIONS} sessions over {TOTAL_HOURS} hours, {SESSION_HOURS}h
+        each. Three quizzes along the way and one term exam at the end.
       </p>
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
@@ -1505,6 +1643,20 @@ function Hardware() {
         caption="The tiny program that wakes the computer up when you press power."
         chips={["checks every part", "then loads the system"]}
         visual={<BiosRealisticVisual />}
+      />
+
+      <SubTopic
+        id="memory-workflow"
+        emoji="🔄"
+        title="Computer Memory Workflow"
+        caption="What happens the moment you press power — and where a program actually lives on its way to being run."
+        chips={[
+          "ROM wakes it up",
+          "SSD loads it",
+          "RAM holds it",
+          "CPU runs it",
+        ]}
+        visual={<MemoryWorkflowVisual />}
       />
 
       <SubTopic
@@ -1933,18 +2085,35 @@ function Security() {
       />
 
       <SubTopic
-        id="stuxnet"
-        emoji="🧬"
-        title="The Sneakiest Virus Ever Made · Stuxnet"
-        caption="Two governments built a tiny computer virus to break a nuclear factory in Iran. The factory had NO internet. So the virus hid inside a USB stick, slipped in with a worker, and quietly broke the machines — while lying to the workers that everything was fine. Same trick could hit a Cambodian factory tomorrow."
+        id="recent-hacks"
+        emoji="📰"
+        title="Real Hacks You Can Name · 2021 → 2025"
+        caption="Six attacks from the last five years. Look at how each one got in: a code server nobody guarded, a maths bug, a form input, a friendly volunteer, one login with no 2FA, and a stolen developer key. Not one of them broke the encryption — they walked in through people and process."
         chips={[
-          "hid inside a USB stick",
-          "factory had NO internet",
-          "broke real machines, not files",
-          "lied to the workers on screen",
-          "about 1,000 machines destroyed",
+          "2021 · a backdoor inside PHP itself",
+          "2022 · $570M minted on Binance Bridge",
+          "2023 · MOVEit SQL injection · 96M people",
+          "2024 · xz · a 2-year undercover volunteer",
+          "2024 · Change Healthcare · no 2FA · 192.7M people",
+          "2025 · an npm worm that copied itself",
         ]}
-        visual={<StuxnetRealisticVisual />}
+        visual={<RecentHacksRealisticVisual />}
+      />
+
+      <SubTopic
+        id="binance-hack"
+        emoji="🪙"
+        title="The Biggest Theft in History · Binance, Oct 2026"
+        caption="On 29 October 2026, about $6.36 billion of crypto left Binance, the world's largest exchange, in roughly twenty minutes across ten blockchains. Binance says it began with one software engineer's laptop being taken over. The attackers then abused the wallet's multi-signature setup, so the hot wallet signed their transfers as if they were normal work. Blockchain investigators link it to a North Korea-backed crew. Because every move is written on a public ledger, Tether and Circle could freeze about $3 billion within hours, and Binance said it would absorb the loss rather than pass it to users. Figures are as of 1 November 2026 and still moving."
+        chips={[
+          "$6.36 billion · ~20 minutes",
+          "10 blockchains at once",
+          "started with ONE laptop",
+          "~$3B frozen on-chain",
+          "no code was cracked",
+          "blamed on North Korea",
+        ]}
+        visual={<BinanceHackRealisticVisual />}
       />
 
       <SubTopic
@@ -2100,6 +2269,34 @@ function Conclusion() {
             <div>Year: <span className="text-white"><ClientYear /></span></div>
           </div>
         </div>
+
+        <Link
+          href="/roadmap"
+          className="group mt-6 block rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-all hover:border-accent/40 hover:bg-white/[0.05]"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-2xl">
+              🧭
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-accent-bright">
+                <Compass className="h-4 w-4" /> What next?
+              </div>
+              <p className="mt-1.5 text-[16px] font-semibold text-white">
+                So which IT job should you aim for?
+              </p>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-neutral-400">
+                Six paths — websites, phone apps, backend, data and AI,
+                security, fixing computers. Three steps each, and free places
+                to learn them.
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-accent/40 bg-accent-soft px-4 py-2 text-[13px] font-medium text-accent-bright sm:self-auto">
+              Open the roadmap
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </div>
+        </Link>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">

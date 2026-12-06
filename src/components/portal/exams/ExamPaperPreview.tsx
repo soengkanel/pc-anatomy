@@ -1,0 +1,240 @@
+"use client";
+
+// Paper preview of a quiz/exam in a Cambodian exam-sheet layout: national
+// header (ព្រះរាជាណាចក្រកម្ពុជា / ជាតិ សាសនា ព្រះមហាក្សត្រ), school and subject block,
+// student fields, numbered questions, and a footer with page numbers.
+// It prints through the browser, so Khmer text renders with real fonts.
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Printer, X } from "lucide-react";
+import { inputCls } from "./examUi";
+
+type Q = { q: string; options: string[]; answer: number };
+
+type Settings = {
+  school: string;
+  subject: string;
+  date: string;
+  year: string;
+  className: string;
+  labels: "khmer" | "latin";
+  answerKey: boolean;
+};
+
+const DEFAULTS: Settings = {
+  school: "IDIC",
+  subject: "",
+  date: "",
+  year: "",
+  className: "",
+  labels: "khmer",
+  answerKey: false,
+};
+
+const KEY = "idic.paper.settings";
+const KH_LETTERS = ["ក", "ខ", "គ", "ឃ", "ង", "ច"];
+const KH_DIGITS = "០១២៣៤៥៦៧៨៩";
+const khNum = (n: number) => String(n).replace(/\d/g, (d) => KH_DIGITS[Number(d)]);
+
+export function ExamPaperPreview({
+  title, kind, questions, points, timeLimit, instructions, defaultClass, onClose,
+}: {
+  title: string;
+  kind: "quiz" | "exam";
+  questions: Q[];
+  points: number;
+  timeLimit: number | null;
+  instructions: string;
+  defaultClass: string;
+  onClose: () => void;
+}) {
+  const [s, setS] = useState<Settings>(DEFAULTS);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // Remember the school/subject details between sessions (this browser only).
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore saved settings once on mount
+      setS({ ...DEFAULTS, ...saved, className: "" });
+    } catch {}
+    setMounted(true);
+  }, []);
+  useEffect(() => {
+    if (mounted) localStorage.setItem(KEY, JSON.stringify({ ...s, className: undefined }));
+  }, [s, mounted]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((x) => ({ ...x, [k]: v }));
+  const total = questions.length * points;
+  const letter = (i: number) => (s.labels === "khmer" ? KH_LETTERS[i] : "ABCDEF"[i]);
+  const cls = s.className || defaultClass;
+  const kindKm = kind === "exam" ? "ប្រឡង" : "សំណួរតេស្ត";
+  const kindEn = kind === "exam" ? "EXAMINATION" : "QUIZ";
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className="exam-print-portal fixed inset-0 z-[300] flex flex-col bg-neutral-900/95 backdrop-blur-sm">
+      {/* Print rules: show only this portal, A4, repeat the footer on every page, number the pages. */}
+      <style>{`
+        @page { size: A4; margin: 14mm 14mm 18mm; @bottom-center { content: counter(page) " / " counter(pages); font: 9pt sans-serif; color: #444; } }
+        @media print {
+          body > *:not(.exam-print-portal) { display: none !important; }
+          .exam-print-portal { position: static !important; background: #fff !important; display: block !important; }
+          .exam-noprint { display: none !important; }
+          .exam-scroll { overflow: visible !important; padding: 0 !important; }
+          .exam-sheet { box-shadow: none !important; margin: 0 !important; width: auto !important; min-height: 0 !important; padding: 0 !important; }
+          .exam-footer { position: fixed; bottom: -12mm; left: 0; right: 0; }
+        }
+        .exam-sheet { font-family: var(--font-noto-khmer), "Khmer OS Siemreap", "Noto Sans Khmer", "Times New Roman", serif; }
+        .exam-q { break-inside: avoid; }
+      `}</style>
+
+      {/* Toolbar (not printed) */}
+      <div className="exam-noprint border-b border-white/10 bg-[#0d111a] px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-end gap-3">
+          <Field label="School / institute"><input value={s.school} onChange={(e) => set("school", e.target.value)} className={inputCls} /></Field>
+          <Field label="Subject"><input value={s.subject} onChange={(e) => set("subject", e.target.value)} placeholder="Introduction to IT" className={inputCls} /></Field>
+          <Field label="Class"><input value={s.className} onChange={(e) => set("className", e.target.value)} placeholder={defaultClass || "T2-S1"} className={inputCls} /></Field>
+          <Field label="Date"><input value={s.date} onChange={(e) => set("date", e.target.value)} placeholder="__ / __ / ____" className={inputCls} /></Field>
+          <Field label="Academic year"><input value={s.year} onChange={(e) => set("year", e.target.value)} placeholder="2026–2027" className={inputCls} /></Field>
+          <Field label="Answer letters">
+            <select value={s.labels} onChange={(e) => set("labels", e.target.value as Settings["labels"])} className="w-full rounded-md border border-white/10 bg-black/40 px-3 py-2 text-[13px] text-white">
+              <option value="khmer">ក ខ គ ឃ</option>
+              <option value="latin">A B C D</option>
+            </select>
+          </Field>
+          <label className="flex items-center gap-2 pb-2 text-[12.5px] text-neutral-200">
+            <input type="checkbox" checked={s.answerKey} onChange={(e) => set("answerKey", e.target.checked)} /> Answer key (teacher copy)
+          </label>
+          <span className="flex-1" />
+          <button onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/60 bg-violet-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-500/45">
+            <Printer className="h-4 w-4" /> Print / Save as PDF
+          </button>
+          <button onClick={onClose} className="rounded-full border border-white/15 p-2 text-neutral-300 hover:bg-white/10" aria-label="Close preview"><X className="h-4 w-4" /></button>
+        </div>
+      </div>
+
+      {/* The sheet */}
+      <div className="exam-scroll flex-1 overflow-y-auto px-4 py-6">
+        <article className="exam-sheet relative mx-auto min-h-[297mm] w-[210mm] max-w-full bg-white px-[14mm] pb-[22mm] pt-[12mm] text-[11.5pt] leading-relaxed text-black shadow-2xl">
+          {/* National header */}
+          <header className="text-center">
+            <div className="text-[14pt] font-bold">ព្រះរាជាណាចក្រកម្ពុជា</div>
+            <div className="text-[12pt] font-bold">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+            <div className="mt-0.5 text-[16pt] leading-none tracking-[0.3em]" aria-hidden="true">〰〰〰</div>
+          </header>
+
+          <div className="mt-3 flex items-start justify-between gap-6">
+            <div className="text-[11pt]">
+              <div className="font-bold">{s.school || "—"}</div>
+              {cls && <div>ថ្នាក់ / Class: <b>{cls}</b></div>}
+            </div>
+            <div className="text-right text-[10.5pt]">
+              {s.year && <div>ឆ្នាំសិក្សា / Year: <b>{s.year}</b></div>}
+              {s.date && <div>កាលបរិច្ឆេទ / Date: <b>{s.date}</b></div>}
+            </div>
+          </div>
+
+          {/* Title block */}
+          <div className="mt-3 border-y-2 border-black py-2 text-center">
+            <div className="text-[15pt] font-bold">{kindKm} · {kindEn}</div>
+            <div className="text-[13pt] font-semibold">{title || "Untitled"}</div>
+          </div>
+          <table className="mt-2 w-full border-collapse text-[10.5pt]">
+            <tbody>
+              <tr>
+                <Cell k="មុខវិជ្ជា / Subject" v={s.subject || "—"} />
+                <Cell k="រយៈពេល / Duration" v={timeLimit ? `${timeLimit} នាទី / min` : "—"} />
+                <Cell k="ពិន្ទុសរុប / Total" v={`${total}`} />
+              </tr>
+            </tbody>
+          </table>
+
+          {/* Student fields */}
+          <div className="mt-3 grid grid-cols-[1.6fr_1fr_0.7fr_0.7fr] gap-x-3 gap-y-1 text-[10.5pt]">
+            <Blank label="ឈ្មោះ / Name" />
+            <Blank label="អត្តលេខ / ID" />
+            <Blank label="ភេទ / Sex" />
+            <div className="row-span-1 border-2 border-black px-2 py-0.5 text-center">
+              <div className="text-[9pt]">ពិន្ទុ / Score</div>
+              <div className="text-[14pt] leading-tight">&nbsp;/ {total}</div>
+            </div>
+          </div>
+
+          {instructions.trim() && (
+            <p className="mt-3 whitespace-pre-line border border-black px-3 py-1.5 text-[10pt]">
+              <b>ការណែនាំ / Instructions: </b>{instructions}
+            </p>
+          )}
+          <p className="mt-3 text-[10pt]">
+            <b>សូមជ្រើសរើសចម្លើយតែមួយគត់ក្នុងមួយសំណួរ។</b> Choose ONE answer per question.
+            {" "}({points} {points === 1 ? "ពិន្ទុ / point" : "ពិន្ទុ / points"} each)
+          </p>
+
+          {/* Questions */}
+          <ol className="mt-3 space-y-3">
+            {questions.map((q, i) => (
+              <li key={i} className="exam-q">
+                <div className="flex gap-2">
+                  <span className="shrink-0 font-bold">{s.labels === "khmer" ? khNum(i + 1) : i + 1}.</span>
+                  <span className="flex-1">{q.q || <i className="text-neutral-400">(no question text)</i>}</span>
+                </div>
+                <div className={`mt-1 grid gap-x-4 gap-y-0.5 pl-6 ${q.options.every((o) => o.length < 28) ? "grid-cols-2" : "grid-cols-1"}`}>
+                  {q.options.map((o, oi) => {
+                    const right = s.answerKey && q.answer === oi;
+                    return (
+                      <div key={oi} className={`flex gap-2 ${right ? "font-bold underline decoration-2" : ""}`}>
+                        <span className="shrink-0">{letter(oi)}.</span>
+                        <span>{o || <i className="text-neutral-400">(empty)</i>}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </li>
+            ))}
+            {questions.length === 0 && <li className="py-8 text-center text-neutral-400">No questions yet.</li>}
+          </ol>
+
+          <p className="mt-6 text-center text-[10pt] tracking-widest">— ចប់ / END —</p>
+
+          {/* Footer: fixed on every printed page, pinned to the sheet bottom on screen */}
+          <footer className="exam-footer absolute inset-x-[14mm] bottom-[8mm] flex items-center justify-between border-t border-black pt-1 text-[8.5pt] text-neutral-700">
+            <span>{s.school}{s.subject ? ` · ${s.subject}` : ""}</span>
+            <span>{title} · {kindEn}</span>
+            <span>{questions.length} សំណួរ / questions · {total} pts</span>
+          </footer>
+        </article>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label className="block min-w-[130px] flex-1 text-[11px] font-medium text-neutral-400">{label}<div className="mt-1">{children}</div></label>;
+}
+
+function Cell({ k, v }: { k: string; v: string }) {
+  return (
+    <td className="border border-black px-2 py-1">
+      <span className="text-[9pt]">{k}: </span><b>{v}</b>
+    </td>
+  );
+}
+
+function Blank({ label }: { label: string }) {
+  return (
+    <div className="flex items-end gap-1">
+      <span className="shrink-0">{label}:</span>
+      <span className="mb-1 block flex-1 border-b border-dotted border-black">&nbsp;</span>
+    </div>
+  );
+}

@@ -105,7 +105,7 @@ export function Sidebar({
             <section className="space-y-1.5 rounded-xl border border-line bg-surface-2/60 p-3.5">
               <h4 className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-accent">
                 <MapPin className="h-3 w-3" strokeWidth={1.8} />
-                Primary Function
+                What It Does
               </h4>
               <p className="text-[12.5px] leading-relaxed text-foreground/85">
                 {component.function}
@@ -116,7 +116,7 @@ export function Sidebar({
             <section className="space-y-1.5">
               <h4 className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-2">
                 <Crosshair className="h-3 w-3 text-accent" strokeWidth={1.8} />
-                Why It Is Important
+                Why It Matters
               </h4>
               <p className="text-[12.5px] leading-relaxed text-foreground/85">
                 {component.importance}
@@ -127,7 +127,7 @@ export function Sidebar({
             <section className="space-y-2">
               <h4 className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-2">
                 <Lightbulb className="h-3 w-3 text-accent" strokeWidth={1.8} />
-                Interesting Facts
+                Good to Know
               </h4>
               {component.facts.map((fact) => (
                 <div

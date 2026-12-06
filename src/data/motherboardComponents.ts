@@ -31,15 +31,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [0, 1, 0.3],
     title: "CPU Socket",
     description:
-      "The CPU socket is the precision-machined landing zone where the processor installs. Metal contacts (pins or lands) connect every CPU lead to the motherboard's traces, and a retention arm locks the processor securely in place.",
+      "The socket is the spot where the CPU sits. Its metal contacts link every pin on the chip to the board.",
     function:
-      "Physically mounts the CPU and carries thousands of electrical connections between the processor, memory controller, and the rest of the system.",
+      "Holds the CPU and carries thousands of connections between it and the rest of the board.",
     importance:
-      "The socket decides which CPUs a motherboard supports. Wrong generation, wrong pin count, or a bent pin means the machine will not boot.",
+      "The socket decides which CPUs the board accepts. Wrong type or one bent pin, and the PC won't start.",
     facts: [
-      "Modern LGA sockets hold over 1,700 delicate pins — one bent pin can kill the board.",
-      "Intel uses pins on the board (LGA); AMD boards have holes and pins on the CPU (PGA).",
-      "Socket pins are gold-plated for corrosion resistance and conductivity.",
+      "A modern socket has over 1,700 tiny contacts — one bent one can ruin the board.",
+      "Intel puts the pins on the board; AMD puts them on the chip.",
     ],
   },
   {
@@ -52,15 +51,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [0.9, 0.55, 0.3],
     title: "RAM Slots",
     description:
-      "DIMM slots are the long sockets that hold system memory. Each DDR5 module clicks into a channel, and most boards offer two or four slots laid out so you can populate them for optimal dual-channel bandwidth.",
+      "These long slots hold the memory sticks. Each one clicks into place, and most boards have two or four.",
     function:
-      "Carries power and data between the memory controller and the RAM sticks, letting the CPU access active programs at nanosecond speeds.",
+      "Carries power and data between the CPU and the memory sticks.",
     importance:
-      "The number of slots and their channel layout set your upgrade ceiling — a two-slot board caps you at two DIMMs, while four-slot boards allow larger totals.",
+      "The number of slots sets how much memory you can add later.",
     facts: [
-      "Populating matching slots (A2/B2) enables dual-channel mode, nearly doubling memory bandwidth.",
-      "DDR5 modules place the voltage regulator directly on the stick.",
-      "A single DIMM 'skips' a slot so the slots line up with the board's channel wiring.",
+      "Using matching slots lets two sticks work as a pair, which is much faster.",
+      "A single stick skips a slot so it lines up with the board's wiring.",
     ],
   },
   {
@@ -72,15 +70,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [0, 0.5, -1],
     title: "PCIe x16 Slot",
     description:
-      "The PCIe x16 slot is the primary high-bandwidth expansion lane — the home of the graphics card. Its 16 lanes deliver data between the GPU and CPU faster than almost any other connector on the board.",
+      "This is the long slot the graphics card goes into. It is the fastest connection on the board.",
     function:
-      "Connects add-in cards — most importantly the GPU — to the processor and memory over a high-speed serial link.",
+      "Connects the graphics card, and other add-in cards, straight to the CPU.",
     importance:
-      "It is the critical path for gaming and rendering; a x8 or x4 slot cripples graphics performance, and a damaged slot can prevent the system from posting.",
+      "Graphics performance depends on it, and a damaged slot can stop the PC from starting.",
     facts: [
-      "PCIe 5.0 x16 pushes up to 128 GB/s — over 8× the bandwidth of the original PCIe 1.0.",
-      "The long slot is keyed so a card can only be inserted one way.",
-      "Some boards let you split the x16 into x8/x8 for dual-GPU setups.",
+      "It can carry up to 128 GB of data every second.",
+      "The slot is notched so a card only fits one way.",
     ],
   },
   {
@@ -92,15 +89,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [0.45, 0.7, -0.75],
     title: "M.2 NVMe Slot",
     description:
-      "The M.2 slot is a low-profile connector that mounts solid state drives directly onto the board. NVMe drives here run over PCIe lanes, bypassing the SATA bottleneck for multi-gigabyte-per-second transfers.",
+      "The M.2 slot holds a storage stick flat against the board. It is the fastest place to put a drive.",
     function:
-      "Hosts M.2 storage (SSDs and Wi-Fi cards), delivering data straight to the CPU or chipset over PCIe or SATA lanes.",
+      "Holds M.2 drives and Wi-Fi cards, wired straight to the CPU.",
     importance:
-      "An M.2 NVMe slot is what makes a PC boot in seconds — the fastest consumer storage connects here, not to a 2.5-inch bay.",
+      "This slot is why a modern PC starts in seconds.",
     facts: [
-      "A single M.2 NVMe drive can outpace several SATA SSDs in RAID.",
-      "Hotter drives can throttle, so many slots sit under a dedicated heatsink.",
-      "M.2 comes in lengths from 2230 to 22110, keyed by notches for PCIe or SATA.",
+      "One M.2 drive can beat several older SSDs working together.",
+      "The sticks get hot, so many slots sit under a metal cover.",
     ],
   },
   {
@@ -112,15 +108,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [1, 0.45, 0.2],
     title: "24-pin ATX Power Connector",
     description:
-      "The 24-pin header is the motherboard's main power feed. It delivers +3.3 V, +5 V, and +12 V from the power supply, distributing power across the board so every component has juice to run.",
+      "This thick 24-pin plug is the board's main power feed from the power supply.",
     function:
-      "Supplies the primary voltage rails and grounds to the motherboard, powering the board's circuitry and feeding the CPU and memory VRMs.",
+      "Brings power from the power supply into the whole board.",
     importance:
-      "If this connector is loose or mis-seated, the board gets no power and the system stays dead — no fans, no beeps, nothing.",
+      "If it isn't pushed in fully the PC stays completely dead — no fans, no lights.",
     facts: [
-      "It is keyed with one clipped pin so it can only plug in one way.",
-      "The 4 extra pins versus the old 20-pin header were added for the +12 V rail.",
-      "A failing ATX connector is a common cause of intermittent no-power faults.",
+      "One pin is shaped differently so the plug only fits one way.",
+      "A worn plug here is a common cause of random no-power faults.",
     ],
   },
   {
@@ -133,15 +128,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [0.7, 0.55, -0.6],
     title: "SATA Ports",
     description:
-      "SATA ports connect 2.5-inch SSDs, 3.5-inch hard drives, and optical drives. SATA III moves 6 Gb/s — plenty for mechanical drives, though slower than NVMe for solid state.",
+      "SATA ports connect hard drives and 2.5-inch SSDs with a thin cable.",
     function:
-      "Carries data to and from SATA storage drives and powers the connection between the drive and the chipset.",
+      "Carries data between the board and the drives sitting in the case's bays.",
     importance:
-      "They are the workhorses of bulk storage — most multi-drive builds still hang their HDDs and SATA SSDs off these ports.",
+      "This is where most large, cheap storage still plugs in.",
     facts: [
-      "SATA III tops out at 6 Gb/s (about 550 MB/s real-world).",
-      "The port is L-shaped so cables cannot be reversed.",
-      "All SATA versions are cross-compatible, so old drives work in new boards.",
+      "SATA moves about 550 MB a second, which is plenty for a hard drive.",
+      "The port is L-shaped so the cable can't go in backwards.",
     ],
   },
   {
@@ -153,15 +147,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [-0.9, 0.5, 0.3],
     title: "CMOS Battery",
     description:
-      "The small coin-cell battery keeps the CMOS memory alive when the PC is unplugged. CMOS stores BIOS settings — boot order, clocks, and profiles — so the board remembers its configuration between sessions.",
+      "This coin-sized battery keeps the board's settings and clock alive while the PC is unplugged.",
     function:
-      "Powers the real-time clock and the small memory holding UEFI/BIOS settings when mains power is off.",
+      "Powers the clock and the small memory that stores the board's settings.",
     importance:
-      "A dead battery resets your BIOS settings and the system clock; after a few years it silently fails and must be swapped.",
+      "When it dies the clock resets and the board forgets its settings.",
     facts: [
-      "It is usually a CR2032 lithium cell that lasts 5–10 years.",
-      "Removing it for 30 seconds is the classic 'hard reset' to clear a locked BIOS.",
-      "The RTC keeps running even in a completely powered-down PC thanks to this battery.",
+      "It is a CR2032 cell and usually lasts 5 to 10 years.",
+      "Taking it out for 30 seconds is the classic way to reset a stuck board.",
     ],
   },
   {
@@ -173,15 +166,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [0, 0.65, -0.75],
     title: "Chipset",
     description:
-      "The chipset is the motherboard's traffic controller. It manages the slower, high-volume connections — USB, SATA, M.2, audio, and networking — and routes them to the CPU, often hidden under a decorative heatsink.",
+      "The chipset is the board's traffic controller. It handles USB, drives, sound, and network, and passes their data to the CPU.",
     function:
-      "Coordinates I/O devices, storage, and expansion, funneling their data to the processor while offloading management tasks.",
+      "Manages the ports and drives, and routes their data to the CPU.",
     importance:
-      "The chipset (e.g., B650 vs X870) determines how many USB/SATA/M.2 ports you get and whether features like overclocking or PCIe 5.0 are unlocked.",
+      "It decides how many USB, drive, and M.2 ports you get, and which extras are unlocked.",
     facts: [
-      "The chipset sits on the board under its own heatsink because it draws real power.",
-      "High-end chipsets unlock extra PCIe lanes and faster I/O.",
-      "Modern chipsets link to the CPU over a dedicated DMI link.",
+      "It sits under its own metal cover because it gets warm.",
+      "Pricier chipsets unlock more ports and faster connections.",
     ],
   },
   {
@@ -194,15 +186,14 @@ export const MOTHERBOARD_PARTS: MotherboardPart[] = [
     view: [-1, 0.4, 0.15],
     title: "Rear I/O Ports",
     description:
-      "The rear I/O panel is the cluster of ports along the back edge of the board — USB, Ethernet, audio jacks, video outputs, and more. It is the permanent connection point for your peripherals and network.",
+      "The rear panel is the row of ports at the back of the board: USB, network, sound, and video.",
     function:
-      "Exposes the motherboard's built-in connectivity to the outside world: USB devices, network cable, audio, and integrated graphics.",
+      "Brings the board's built-in connections out to the back of the PC.",
     importance:
-      "These ports are what you actually plug into daily. Their count and speed set how many monitors and devices your built-in hardware can serve.",
+      "These are the ports you plug into every day, so their number and speed matter.",
     facts: [
-      "USB ports on the rear I/O often run at full speed, while front-panel ports share bandwidth.",
-      "Many boards offer a BIOS flashback USB port that can update firmware without a CPU.",
-      "Thunderbolt and 2.5 GbE ports are premium rear I/O additions.",
+      "Back ports usually run at full speed; front ones often share it.",
+      "Some boards have a special USB port for updating firmware.",
     ],
   },
 ];

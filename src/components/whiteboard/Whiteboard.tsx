@@ -8,15 +8,13 @@ import { Tldraw } from "tldraw";
 import "tldraw/tldraw.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BrainCircuit, GraduationCap, Layers, Rocket } from "lucide-react";
+import { ArrowLeft, GraduationCap, Layers } from "lucide-react";
 
 // Quick-jump chips to every course so the professor can dart back to the
 // lesson deck from a whiteboard session without hunting the browser back
 // button.
 const COURSE_LINKS = [
   { href: "/lecture", label: "IT Lecture", icon: Layers },
-  { href: "/ml", label: "ML", icon: BrainCircuit },
-  { href: "/rust", label: "Rust", icon: Rocket },
 ] as const;
 
 export default function Whiteboard() {

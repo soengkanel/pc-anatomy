@@ -32,15 +32,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0.5, 0.4, 1.0],
     title: "Case & Chassis",
     description:
-      "The case is the structural skeleton of the system unit. It anchors every component, guides airflow from intake to exhaust, hides cables, and shields the parts inside from dust, static, and physical damage — with tempered glass panels to show it all off.",
+      "The case is the frame that holds everything together. It keeps the parts in place, guides air through them, and keeps dust and knocks out.",
     function:
-      "Mounts the motherboard, GPU, PSU, drives, and fans while directing airflow and routing cables for a cool, clean build.",
+      "Holds the motherboard, graphics card, power supply, drives, and fans, and guides air past them.",
     importance:
-      "The chassis decides what fits — motherboard size, GPU length, cooler height, and fan counts all depend on the case you choose.",
+      "The case decides what fits: board size, card length, cooler height, and how many fans.",
     facts: [
-      "Tempered glass side panels give a view of the internals but add weight and fragility.",
-      "Mesh-front cases feed fans more air than sealed glass fronts, improving thermals.",
-      "Cable-routing channels behind the motherboard tray keep airflow unobstructed.",
+      "A mesh front gives the fans more air than a sealed glass one.",
+      "Glass side panels look good but add weight and break easily.",
     ],
   },
   {
@@ -52,15 +51,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0.25, 0.05, 0.97],
     title: "Motherboard",
     description:
-      "The motherboard is the main printed circuit board that physically and electrically ties the whole system together. Power, data, and control signals travel across its traces between the CPU, RAM, GPU, storage, and every header and port.",
+      "The motherboard is the board everything plugs into. Power and data travel across it between the CPU, memory, graphics card, and drives.",
     function:
-      "Distributes power from the PSU, routes data between components, and hosts the CPU, memory, expansion slots, and I/O.",
+      "Connects every part and shares power and data between them.",
     importance:
-      "Every part plugs into the board — its socket, chipset, and layout define which components your system can use.",
+      "Everything plugs in here, so the board decides which parts you can use.",
     facts: [
-      "The board is mounted on brass standoffs so it never shorts against the case.",
-      "The 24-pin ATX power header feeds the whole board from the PSU.",
-      "Front-panel headers carry the power button, LEDs, and USB to the front of the case.",
+      "It sits on brass pillars so it never touches the metal case.",
+      "One thick 24-pin plug powers the whole board.",
     ],
   },
   {
@@ -72,15 +70,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0, 1, 0.35],
     title: "CPU & Water Block",
     description:
-      "The CPU is the silicon brain of the system, executing billions of instructions per second. Here it is capped by a liquid-cooling water block — a copper plate and micro-channel labyrinth that pulls heat straight off the processor die and into the cooling loop.",
+      "The CPU is the brain of the computer. Here it is capped by a water block — a copper plate that pulls heat straight off the chip into the cooling liquid.",
     function:
-      "Executes all program instructions and coordinates the system, while the water block conducts its heat into the liquid cooling loop.",
+      "Runs every instruction, while the water block carries its heat into the liquid loop.",
     importance:
-      "Without efficient cooling the CPU throttles or shuts down — the water block is what lets it sustain full boost clocks under load.",
+      "Without good cooling the CPU slows itself down, so the block is what keeps it at full speed.",
     facts: [
-      "Water blocks transfer heat far more efficiently than air coolers, enabling quieter builds.",
-      "Thermal paste fills the microscopic gaps between the CPU lid and the block's cold plate.",
-      "A single CPU can pull over 200 W — enough to heat a small room under sustained load.",
+      "Water carries heat away better than air, so these builds run quieter.",
+      "A busy CPU can give off over 200 W of heat — as much as a small heater.",
     ],
   },
   {
@@ -92,15 +89,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0.7, 0.7, 0.35],
     title: "RAM Modules",
     description:
-      "RAM is the system's high-speed working memory. These four modules hold the data and instructions the CPU is actively using, trading capacity for the nanosecond access times that keep everything running smoothly.",
+      "RAM is the computer's short-term memory. These four sticks hold whatever the CPU is working on right now.",
     function:
-      "Stores active programs and data for instant CPU access, acting as the fast staging area between the CPU and storage.",
+      "Holds open apps and files so the CPU can reach them instantly.",
     importance:
-      "Capacity and speed set how many tasks you can juggle — too little RAM forces the system to spill work onto slower storage.",
+      "Too little RAM and the computer falls back on slow storage, so everything stutters.",
     facts: [
-      "Populating alternate slots enables dual-channel mode for higher bandwidth.",
-      "Each module here carries a heatsink — and on this build, RGB lighting.",
-      "RAM is volatile: everything in it vanishes the instant power is cut.",
+      "Filling alternate slots lets two sticks work as a pair, which is faster.",
+      "RAM forgets everything the moment the power goes off.",
     ],
   },
   {
@@ -112,15 +108,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0.25, 0.15, 0.95],
     title: "M.2 SSD",
     description:
-      "The M.2 SSD is a slim, gumstick-sized NVMe drive mounted directly on the motherboard. It connects over PCIe lanes, bypassing the SATA bottleneck to reach multi-gigabyte-per-second transfer speeds — the reason modern PCs boot in seconds.",
+      "The M.2 SSD is a small stick of storage that screws straight onto the motherboard. No cables, and it is the fastest storage here.",
     function:
-      "Hosts the operating system and hot files on flash memory connected straight to the CPU or chipset over PCIe.",
+      "Holds the system and the files you open most, wired straight to the board.",
     importance:
-      "As the fastest storage tier in the system, it defines how snappy boot, app launch, and file access feel.",
+      "It sets how fast the PC starts and how quickly apps and files open.",
     facts: [
-      "Top M.2 NVMe drives read over 7 GB/s — fast enough to copy a movie in under a second.",
-      "The drive screws directly to the motherboard tray, needing no cables.",
-      "Hot M.2 drives can throttle, which is why some sit under dedicated heatsinks.",
+      "A fast one reads over 7 GB a second — a whole movie in about a second.",
+      "They get hot, so many sit under a small metal cover.",
     ],
   },
   {
@@ -132,15 +127,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0.35, 0.55, 0.95],
     title: "SATA SSD",
     description:
-      "This 2.5-inch solid state drive stores data on flash chips rather than spinning platters. Mounted in a drive bay, it offers silent, shock-resistant bulk storage that still outpaces any mechanical hard drive by a wide margin.",
+      "This 2.5-inch drive stores files on memory chips instead of a spinning disc. It sits in a bay and runs silently.",
     function:
-      "Persists programs, games, and files on flash memory, delivering fast random access with no moving parts.",
+      "Stores programs, games, and files, with nothing moving inside.",
     importance:
-      "It's the ideal companion drive — quiet, durable, and quick enough for games and media that don't need M.2 speeds.",
+      "A good second drive: quiet, tough, and fast enough for games and media.",
     facts: [
-      "A 2.5-inch SATA SSD tops out around 550 MB/s, still roughly ten times faster than an HDD.",
-      "With no moving parts, SSDs survive drops and vibration that would destroy a mechanical drive.",
-      "The drive bolts into a tray and connects with a thin SATA data cable and a power lead.",
+      "About ten times faster than a spinning hard drive.",
+      "With no moving parts it survives knocks that would kill a hard drive.",
     ],
   },
   {
@@ -152,15 +146,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0.5, 0.35, 1.0],
     title: "Graphics Card",
     description:
-      "The graphics card is a massively parallel processor that renders every frame you see. This RTX-class GPU uses thousands of cores to draw 3D scenes, while its triple-fan heatsink and copper heat pipes keep the silicon cool under load.",
+      "The graphics card draws every picture you see. Thousands of small processors work at once, and the three fans keep them cool.",
     function:
-      "Renders graphics for the display and offloads parallel compute for AI, video, and scientific workloads.",
+      "Draws the graphics for the screen and handles video and AI work.",
     importance:
-      "It's the biggest performance lever for gaming and creative work — and the largest, heaviest component in the case.",
+      "It makes the biggest difference for games and creative work, and it is the biggest part in the case.",
     facts: [
-      "Modern GPUs pack over 16,000 cores and draw more power than the whole rest of the PC.",
-      "GPU fans are held off until the card gets hot, keeping the system silent at idle.",
-      "Many cards support RGB and dual BIOS for quiet and performance modes.",
+      "The fans stay off until the card warms up, so the PC is silent when idle.",
+      "A big card can use more power than the rest of the computer together.",
     ],
   },
   {
@@ -172,15 +165,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0, 0.85, 0.6],
     title: "Liquid Cooler Radiator",
     description:
-      "The radiator is where the liquid cooling loop sheds its heat. Warm coolant flows through dozens of thin metal fins while fans push air across them, dumping the CPU and GPU's heat into the case and out of the system.",
+      "The radiator is where the cooling liquid drops its heat. Warm liquid passes through thin metal fins while fans blow air across them.",
     function:
-      "Dissipates heat carried by the coolant into the air, transferring it from the water loop to the room.",
+      "Moves heat from the liquid into the air and out of the case.",
     importance:
-      "The radiator's size and fan configuration determine how much heat the loop can reject — and how quiet the build stays.",
+      "Its size and fans decide how much heat the loop can shed, and how loud it is.",
     facts: [
-      "Thicker radiators with more fins reject more heat but need stronger fans.",
-      "The radiator mounts to the top or front of the case, often behind the glass.",
-      "Push-pull fan setups (fans on both sides) boost airflow at the cost of extra screws.",
+      "A thicker radiator sheds more heat but needs stronger fans.",
+      "It usually mounts at the top or the front of the case.",
     ],
   },
   {
@@ -192,15 +184,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [-0.35, 0.3, 1.0],
     title: "Pump & Reservoir",
     description:
-      "The pump is the heart of the liquid cooling loop. It drives coolant through the water block, tubes, and radiator, while the integrated reservoir holds spare fluid, bleeds air out of the system, and makes maintenance easy.",
+      "The pump is the heart of the liquid cooling loop. It pushes the coolant around, and the tank beside it holds spare liquid and lets trapped air escape.",
     function:
-      "Circulates coolant continuously around the loop and stores extra fluid, removing trapped air bubbles.",
+      "Keeps the coolant moving around the loop all the time.",
     importance:
-      "If the pump stops, the loop loses circulation and the CPU heats up within seconds — it must run reliably at all times.",
+      "If the pump stops, the liquid stops moving and the CPU overheats within seconds.",
     facts: [
-      "Liquid cooling pumps use brushless motors that can run for years without wear.",
-      "The reservoir lets you see coolant level and helps purge air bubbles after filling.",
-      "Pump speed is often tied to CPU temperature for quiet operation at idle.",
+      "The tank lets you see the liquid level at a glance.",
+      "Pump speed often follows CPU temperature, so it stays quiet when idle.",
     ],
   },
   {
@@ -212,15 +203,14 @@ export const SYSTEM_UNIT_PARTS: SystemUnitPart[] = [
     view: [0.65, 0.3, 0.95],
     title: "Power Supply",
     description:
-      "The power supply converts mains AC power into the clean, regulated DC voltages every component needs. Housed in its own compartment at the bottom of the case, it feeds the motherboard, GPU, and drives while protecting the system from surges.",
+      "The power supply turns wall power into the low, steady power the parts need. It sits in its own compartment at the bottom of the case.",
     function:
-      "Steps down and rectifies wall power into +12 V, +5 V, and +3.3 V rails, delivering stable power under load.",
+      "Converts wall power and feeds the board, graphics card, and drives.",
     importance:
-      "PSU quality determines system stability and longevity — a weak unit can reboot, shut down, or even damage other parts.",
+      "A weak power supply causes restarts and shutdowns, and can damage other parts.",
     facts: [
-      "A gold-rated PSU is over 90% efficient, wasting less energy as heat.",
-      "Fully modular units let you plug in only the cables you need for cleaner builds.",
-      "The fan turns off at low load, making the PC silent when idle.",
+      "A good one wastes under a tenth of the power it draws.",
+      "Its fan stops at low load, so the PC is silent when idle.",
     ],
   },
 ];
