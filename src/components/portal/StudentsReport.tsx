@@ -7,6 +7,8 @@ import { createPortal } from "react-dom";
 import { Printer, X } from "lucide-react";
 import { describeClass, parseClass } from "@/lib/classes";
 import { formatPhone } from "@/lib/phone";
+import { exportName } from "@/lib/filename";
+import { usePrintTitle } from "@/lib/use-print-title";
 
 export type ReportStudent = {
   student_id: string;
@@ -22,17 +24,21 @@ const SUBJECT = "Introduction to Information Technology";
 export function StudentsReport({
   students,
   filterLabel,
+  fileParts = [],
   teacherName,
   onClose,
 }: {
   students: ReportStudent[];
   /** What the list is filtered to, e.g. "Active · All classes". */
   filterLabel: string;
+  /** Parts for the saved file name after "IDIC-Students", e.g. the class. */
+  fileParts?: string[];
   teacherName?: string;
   onClose: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
   const [printedAt, setPrintedAt] = useState("");
+  usePrintTitle(exportName("Students", ...fileParts));
   const stamp = () => new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- portal needs the browser; stamp the time once on mount

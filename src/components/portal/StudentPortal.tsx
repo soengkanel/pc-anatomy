@@ -6,7 +6,8 @@ import Link from "next/link";
 import { BookOpen, Loader2 } from "lucide-react";
 import { StudentIdentityForm } from "@/components/lms/StudentIdentityForm";
 import { useStudentIdentity } from "@/lib/lms-client";
-import { PortalShell, hashTab } from "./PortalShell";
+import { PortalShell } from "./PortalShell";
+import { useHash } from "@/lib/use-hash";
 import { StudentExams } from "./exams/StudentExams";
 import { StudentProfile } from "./StudentProfile";
 import { formatPhone } from "@/lib/phone";
@@ -34,7 +35,8 @@ export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) 
     router.push("/");
     router.refresh();
   };
-  const [tab, setTab] = useState(initialTab);
+  // #home · #exams · #courses · #profile — shareable links to each tab.
+  const [tab, go] = useHash(TABS.map((x) => x.id) as readonly string[], initialTab, { results: "home", quizzes: "exams" });
   const [photo, setPhoto] = useState<{ has: boolean; v: number }>({ has: false, v: 0 });
   const signedIn = !!student;
   useEffect(() => {
@@ -48,16 +50,6 @@ export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) 
       alive = false;
     };
   }, [signedIn]);
-
-  useEffect(() => {
-    const t = setTimeout(() => setTab((cur) => hashTab(TABS.map((x) => x.id), cur)), 0);
-    return () => clearTimeout(t);
-  }, []);
-
-  const go = (id: string) => {
-    setTab(id);
-    window.history.replaceState(null, "", `#${id}`);
-  };
 
   if (loading) {
     return (

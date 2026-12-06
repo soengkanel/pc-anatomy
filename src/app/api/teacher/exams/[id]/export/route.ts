@@ -5,6 +5,7 @@ import { getTeacher } from "@/lib/auth";
 import { csvCell } from "@/lib/exams";
 import { loadResults } from "@/lib/exam-results";
 import { buildResultsXlsx } from "@/lib/exam-xlsx";
+import { downloadHeader, exportName } from "@/lib/filename";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,15 +23,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   if (format === "json") return Response.json({ ...res, teacher: teacher.displayName || teacher.username });
 
-  const name = res.exam.title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 60) || "exam";
-  const suffix = res.classFilter ? `-${res.classFilter}` : "";
+  // IDIC-{quiz_name}-{class}; a results sheet covers many students, so there's no student part.
+  const name = exportName(res.exam.title, res.classFilter ?? "All_classes");
 
   if (format === "xlsx") {
     const buf = await buildResultsXlsx(res, teacher.displayName || teacher.username, mask);
     return new Response(new Uint8Array(buf), {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": `attachment; filename="${name}${suffix}-results.xlsx"`,
+        "Content-Disposition": downloadHeader(name, "xlsx"),
       },
     });
   }
@@ -47,7 +48,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   return new Response(lines.join("\n") + "\n", {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${name}${suffix}-results.csv"`,
+      "Content-Disposition": downloadHeader(name, "csv"),
     },
   });
 }

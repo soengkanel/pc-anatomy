@@ -1,3 +1,4 @@
+import { downloadHeader, exportName } from "@/lib/filename";
 import { db, err, noDb } from "@/lib/api";
 import { getTeacher } from "@/lib/auth";
 
@@ -49,7 +50,7 @@ export async function GET(req: Request) {
   return new Response(body, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="idic-${type}-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": downloadHeader(exportName(type === "scores" ? "Scores" : "Submissions", new Date().toISOString().slice(0, 10)), "csv"),
       "Cache-Control": "no-store",
     },
   });

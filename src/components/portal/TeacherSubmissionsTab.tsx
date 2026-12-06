@@ -6,6 +6,7 @@ import { Download, Eye, EyeOff, Loader2, X } from "lucide-react";
 import { ExamPaperPreview, type Answered } from "./exams/ExamPaperPreview";
 import { KindPill, fmtDate } from "./exams/examUi";
 import { ResultsExport } from "./exams/ResultsExport";
+import { useHash } from "@/lib/use-hash";
 
 type Row = {
   id: string; kind: "quiz" | "homework"; status: string; chapter_title: string; course: string;
@@ -361,7 +362,7 @@ function ExamAttempts() {
 }
 
 export function TeacherSubmissionsTab() {
-  const [view, setView] = useState<"exams" | "earlier">("exams");
+  const [view, setView] = useHash(["exams", "earlier"] as const, "exams"); // #exams · #earlier
   return (
     <>
       <div className="flex gap-1.5">

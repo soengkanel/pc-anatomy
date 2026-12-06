@@ -46,6 +46,7 @@ export async function POST(req: Request) {
   }
   clearFailures(key);
   if (row.dropped_at) return err("This account is no longer active. Please contact your teacher.", 403);
+  await db.query("update students set pin_reset_requested_at = null where id = $1 and pin_reset_requested_at is not null", [row.id]);
   if (!(await setSession({ role: "student", sid: row.id }))) return err("Server auth is not configured.", 503);
   return NextResponse.json({ role: "student", redirect: "/student", student: publicStudent(row) });
 }

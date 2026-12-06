@@ -14,7 +14,7 @@ export async function POST(_: Request, ctx: { params: Promise<{ id: string }> })
   if (!db) return noDb();
   const { id } = await ctx.params;
   if (!UUID.test(id)) return err("Invalid student.");
-  const r = await db.query("update students set pin_hash = null where id = $1", [id]);
+  const r = await db.query("update students set pin_hash = null, pin_reset_requested_at = null where id = $1", [id]);
   return r.rowCount ? NextResponse.json({ ok: true }) : err("Student not found.", 404);
 }
 

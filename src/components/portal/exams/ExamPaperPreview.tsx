@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Printer, X } from "lucide-react";
 import { inputCls } from "./examUi";
+import { exportName } from "@/lib/filename";
+import { usePrintTitle } from "@/lib/use-print-title";
 
 type Q = { q: string; options: string[]; answer: number };
 
@@ -106,6 +108,8 @@ export function ExamPaperPreview({
   const total = questions.length * points;
   const letter = (i: number) => (s.labels === "khmer" ? KH_LETTERS[i] : "ABCDEF"[i]);
   const cls = answered ? answered.className : s.className || defaultClass;
+  // Saved PDF name: IDIC-{quiz}-{class}-{student} (no student on the blank paper).
+  usePrintTitle(exportName(title || "Paper", cls, answered?.studentName));
   // Marking summary for an answered paper.
   const chosenOf = (i: number) => answered?.answers[String(i)];
   const isRight = (i: number) =>

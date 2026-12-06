@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, FileSpreadsheet, FileText, Loader2, Printer, X } from "lucide-react";
 import { formatPhone } from "@/lib/phone";
+import { exportName } from "@/lib/filename";
+import { usePrintTitle } from "@/lib/use-print-title";
 
 type Data = {
   exam: { id: string; title: string; kind: "quiz" | "exam"; questionCount: number; maxScore: number; timeLimit: number | null };
@@ -39,6 +41,7 @@ function ResultsReport({ examId, cls, hidden, onClose }: { examId: string; cls?:
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [printedAt, setPrintedAt] = useState("");
+  usePrintTitle(data ? exportName(data.exam.title, data.classFilter ?? "All_classes") : null);
   const stamp = () => new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
   useEffect(() => {

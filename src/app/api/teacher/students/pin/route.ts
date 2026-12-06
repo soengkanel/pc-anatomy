@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     if (!/^[A-Za-z0-9]{4,12}$/.test(pin)) return err("PIN must be 4–12 letters or digits.");
     const hash = await hashAsync(pin); // one hash is enough: same PIN for everyone
     const r = await db.query(
-      "update students set pin_hash = $2, registered_at = coalesce(registered_at, now()), updated_at = now() where id = any($1::uuid[])",
+      "update students set pin_hash = $2, registered_at = coalesce(registered_at, now()), updated_at = now(), pin_reset_requested_at = null where id = any($1::uuid[])",
       [found.rows.map((x) => x.id), hash],
     );
     return NextResponse.json({ updated: r.rowCount });
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       await client.query("begin");
       for (let i = 0; i < out.length; i++) {
         await client.query(
-          "update students set pin_hash = $2, registered_at = coalesce(registered_at, now()), updated_at = now() where id = $1",
+          "update students set pin_hash = $2, registered_at = coalesce(registered_at, now()), updated_at = now(), pin_reset_requested_at = null where id = $1",
           [out[i].id, hashes[i]],
         );
       }
