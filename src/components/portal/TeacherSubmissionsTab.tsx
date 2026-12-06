@@ -277,7 +277,7 @@ function ExamAttempts() {
           <option value="">All classes</option>{classes.map((c) => <option key={c}>{c}</option>)}
         </select>
         <RevealAllButton all={rev.all} onClick={rev.toggleAll} />
-        {exam && <ResultsExport examId={exam} cls={cls || undefined} />}
+        {exam && <ResultsExport examId={exam} cls={cls || undefined} hidden={!rev.all} />}
       </div>
       {error && <p className="text-[12.5px] text-rose-300">{error}</p>}
       {!rows ? (

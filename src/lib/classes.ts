@@ -9,8 +9,8 @@ export const SHIFTS = [
   { n: 3, day: "Sunday", short: "Sun", time: "1:00 – 2:00 PM" },
 ] as const;
 
-/** Highest team number offered in pickers (teams are numbered 1, 2, 3 …). */
-export const MAX_TEAM = 9;
+/** Highest team offered in pickers and accepted for new sign-ups (Team 1 and Team 2 only). */
+export const MAX_TEAM = 2;
 
 export const TEAMS = Array.from({ length: MAX_TEAM }, (_, i) => i + 1);
 
@@ -24,6 +24,12 @@ export function parseClass(code: string): { team: number; shift: number } | null
 }
 
 export const isClassCode = (code: string) => parseClass(code) !== null;
+
+/** A class a student may newly choose: a valid code within the offered teams. Older Team 3+ codes still parse (existing students keep them). */
+export const isOfferedClass = (code: string) => {
+  const p = parseClass(code);
+  return !!p && p.team <= MAX_TEAM;
+};
 
 /** Canonical form ("t2-s1" → "T2-S1"), or null if it isn't a valid class code. */
 export function normalizeClass(code: string): string | null {

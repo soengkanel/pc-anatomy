@@ -6,6 +6,7 @@
 // threads, and markdown-rendered AI replies. Chats persist to
 // localStorage and text replies are animated in with a typewriter.
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -115,7 +116,13 @@ function Typewriter({
   );
 }
 
+/** The sign-in / sign-up page ("/") stays clear: the bubble would cover the form on phones. */
 export function ChatWidget() {
+  const pathname = usePathname();
+  return pathname === "/" ? null : <ChatWidgetInner />;
+}
+
+function ChatWidgetInner() {
   // Whether the chat window is open/closed.
   const [open, setOpen] = useState(false);
   // Current text typed in the input box.

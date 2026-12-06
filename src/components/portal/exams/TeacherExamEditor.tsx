@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, BookOpen, Check, Copy, Eye, FileText, Loader2, Lock, Play, Plus, RotateCcw, Square, Trash2, Unlock, X,
+  ArrowLeft, BookOpen, Check, Copy, Eye, EyeOff, FileText, Loader2, Lock, Play, Plus, RotateCcw, Square, Trash2, Unlock, X,
 } from "lucide-react";
 import { SHIFTS, TEAMS, classCode } from "@/lib/classes";
 import { useKickOut } from "../PortalShell";
@@ -50,6 +50,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [form, setForm] = useState<Form | null>(null);
   const [savedJson, setSavedJson] = useState("");
+  const [showScores, setShowScores] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [bankOpen, setBankOpen] = useState(false);
@@ -446,13 +447,16 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
               {e.results_released ? "Scores released — hide" : "Release scores to students"}
             </button>
           )}
-          <ResultsExport examId={id} />
+          <button onClick={() => setShowScores((v) => !v)} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[12px] text-neutral-200 hover:bg-white/10">
+            {showScores ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {showScores ? "Hide scores" : "Show scores"}
+          </button>
+          <ResultsExport examId={id} hidden={!showScores} />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Stat label="Handed in" value={`${stats.submittedStudents}/${detail.roster.length}`} />
-          <Stat label="Average" value={stats.avg === null ? "—" : `${stats.avg.toFixed(1)}`} sub={`of ${e.questions.length * e.points_per_question}`} />
-          <Stat label="Highest" value={stats.hi === null ? "—" : String(stats.hi)} />
-          <Stat label="Lowest" value={stats.lo === null ? "—" : String(stats.lo)} />
+          <Stat label="Average" value={stats.avg === null ? "—" : showScores ? `${stats.avg.toFixed(1)}` : "**"} sub={`of ${e.questions.length * e.points_per_question}`} />
+          <Stat label="Highest" value={stats.hi === null ? "—" : showScores ? String(stats.hi) : "**"} />
+          <Stat label="Lowest" value={stats.lo === null ? "—" : showScores ? String(stats.lo) : "**"} />
         </div>
 
         {detail.attempts.length > 0 && (
@@ -472,7 +476,7 @@ export function TeacherExamEditor({ id, base }: { id: string; base: string }) {
                         ? <span className="text-emerald-300">Handed in {fmtDate(a.submitted_at)}{a.auto_submitted ? " (auto)" : ""}</span>
                         : <span className="text-amber-300">In progress · {a.answered}/{e.questions.length} answered</span>}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-violet-200">{a.submitted_at ? <>{a.score}<span className="text-neutral-500">/{a.max_score}</span></> : "—"}</td>
+                    <td className="px-3 py-2 text-right font-mono text-violet-200">{a.submitted_at ? <>{showScores ? a.score : <span className="tracking-widest">**</span>}<span className="text-neutral-500">/{a.max_score}</span></> : "—"}</td>
                     <td className="px-3 py-2 text-right">
                       <button onClick={() => resetAttempt(a)} title="Delete this attempt so the student can retake" className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11.5px] text-neutral-300 hover:bg-white/10">
                         <RotateCcw className="h-3 w-3" /> Reset

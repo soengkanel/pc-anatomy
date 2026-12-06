@@ -9,7 +9,8 @@ import type { Results } from "@/lib/exam-results";
 const PURPLE = "FF3B2A8C";
 const SUBJECT = "Introduction to Information Technology";
 
-export async function buildResultsXlsx(r: Results, by: string): Promise<Buffer> {
+/** `mask`: show ** instead of scores, percents and score statistics. */
+export async function buildResultsXlsx(r: Results, by: string, mask = false): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "IDIC";
   wb.created = new Date();
@@ -63,7 +64,7 @@ export async function buildResultsXlsx(r: Results, by: string): Promise<Buffer> 
   const s = r.stats;
   const summary: [string, string | number][] = [
     ["Assigned", s.assigned], ["Handed in", s.submitted], ["Not taken", s.notTaken],
-    ["Average", s.average ?? "—"], ["Highest", s.highest ?? "—"], ["Lowest", s.lowest ?? "—"],
+    ["Average", mask ? "**" : s.average ?? "—"], ["Highest", mask ? "**" : s.highest ?? "—"], ["Lowest", mask ? "**" : s.lowest ?? "—"],
   ];
   // Two compact label/value rows (6–7) spread across the table width.
   const spots = [1, 3, 5, 7, 9, 11].map((c) => Math.min(c, last));
@@ -94,7 +95,7 @@ export async function buildResultsXlsx(r: Results, by: string): Promise<Buffer> 
     const row = ws.getRow(11 + i);
     const vals: (string | number | Date | null)[] = [
       i + 1, x.student_id, x.first_name, x.last_name, x.class_section, x.attempts,
-      x.score, x.max_score, x.percent === null ? null : x.percent / 100, status, x.submitted_at ? new Date(x.submitted_at) : null,
+      mask && x.score !== null ? "**" : x.score, x.max_score, mask && x.percent !== null ? "**" : x.percent === null ? null : x.percent / 100, status, x.submitted_at ? new Date(x.submitted_at) : null,
     ];
     vals.forEach((v, c) => {
       const cell = row.getCell(c + 1);

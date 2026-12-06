@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, err, noDb, readJson, str, publicStudent, type StudentRow } from "@/lib/api";
 import { hashPin, setSession } from "@/lib/auth";
-import { normalizeClass } from "@/lib/classes";
+import { isOfferedClass, normalizeClass } from "@/lib/classes";
 import { properName } from "@/lib/names";
 import { PHONE_HELP, normalizePhone } from "@/lib/phone";
 
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const classSection = normalizeClass(str(b?.classSection) ?? "");
   const pin = typeof b?.pin === "string" ? b.pin : "";
   if (!rawId || !firstName || !lastName) return err("All fields are required.");
-  if (!classSection) return err("Choose your team and shift, e.g. T2-S1.");
+  if (!classSection || !isOfferedClass(classSection)) return err("Choose Team 1 or Team 2 and your shift, e.g. T2-S1.");
   // The mobile number is the username. A student the teacher reset before this change
   // (an old-style ID, PIN cleared) may still re-register with that same ID.
   let studentId = normalizePhone(rawId);

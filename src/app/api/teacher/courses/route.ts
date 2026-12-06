@@ -29,13 +29,23 @@ export async function GET() {
   }
 
   // Course is derived from the chapter key (same rule as the lesson pages).
-  const [stats, totals] = await Promise.all([
+  const [stats, totals, examStudents] = await Promise.all([
     db.query<{ chapter_key: string; student_id: string; kind: string; status: string }>(
       `select s.chapter_key, s.student_id, s.kind, s.status
-         from submissions s join courses c on c.id = s.course_id where c.teacher_id = $1`,
+         from submissions s join courses c on c.id = s.course_id
+         join students st on st.id = s.student_id and st.dropped_at is null
+        where c.teacher_id = $1`,
       [teacher.id],
     ),
-    db.query<{ n: number }>("select count(*)::int n from students"),
+    db.query<{ n: number }>("select count(*)::int n from students where dropped_at is null"),
+    // Quizzes and exams live in the exams area now, so anyone who has taken one of mine counts as active too.
+    db.query<{ student_id: string }>(
+      `select distinct a.student_id from exam_attempts a
+         join exams e on e.id = a.exam_id
+         join students st on st.id = a.student_id and st.dropped_at is null
+        where e.teacher_id = $1`,
+      [teacher.id],
+    ),
   ]);
   const agg = new Map<string, { students: Set<string>; quizzes: number; homework: number; toGrade: number }>();
   for (const r of stats.rows) {
@@ -58,7 +68,7 @@ export async function GET() {
       shared: mine.get(c.slug) === true,
       chapters: content.get(c.slug)?.chapters ?? 0,
       questions: content.get(c.slug)?.questions ?? 0,
-      activeStudents: agg.get(c.slug)?.students.size ?? 0,
+      activeStudents: new Set([...(agg.get(c.slug)?.students ?? []), ...examStudents.rows.map((r) => r.student_id)]).size,
       quizSubmissions: agg.get(c.slug)?.quizzes ?? 0,
       homework: agg.get(c.slug)?.homework ?? 0,
       toGrade: agg.get(c.slug)?.toGrade ?? 0,

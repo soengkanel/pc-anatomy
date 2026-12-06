@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 import { db, err, noDb, readJson, str } from "@/lib/api";
 import { studentContext, writableStudent } from "@/lib/auth";
-import { normalizeClass } from "@/lib/classes";
+import { isOfferedClass, normalizeClass } from "@/lib/classes";
 import { properName } from "@/lib/names";
 
 export const runtime = "nodejs";
@@ -61,6 +61,11 @@ export async function PATCH(req: Request) {
   if ("classSection" in b) {
     const v = typeof b.classSection === "string" ? normalizeClass(b.classSection) : null;
     if (!v) return err("Pick your team and shift, like T2-S1.");
+    // New choices must be Team 1 or 2; a student already in an older team may keep it.
+    if (!isOfferedClass(v)) {
+      const cur = await db.query<{ class_section: string }>("select class_section from students where id = $1", [w.sid]);
+      if (cur.rows[0]?.class_section !== v) return err("Choose Team 1 or Team 2.");
+    }
     set("class_section", v);
   }
   if (!sets.length) return err("Nothing to change.");

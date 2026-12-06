@@ -189,7 +189,7 @@ export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentI
             <div className="mt-1 grid grid-cols-2 gap-2">
               <select value={team} onChange={(e) => setTeam(e.target.value)} disabled={readOnly} className={input}>
                 <option value="" disabled>Team…</option>
-                {TEAMS.map((t) => <option key={t} value={t}>Team {t}</option>)}
+                {[...TEAMS, ...(team && !TEAMS.includes(Number(team)) ? [Number(team)] : [])].map((t) => <option key={t} value={t}>Team {t}</option>)}
               </select>
               <select value={shift} onChange={(e) => setShift(e.target.value)} disabled={readOnly} className={input}>
                 <option value="" disabled>Shift…</option>

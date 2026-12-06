@@ -18,9 +18,10 @@ type Data = {
 const SUBJECT = "Introduction to Information Technology";
 const pill = "inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[12px] text-neutral-200 hover:bg-white/10 disabled:opacity-50";
 
-export function ResultsExport({ examId, cls }: { examId: string; cls?: string }) {
+/** `hidden`: scores and percents are written as ** (mirrors the on-screen hide/show). */
+export function ResultsExport({ examId, cls, hidden = false }: { examId: string; cls?: string; hidden?: boolean }) {
   const [open, setOpen] = useState(false);
-  const q = cls ? `&class=${encodeURIComponent(cls)}` : "";
+  const q = (cls ? `&class=${encodeURIComponent(cls)}` : "") + (hidden ? "&hide=1" : "");
   return (
     <>
       <button onClick={() => setOpen(true)} className={`${pill} border-violet-400/50 bg-violet-500/20 text-violet-100`}>
@@ -28,12 +29,12 @@ export function ResultsExport({ examId, cls }: { examId: string; cls?: string })
       </button>
       <a href={`/api/teacher/exams/${examId}/export?format=xlsx${q}`} className={pill}><FileSpreadsheet className="h-3.5 w-3.5" /> Excel</a>
       <a href={`/api/teacher/exams/${examId}/export?format=csv${q}`} className={pill}><Download className="h-3.5 w-3.5" /> CSV</a>
-      {open && <ResultsReport examId={examId} cls={cls} onClose={() => setOpen(false)} />}
+      {open && <ResultsReport examId={examId} cls={cls} hidden={hidden} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function ResultsReport({ examId, cls, onClose }: { examId: string; cls?: string; onClose: () => void }) {
+function ResultsReport({ examId, cls, hidden, onClose }: { examId: string; cls?: string; hidden: boolean; onClose: () => void }) {
   const [mounted, setMounted] = useState(false);
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +94,7 @@ function ResultsReport({ examId, cls, onClose }: { examId: string; cls?: string;
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="text-[11px] uppercase tracking-widest text-neutral-500">Results report</div>
-            <div className="truncate text-[14px] font-semibold text-white">{data ? `${data.exam.title} · ${data.classFilter ?? "All classes"}` : "Loading…"}</div>
+            <div className="truncate text-[14px] font-semibold text-white">{data ? `${data.exam.title} · ${data.classFilter ?? "All classes"}${hidden ? " · scores hidden" : ""}` : "Loading…"}</div>
           </div>
           <button onClick={() => window.print()} disabled={!data}
             className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/60 bg-violet-500/30 px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-500/45 disabled:opacity-50">
@@ -124,7 +125,7 @@ function ResultsReport({ examId, cls, onClose }: { examId: string; cls?: string;
             </header>
 
             <section className="mt-3 grid grid-cols-3 gap-2 text-center sm:grid-cols-6">
-              {([["Assigned", st.assigned], ["Handed in", st.submitted], ["Not taken", st.notTaken], ["Average", st.average ?? "—"], ["Highest", st.highest ?? "—"], ["Lowest", st.lowest ?? "—"]] as const).map(([k, v]) => (
+              {([["Assigned", st.assigned], ["Handed in", st.submitted], ["Not taken", st.notTaken], ["Average", hidden ? "**" : st.average ?? "—"], ["Highest", hidden ? "**" : st.highest ?? "—"], ["Lowest", hidden ? "**" : st.lowest ?? "—"]] as const).map(([k, v]) => (
                 <div key={k} className="rounded border border-neutral-300 bg-neutral-50 px-2 py-1.5">
                   <div className="text-[8pt] uppercase tracking-wider text-neutral-500">{k}</div>
                   <div className="text-[14pt] font-bold text-[#3b2a8c]">{v}</div>
@@ -154,8 +155,8 @@ function ResultsReport({ examId, cls, onClose }: { examId: string; cls?: string;
                     <td className="px-2 py-1 font-semibold">{r.first_name} {r.last_name}</td>
                     <td className="whitespace-nowrap px-2 py-1 font-mono">{formatPhone(r.student_id)}</td>
                     <td className="whitespace-nowrap px-2 py-1">{r.class_section}</td>
-                    <td className="whitespace-nowrap px-2 py-1 text-center font-semibold">{r.score === null ? "—" : `${r.score} / ${r.max_score}`}</td>
-                    <td className="px-2 py-1 text-center">{r.percent === null ? "—" : `${Math.round(r.percent)}%`}</td>
+                    <td className="whitespace-nowrap px-2 py-1 text-center font-semibold">{r.score === null ? "—" : `${hidden ? "**" : r.score} / ${r.max_score}`}</td>
+                    <td className="px-2 py-1 text-center">{r.percent === null ? "—" : hidden ? "**" : `${Math.round(r.percent)}%`}</td>
                     <td className="whitespace-nowrap px-2 py-1 text-neutral-700">
                       {r.submitted_at ? (r.auto_submitted ? "Handed in (auto)" : "Handed in") : r.attempts ? "In progress" : <span className="text-amber-700">Not taken</span>}
                     </td>

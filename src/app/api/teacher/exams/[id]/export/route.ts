@@ -16,6 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const u = new URL(req.url).searchParams;
   const format = u.get("format") ?? "csv";
+  const mask = u.get("hide") === "1";
   const res = await loadResults(id, teacher.id, u.get("class"));
   if (!res) return err("Exam not found.", 404);
 
@@ -25,7 +26,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const suffix = res.classFilter ? `-${res.classFilter}` : "";
 
   if (format === "xlsx") {
-    const buf = await buildResultsXlsx(res, teacher.displayName || teacher.username);
+    const buf = await buildResultsXlsx(res, teacher.displayName || teacher.username, mask);
     return new Response(new Uint8Array(buf), {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -38,8 +39,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const lines = [head.join(",")].concat(
     res.rows.map((r) =>
       [
-        r.student_id, r.first_name, r.last_name, r.class_section, r.score ?? "", r.max_score ?? "",
-        r.percent === null ? "" : Math.round(r.percent), r.attempts, r.submitted_at ?? "", r.submitted_at ? (r.auto_submitted ? "yes" : "no") : "",
+        r.student_id, r.first_name, r.last_name, r.class_section, mask && r.score !== null ? "**" : r.score ?? "", r.max_score ?? "",
+        mask && r.percent !== null ? "**" : r.percent === null ? "" : Math.round(r.percent), r.attempts, r.submitted_at ?? "", r.submitted_at ? (r.auto_submitted ? "yes" : "no") : "",
       ].map(csvCell).join(","),
     ),
   );

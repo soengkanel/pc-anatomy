@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, err, noDb, readJson } from "@/lib/api";
-import { normalizeClass } from "@/lib/classes";
+import { isOfferedClass, normalizeClass } from "@/lib/classes";
 import { getTeacher } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -34,7 +34,11 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   }
   const raw = body?.classSection;
   const classSection = typeof raw === "string" ? normalizeClass(raw) : null;
-  if (!classSection) return err("Class must look like T2-S1 (Team 1–9, Shift 1–3).");
+  if (!classSection) return err("Class must look like T2-S1 (Team 1–2, Shift 1–3).");
+  if (!isOfferedClass(classSection)) {
+    const cur = await db.query<{ class_section: string }>("select class_section from students where id = $1", [id]);
+    if (cur.rows[0]?.class_section !== classSection) return err("Only Team 1 and Team 2 can be chosen.");
+  }
   const r = await db.query("update students set class_section = $2, updated_at = now() where id = $1", [id, classSection]);
   return r.rowCount ? NextResponse.json({ classSection }) : err("Student not found.", 404);
 }

@@ -239,6 +239,9 @@ export function TeacherStudentsTab() {
                         {s.class_section || "—"} · set class
                       </option>
                     )}
+                    {isClassCode(s.class_section) && !(parseClass(s.class_section)!.team <= TEAMS.length) && (
+                      <option value={s.class_section}>{s.class_section} · older team</option>
+                    )}
                     {TEAMS.map((t) => (
                       <optgroup key={t} label={`Team ${t}`}>
                         {SHIFTS.map((sh) => (
