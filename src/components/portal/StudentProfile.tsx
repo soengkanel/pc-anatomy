@@ -27,7 +27,7 @@ async function shrink(file: File): Promise<Blob> {
   throw new Error("That photo is too big even after shrinking. Try another one.");
 }
 
-export function StudentProfile({ onChanged }: { onChanged: (s: StudentIdentity) => void }) {
+export function StudentProfile({ onChanged, onPhoto }: { onChanged: (s: StudentIdentity) => void; onPhoto?: (has: boolean, version: number) => void }) {
   const [p, setP] = useState<Profile | null>(null);
   const [readOnly, setReadOnly] = useState(false);
   const [first, setFirst] = useState("");
@@ -75,6 +75,7 @@ export function StudentProfile({ onChanged }: { onChanged: (s: StudentIdentity) 
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error ?? "Could not upload.");
       setP((x) => x && { ...x, hasPhoto: true, photoVersion: j.photoVersion });
+      onPhoto?.(true, j.photoVersion);
       say("photo", true, "Photo updated.");
     } catch (e) {
       say("photo", false, e instanceof Error ? e.message : "Could not use that photo.");
@@ -89,6 +90,7 @@ export function StudentProfile({ onChanged }: { onChanged: (s: StudentIdentity) 
     setBusy(null);
     if (r.ok) {
       setP((x) => x && { ...x, hasPhoto: false });
+      onPhoto?.(false, 0);
       say("photo", true, "Photo removed.");
     } else say("photo", false, "Could not remove it.");
   };

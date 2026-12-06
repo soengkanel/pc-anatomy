@@ -17,6 +17,7 @@ export function PortalShell({
   signOutLabel = "Sign out",
   children,
   wide,
+  avatar,
 }: {
   kind: "student" | "teacher";
   userLabel?: string;
@@ -27,6 +28,8 @@ export function PortalShell({
   signOutLabel?: string;
   children: React.ReactNode;
   wide?: boolean;
+  /** Small profile picture shown beside the name (students). */
+  avatar?: React.ReactNode;
 }) {
   const Icon = kind === "teacher" ? School : GraduationCap;
   return (
@@ -38,6 +41,7 @@ export function PortalShell({
             IDIC {kind === "teacher" ? "Teacher" : "Student"}
           </Link>
           <div className="flex items-center gap-3 text-[12px] text-neutral-400">
+            {avatar}
             {userLabel && <span className="hidden sm:inline">{userLabel}</span>}
             {onSignOut && (
               <button onClick={onSignOut} className="inline-flex items-center gap-1 hover:text-white">

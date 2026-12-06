@@ -34,6 +34,19 @@ export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) 
     router.refresh();
   };
   const [tab, setTab] = useState(initialTab);
+  const [photo, setPhoto] = useState<{ has: boolean; v: number }>({ has: false, v: 0 });
+  const signedIn = !!student;
+  useEffect(() => {
+    if (!signedIn) return;
+    let alive = true;
+    fetch("/api/student/profile", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => alive && j?.profile && setPhoto({ has: j.profile.hasPhoto, v: j.profile.photoVersion }))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [signedIn]);
 
   useEffect(() => {
     const t = setTimeout(() => setTab((cur) => hashTab(TABS.map((x) => x.id), cur)), 0);
@@ -76,11 +89,20 @@ export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) 
       onTab={go}
       onSignOut={signOut}
       signOutLabel={viewAs ? "Exit view" : "Sign out"}
+      avatar={
+        <button onClick={() => go("profile")} title="My profile" aria-label="My profile"
+          className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/[0.06] text-[12px] font-bold text-violet-200 hover:border-violet-400/60">
+          {photo.has ? (
+            // eslint-disable-next-line @next/next/no-img-element -- private, authenticated image
+            <img src={`/api/student/photo?v=${photo.v}`} alt="" className="h-full w-full object-cover" />
+          ) : (student.firstName[0] ?? "?").toUpperCase()}
+        </button>
+      }
     >
       {tab === "home" && <Results name={student.firstName} />}
       {tab === "exams" && <StudentExams />}
       {tab === "courses" && <CourseList />}
-      {tab === "profile" && <StudentProfile onChanged={save} />}
+      {tab === "profile" && <StudentProfile onChanged={save} onPhoto={(has, v) => setPhoto({ has, v })} />}
     </PortalShell>
   );
 }
