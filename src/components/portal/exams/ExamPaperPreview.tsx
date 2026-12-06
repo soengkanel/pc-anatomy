@@ -12,7 +12,6 @@ import { inputCls } from "./examUi";
 type Q = { q: string; options: string[]; answer: number };
 
 type Settings = {
-  school: string;
   subject: string;
   date: string;
   year: string;
@@ -22,7 +21,6 @@ type Settings = {
 };
 
 const DEFAULTS: Settings = {
-  school: "IDIC",
   subject: "",
   date: "",
   year: "",
@@ -32,6 +30,8 @@ const DEFAULTS: Settings = {
 };
 
 const KEY = "idic.paper.settings";
+/** There is one course, so every paper's subject is set for you; the field stays editable. */
+const AUTO_SUBJECT = "Introduction to Information Technology";
 const KH_LETTERS = ["ក", "ខ", "គ", "ឃ", "ង", "ច"];
 const KH_DIGITS = "០១២៣៤៥៦៧៨៩";
 const khNum = (n: number) => String(n).replace(/\d/g, (d) => KH_DIGITS[Number(d)]);
@@ -48,21 +48,29 @@ export function ExamPaperPreview({
   defaultClass: string;
   onClose: () => void;
 }) {
-  const [s, setS] = useState<Settings>(DEFAULTS);
+  const [s, setS] = useState<Settings>({ ...DEFAULTS, subject: AUTO_SUBJECT });
+  const [printedAt, setPrintedAt] = useState(() => new Date());
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Remember the school/subject details between sessions (this browser only).
+    // Remember the date/year/letters between sessions (this browser only). Subject is auto, class is per exam.
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- restore saved settings once on mount
-      setS({ ...DEFAULTS, ...saved, className: "" });
+      setS({ ...DEFAULTS, ...saved, subject: AUTO_SUBJECT, className: "" });
     } catch {}
     setMounted(true);
   }, []);
   useEffect(() => {
-    if (mounted) localStorage.setItem(KEY, JSON.stringify({ ...s, className: undefined }));
+    if (mounted) localStorage.setItem(KEY, JSON.stringify({ ...s, className: undefined, subject: undefined }));
   }, [s, mounted]);
+
+  // The "printed" time is the moment of printing, not of opening the preview.
+  useEffect(() => {
+    const stamp = () => setPrintedAt(new Date());
+    window.addEventListener("beforeprint", stamp);
+    return () => window.removeEventListener("beforeprint", stamp);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -74,6 +82,8 @@ export function ExamPaperPreview({
   const total = questions.length * points;
   const letter = (i: number) => (s.labels === "khmer" ? KH_LETTERS[i] : "ABCDEF"[i]);
   const cls = s.className || defaultClass;
+  const subject = s.subject.trim() || AUTO_SUBJECT;
+  const printed = printedAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   const kindKm = kind === "exam" ? "ប្រឡង" : "សំណួរតេស្ត";
   const kindEn = kind === "exam" ? "EXAMINATION" : "QUIZ";
 
@@ -99,8 +109,7 @@ export function ExamPaperPreview({
       {/* Toolbar (not printed) */}
       <div className="exam-noprint border-b border-white/10 bg-[#0d111a] px-4 py-3">
         <div className="mx-auto flex max-w-5xl flex-wrap items-end gap-3">
-          <Field label="School / institute"><input value={s.school} onChange={(e) => set("school", e.target.value)} className={inputCls} /></Field>
-          <Field label="Subject"><input value={s.subject} onChange={(e) => set("subject", e.target.value)} placeholder="Introduction to IT" className={inputCls} /></Field>
+          <Field label="Subject (auto)"><input value={s.subject} onChange={(e) => set("subject", e.target.value)} placeholder={AUTO_SUBJECT} className={inputCls} /></Field>
           <Field label="Class"><input value={s.className} onChange={(e) => set("className", e.target.value)} placeholder={defaultClass || "T2-S1"} className={inputCls} /></Field>
           <Field label="Date"><input value={s.date} onChange={(e) => set("date", e.target.value)} placeholder="__ / __ / ____" className={inputCls} /></Field>
           <Field label="Academic year"><input value={s.year} onChange={(e) => set("year", e.target.value)} placeholder="2026–2027" className={inputCls} /></Field>
@@ -132,16 +141,10 @@ export function ExamPaperPreview({
             <div className="mt-0.5 text-[16pt] leading-none tracking-[0.3em]" aria-hidden="true">〰〰〰</div>
           </header>
 
-          <div className="mt-3 flex items-start justify-between gap-6">
-            <div className="flex items-center gap-3 text-[11pt]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably */}
-              <img src="/idic-logo.jpg" alt="IDIC logo" className="h-[24mm] w-[24mm] shrink-0 object-contain" />
-              <div>
-                <div className="font-bold">{s.school || "—"}</div>
-                <div className="text-[9pt] leading-tight text-neutral-700">Institute of Digital Intelligence Cambodia</div>
-                {cls && <div className="mt-0.5">ថ្នាក់ / Class: <b>{cls}</b></div>}
-              </div>
-            </div>
+          <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+            <div className="text-[11pt]">{cls && <div>ថ្នាក់ / Class: <b>{cls}</b></div>}</div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably */}
+            <img src="/idic-logo.jpg" alt="IDIC logo" className="h-[26mm] w-[26mm] object-contain" />
             <div className="text-right text-[10.5pt]">
               {s.year && <div>ឆ្នាំសិក្សា / Year: <b>{s.year}</b></div>}
               {s.date && <div>កាលបរិច្ឆេទ / Date: <b>{s.date}</b></div>}
@@ -156,7 +159,7 @@ export function ExamPaperPreview({
           <table className="mt-2 w-full border-collapse text-[10.5pt]">
             <tbody>
               <tr>
-                <Cell k="មុខវិជ្ជា / Subject" v={s.subject || "—"} />
+                <Cell k="មុខវិជ្ជា / Subject" v={subject} wide />
                 <Cell k="រយៈពេល / Duration" v={timeLimit ? `${timeLimit} នាទី / min` : "—"} />
                 <Cell k="ពិន្ទុសរុប / Total" v={`${total}`} />
               </tr>
@@ -211,14 +214,10 @@ export function ExamPaperPreview({
           <p className="mt-6 text-center text-[10pt] tracking-widest">— ចប់ / END —</p>
 
           {/* Footer: fixed on every printed page, pinned to the sheet bottom on screen */}
-          <footer className="exam-footer absolute inset-x-[14mm] bottom-[8mm] flex items-center justify-between border-t border-black pt-1 text-[8.5pt] text-neutral-700">
-            <span className="flex items-center gap-1.5">
-              {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> so it prints reliably */}
-              <img src="/idic-logo.jpg" alt="" className="h-[6mm] w-[6mm] object-contain" />
-              {s.school}{s.subject ? ` · ${s.subject}` : ""}
-            </span>
-            <span>{title} · {kindEn}</span>
-            <span>{questions.length} សំណួរ / questions · {total} pts</span>
+          <footer className="exam-footer absolute inset-x-[14mm] bottom-[8mm] flex items-center justify-between gap-3 border-t border-black pt-1 text-[8.5pt] text-neutral-700">
+            <span>{subject}</span>
+            <span>{title} · {kindEn} · {questions.length} សំណួរ / questions · {total} pts</span>
+            <span>បោះពុម្ព / Printed: {printed}</span>
           </footer>
         </article>
       </div>
@@ -231,9 +230,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <label className="block min-w-[130px] flex-1 text-[11px] font-medium text-neutral-400">{label}<div className="mt-1">{children}</div></label>;
 }
 
-function Cell({ k, v }: { k: string; v: string }) {
+function Cell({ k, v, wide }: { k: string; v: string; wide?: boolean }) {
   return (
-    <td className="border border-black px-2 py-1">
+    <td className={`border border-black px-2 py-1 ${wide ? "w-[52%]" : ""}`}>
       <span className="text-[9pt]">{k}: </span><b>{v}</b>
     </td>
   );

@@ -123,13 +123,12 @@ type Chapter = {
   subs: Sub[];
 };
 
-// Every chapter ends with a Terms + Quiz sub-item so the sidebar can jump
-// straight to the interactive lesson tools.
+// Every chapter ends with a Key Terms sub-item so the sidebar can jump
+// straight to the glossary. (Quizzes and exams live in the teacher portal.)
 function withPack(chapterId: string, topicSubs: Sub[]): Sub[] {
   return [
     ...topicSubs,
     { id: `${chapterId}-terms`, label: "Key Terms", kind: "terms" },
-    { id: `${chapterId}-quiz`, label: "Quiz", kind: "quiz" },
   ];
 }
 
@@ -918,7 +917,7 @@ function OutlineCard() {
       </div>
       <ol className="mt-3 divide-y divide-white/5">
         {OUTLINE.map((chapter) => {
-          // withPack() appends Key Terms + Quiz to every chapter; only the
+          // withPack() appends Key Terms to every chapter; only the
           // untagged subs are real topics.
           const topics = chapter.subs.filter((sub) => !sub.kind).length;
           const Icon = chapter.icon;

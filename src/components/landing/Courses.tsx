@@ -39,7 +39,7 @@ const COURSES: Course[] = [
     title: "Introduction to Information Technology",
     tagline:
       "The nine core topics of IT — hardware, software, networking, web, databases, security, AI — with visuals for every chapter.",
-    bullets: ["9 chapters", "Bilingual key terms (KH · EN)", "20-question quiz per chapter"],
+    bullets: ["9 chapters", "Bilingual key terms (KH · EN)", "Visuals for every chapter"],
     status: "Available",
     accent: "accent",
   },
@@ -123,8 +123,8 @@ export function Courses() {
             Introduction to IT — from zero, with Cambodian examples.
           </h2>
           <p className="mt-5 text-pretty text-base leading-relaxed text-muted sm:text-lg">
-            A structured course with bilingual key terms, real-life visuals,
-            and end-of-chapter quizzes. Free, open, and taught with examples
+            A structured course with bilingual key terms and real-life visuals
+            for every chapter. Free, open, and taught with examples
             students can actually recognise.
           </p>
         </Reveal>

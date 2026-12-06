@@ -104,9 +104,6 @@ export function TeacherCoursesTab() {
               <Stat icon={<Users className="h-3.5 w-3.5" />} label="Active students" value={c.activeStudents} />
               <Stat icon={<ClipboardCheck className="h-3.5 w-3.5" />} label="To grade" value={c.toGrade} hot={c.toGrade > 0} />
             </dl>
-            <p className="mt-3 text-[11.5px] text-neutral-500">
-              {c.questions} quiz questions · {c.quizSubmissions} quiz submissions · {c.homework} homework
-            </p>
 
             <Link
               href={courseUrl(data.teacher.username, c.slug)}
