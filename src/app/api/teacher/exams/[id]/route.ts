@@ -44,7 +44,7 @@ export async function GET(_req: Request, { params }: P) {
   const roster = codes.length
     ? await db.query(
         `select id as student_uuid, student_id, first_name, last_name, class_section from students
-          where $1 = any($2::text[]) or class_section = any($2::text[])
+          where ($1 = any($2::text[]) or class_section = any($2::text[])) and dropped_at is null
           order by class_section, last_name, first_name limit 2000`,
         [ALL_CLASSES, codes],
       )

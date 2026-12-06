@@ -4,13 +4,13 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useKickOut } from "./PortalShell";
 import { TeacherPinsPanel } from "./TeacherPinsPanel";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Download, Eye, KeyRound, Loader2 } from "lucide-react";
+import { ChevronDown, Download, Eye, KeyRound, Loader2, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { SHIFTS, TEAMS, classCode, describeClass, isClassCode, parseClass } from "@/lib/classes";
 
 type S = {
   id: string; student_id: string; first_name: string; last_name: string; class_section: string;
   has_pin: boolean; has_photo?: boolean; photo_v?: number | null; quiz_pts: number; quiz_max: number; submissions: number;
-  last_activity: string | null;
+  last_activity: string | null; dropped_at: string | null;
 };
 
 export function TeacherStudentsTab() {
@@ -18,6 +18,7 @@ export function TeacherStudentsTab() {
   const [rows, setRows] = useState<S[] | null>(null);
   const [q, setQ] = useState("");
   const [cls, setCls] = useState("");
+  const [status, setStatus] = useState<"active" | "dropped" | "all">("active");
   const [msg, setMsg] = useState<string | null>(null);
   const [view, setView] = useState<"students" | "pins">("students");
   const router = useRouter();
@@ -37,6 +38,7 @@ export function TeacherStudentsTab() {
   const classes = useMemo(() => [...new Set((rows ?? []).map((r) => r.class_section))].sort(), [rows]);
   const shown = (rows ?? []).filter(
     (r) =>
+      (status === "all" || (status === "dropped") === !!r.dropped_at) &&
       (!cls || r.class_section === cls) &&
       (!q || `${r.student_id} ${r.first_name} ${r.last_name}`.toLowerCase().includes(q.toLowerCase())),
   );
@@ -78,6 +80,39 @@ export function TeacherStudentsTab() {
     } else setMsg((await r.json().catch(() => ({}))).error ?? "Reset failed.");
   };
 
+  const droppedCount = (rows ?? []).filter((r) => r.dropped_at).length;
+
+  const dropOut = async (s: S, dropped: boolean) => {
+    if (dropped && !confirm(`Mark ${s.first_name} ${s.last_name} (${s.student_id}) as dropped out?\n\nThey can no longer sign in and won't appear in exam rosters. Their scores and history are kept, and you can reinstate them any time.`)) return;
+    setMsg(null);
+    const r = await fetch(`/api/teacher/students/${s.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dropped }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setMsg(j.error ?? "Could not update the student.");
+    setRows((cur) => cur?.map((x) => (x.id === s.id ? { ...x, dropped_at: j.droppedAt } : x)) ?? null);
+    setMsg(dropped ? `${s.first_name} ${s.last_name} is marked as dropped out.` : `${s.first_name} ${s.last_name} is active again.`);
+  };
+
+  const remove = async (s: S) => {
+    const typed = prompt(
+      `PERMANENTLY delete ${s.first_name} ${s.last_name}?\n\nThis erases their account, ${s.submissions} submission(s), exam attempts and photo. It cannot be undone. (To keep their history, use Drop out instead.)\n\nType their mobile number to confirm: ${s.student_id}`,
+    );
+    if (typed === null) return;
+    setMsg(null);
+    const r = await fetch(`/api/teacher/students/${s.id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: typed.trim() }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setMsg(j.error ?? "Could not delete the student.");
+    setRows((cur) => cur?.filter((x) => x.id !== s.id) ?? null);
+    setMsg(`${s.first_name} ${s.last_name} was deleted.`);
+  };
+
   const setClass = async (s: S, value: string) => {
     setMsg(null);
     const r = await fetch(`/api/teacher/students/${s.id}`, {
@@ -115,6 +150,12 @@ export function TeacherStudentsTab() {
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or ID…"
           className="min-w-[180px] flex-1 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-[13px] text-white outline-none focus:border-violet-400/60" />
+        <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Show"
+          className="rounded-md border border-white/10 bg-black/40 px-3 py-2 text-[13px] text-white">
+          <option value="active">Active</option>
+          <option value="dropped">Dropped out{droppedCount ? ` (${droppedCount})` : ""}</option>
+          <option value="all">Everyone</option>
+        </select>
         <select value={cls} onChange={(e) => setCls(e.target.value)}
           className="rounded-md border border-white/10 bg-black/40 px-3 py-2 text-[13px] text-white">
           <option value="">All classes</option>
@@ -167,6 +208,7 @@ export function TeacherStudentsTab() {
                   </span>
                   {s.first_name} {s.last_name}
                   <span className="ml-2 font-mono text-[11.5px] text-neutral-500">{s.student_id}</span>
+                  {s.dropped_at && <span className="ml-2 rounded bg-rose-400/15 px-1.5 py-0.5 text-[10.5px] text-rose-300">Dropped out</span>}
                   {!s.has_pin && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[10.5px] text-amber-300">PIN reset</span>}
                 </td>
                 <td className="px-3 py-2">
@@ -206,6 +248,14 @@ export function TeacherStudentsTab() {
                   <button onClick={() => reset(s)} title="Reset PIN"
                     className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11.5px] text-neutral-300 hover:bg-white/10">
                     <KeyRound className="h-3 w-3" /> Reset PIN
+                  </button>
+                  <button onClick={() => dropOut(s, !s.dropped_at)} title={s.dropped_at ? "Let this student sign in again" : "Drop out: block sign-in, keep their history"}
+                    className="ml-1.5 inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11.5px] text-neutral-300 hover:bg-white/10">
+                    {s.dropped_at ? <><UserPlus className="h-3 w-3" /> Reinstate</> : <><UserMinus className="h-3 w-3" /> Drop out</>}
+                  </button>
+                  <button onClick={() => remove(s)} title="Delete this student permanently" aria-label={`Delete ${s.first_name} ${s.last_name}`}
+                    className="ml-1.5 inline-flex items-center rounded-full border border-rose-400/30 p-1.5 text-rose-300 hover:bg-rose-500/15">
+                    <Trash2 className="h-3 w-3" />
                   </button>
                 </td>
               </tr>

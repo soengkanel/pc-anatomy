@@ -147,7 +147,15 @@ export async function studentContext(): Promise<StudentContext | null> {
   const v = await getViewAs();
   if (v) return { sid: v.sid, readOnly: true, viewer: v.teacher };
   const s = await getSession();
-  return s?.role === "student" ? { sid: s.sid, readOnly: false, viewer: null } : null;
+  if (s?.role !== "student" || !(await isActiveStudent(s.sid))) return null;
+  return { sid: s.sid, readOnly: false, viewer: null };
+}
+
+/** False when the student was deleted or dropped out, so an old cookie stops working at once. */
+async function isActiveStudent(sid: string): Promise<boolean> {
+  if (!db) return true;
+  const r = await db.query("select 1 from students where id = $1 and dropped_at is null", [sid]);
+  return (r.rowCount ?? 0) > 0;
 }
 
 export const VIEW_ONLY_MESSAGE =
@@ -160,7 +168,7 @@ export const VIEW_ONLY_MESSAGE =
 export async function writableStudent(): Promise<{ sid: string } | { error: string; status: number }> {
   if (await getViewAs()) return { error: VIEW_ONLY_MESSAGE, status: 403 };
   const s = await getSession();
-  if (s?.role !== "student") return { error: "Please sign in.", status: 401 };
+  if (s?.role !== "student" || !(await isActiveStudent(s.sid))) return { error: "Please sign in.", status: 401 };
   return { sid: s.sid };
 }
 

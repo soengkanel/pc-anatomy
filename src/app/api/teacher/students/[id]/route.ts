@@ -24,9 +24,47 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   if (!db) return noDb();
   const { id } = await ctx.params;
   if (!UUID.test(id)) return err("Invalid student.");
-  const raw = (await readJson(req))?.classSection;
+  const body = await readJson(req);
+  if (typeof body?.dropped === "boolean") {
+    const r = await db.query(
+      "update students set dropped_at = case when $2 then coalesce(dropped_at, now()) else null end, updated_at = now() where id = $1 returning dropped_at",
+      [id, body.dropped],
+    );
+    return r.rowCount ? NextResponse.json({ droppedAt: r.rows[0].dropped_at }) : err("Student not found.", 404);
+  }
+  const raw = body?.classSection;
   const classSection = typeof raw === "string" ? normalizeClass(raw) : null;
   if (!classSection) return err("Class must look like T2-S1 (Team 1–9, Shift 1–3).");
   const r = await db.query("update students set class_section = $2, updated_at = now() where id = $1", [id, classSection]);
   return r.rowCount ? NextResponse.json({ classSection }) : err("Student not found.", 404);
+}
+
+/**
+ * Permanently delete a student with everything they did (submissions, exam attempts, photo).
+ * The body must repeat the student's mobile number so it can't happen by a stray request.
+ * Dropping out is the reversible alternative.
+ */
+export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  if (!(await getTeacher())) return err("Teacher sign-in required.", 401);
+  if (!db) return noDb();
+  const { id } = await ctx.params;
+  if (!UUID.test(id)) return err("Invalid student.");
+  const confirm = (await readJson(req))?.confirm;
+  const s = await db.query<{ student_id: string }>("select student_id from students where id = $1", [id]);
+  if (!s.rows[0]) return err("Student not found.", 404);
+  if (confirm !== s.rows[0].student_id) return err("Type the student's mobile number to confirm.", 400);
+  const client = await db.connect();
+  try {
+    await client.query("begin");
+    await client.query("delete from submissions where student_id = $1", [id]); // FK is RESTRICT
+    await client.query("delete from students where id = $1", [id]); // attempts, sessions, logs cascade
+    await client.query("commit");
+  } catch (e) {
+    await client.query("rollback").catch(() => {});
+    console.error("student delete failed:", e);
+    return err("Could not delete the student.", 500);
+  } finally {
+    client.release();
+  }
+  return NextResponse.json({ ok: true });
 }

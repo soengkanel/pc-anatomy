@@ -16,8 +16,8 @@ export async function POST(req: Request) {
   const key = `${clientIp(req)}:${studentId.toLowerCase()}`;
   if (throttled(key)) return err("Too many attempts. Try again in a few minutes.", 429);
 
-  const { rows } = await db.query<StudentRow & { pin_hash: string | null }>(
-    "select id, student_id, first_name, last_name, class_section, pin_hash from students where student_id = $1",
+  const { rows } = await db.query<StudentRow & { pin_hash: string | null; dropped_at: string | null }>(
+    "select id, student_id, first_name, last_name, class_section, pin_hash, dropped_at from students where student_id = $1",
     [normalizePhone(studentId) ?? studentId],
   );
   const row = rows[0];
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
     return err("Wrong Student ID or PIN.", 401);
   }
   clearFailures(key);
+  if (row.dropped_at) return err("This account is no longer active. Please contact your teacher.", 403);
   if (!(await setSession({ role: "student", sid: row.id }))) {
     return err("Server auth is not configured.", 503);
   }

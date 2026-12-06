@@ -32,10 +32,11 @@ export async function POST(req: Request) {
     return err("PIN must be 4–12 letters or digits.");
   }
 
-  const existing = await db.query<{ id: string; pin_hash: string | null }>(
-    "select id, pin_hash from students where student_id = $1",
+  const existing = await db.query<{ id: string; pin_hash: string | null; dropped_at: string | null }>(
+    "select id, pin_hash, dropped_at from students where student_id = $1",
     [studentId],
   );
+  if (existing.rows[0]?.dropped_at) return err("This account is no longer active. Please contact your teacher.", 403);
   if (existing.rows[0]?.pin_hash) {
     return err("This mobile number is already registered. Please sign in instead.", 409);
   }
