@@ -18,6 +18,7 @@ export function PortalShell({
   children,
   wide,
   avatar,
+  center,
 }: {
   kind: "student" | "teacher";
   userLabel?: string;
@@ -30,17 +31,20 @@ export function PortalShell({
   wide?: boolean;
   /** Small profile picture shown beside the name (students). */
   avatar?: React.ReactNode;
+  /** Shown in the middle of the top bar (students: their username). */
+  center?: React.ReactNode;
 }) {
   const Icon = kind === "teacher" ? School : GraduationCap;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0a0d14]/85 backdrop-blur-xl">
-        <div className={`mx-auto flex items-center justify-between gap-3 px-5 py-3 ${wide ? "max-w-5xl" : "max-w-2xl"}`}>
-          <Link href="/" className="inline-flex items-center gap-2 text-[14px] font-bold text-white">
+        <div className={`mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-3 ${wide ? "max-w-5xl" : "max-w-2xl"}`}>
+          <Link href="/" className="inline-flex items-center gap-2 justify-self-start text-[14px] font-bold text-white">
             <Icon className="h-4 w-4 text-violet-300" />
             IDIC {kind === "teacher" ? "Teacher" : "Student"}
           </Link>
-          <div className="flex items-center gap-3 text-[12px] text-neutral-400">
+          <div className="min-w-0 text-center">{center}</div>
+          <div className="flex items-center justify-end gap-3 text-[12px] text-neutral-400">
             {avatar}
             {userLabel && <span className="hidden sm:inline">{userLabel}</span>}
             {onSignOut && (

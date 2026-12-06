@@ -9,6 +9,7 @@ import { useStudentIdentity } from "@/lib/lms-client";
 import { PortalShell, hashTab } from "./PortalShell";
 import { StudentExams } from "./exams/StudentExams";
 import { StudentProfile } from "./StudentProfile";
+import { formatPhone } from "@/lib/phone";
 
 const TABS = [
   { id: "home", label: "My results" },
@@ -89,6 +90,11 @@ export function StudentPortal({ initialTab = "home" }: { initialTab?: string }) 
       onTab={go}
       onSignOut={signOut}
       signOutLabel={viewAs ? "Exit view" : "Sign out"}
+      center={
+        <span title="Your username" className="inline-block max-w-full truncate rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[12.5px] text-neutral-200">
+          {formatPhone(student.studentId)}
+        </span>
+      }
       avatar={
         <button onClick={() => go("profile")} title="My profile" aria-label="My profile"
           className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-white/[0.06] text-[12px] font-bold text-violet-200 hover:border-violet-400/60">
